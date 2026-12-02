@@ -9,7 +9,7 @@
 // A changed VERSION makes the phone install this worker again, which refreshes the saved copies and
 // deletes the old ones, so there is never a need to clear caches by hand.
 
-const VERSION = '2026.12.02-002134';
+const VERSION = '2026.12.02-002820';
 const CACHE = 'ibp-' + VERSION;
 // precache:start
 const PRECACHE = [
@@ -29,6 +29,7 @@ const PRECACHE = [
   'content/41-dcf-t2.js',
   'content/50-ma.js',
   'content/51-ma-t2.js',
+  'content/60-capital-markets.js',
   'manifest.webmanifest',
   'icon.png',
   'icon-192.png',
