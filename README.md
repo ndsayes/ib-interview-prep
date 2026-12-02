@@ -32,26 +32,39 @@ All companies and numbers in the examples are fictional.
   step-through, quiz answers, where you were on each page, the drill position and a mock in progress are
   written to the phone's storage the moment they change (one entry, `ibp.state`). Close the app at any
   point and it reopens on the same screen in the same state.
-- **Optional backup to a private GitHub repository.** In Settings, enter the repository (`owner/name`)
-  and a token. The app saves everything as `progress.json` there a few seconds after each change; each
-  save is a commit, so GitHub keeps the history. With no signal, the change waits on the phone and goes
-  out when the connection is back. A new phone gets its progress back the first time it connects. When
-  both sides have changed, the more recent record of each question wins, so nothing newer is overwritten.
+- **Optional backup to GitHub.** In Settings, enter the repository (`owner/name`), the branch and a
+  token. The app saves everything as `progress.json` on that branch a few seconds after each change;
+  each save is a commit, so GitHub keeps the history. With no signal, the change waits on the phone and
+  goes out when the connection is back. A new phone gets its progress back the first time it connects.
+  When both sides have changed, the more recent record of each question wins, so nothing newer is
+  overwritten.
 - **Export / Import** in Settings: copy your progress as text, or paste it back in (merged the same way).
 
 ### Setting up the backup
 
-1. On GitHub: **New repository**, choose **Private**. Keep it separate from this public app repository.
-   The app refuses a public repository.
-2. Create a token that can only touch that repository: profile photo, **Settings**,
+The backup can go to this app's own repository. It is saved on a separate branch, `progress` by
+default, not on `main`: GitHub Pages rebuilds the site after every commit to `main`, so saving there
+would rebuild the site every few seconds and get in the way of content updates. In this repository the
+`progress` branch already exists and holds only a short README and `progress.json`. If the branch
+does not exist (in another repository, say), the app creates it when you connect, as a copy of the
+default branch's latest commit. Choosing the repository's default branch is allowed, but Settings warns
+that every save will rebuild the site.
+
+1. Create a token that can only touch that repository: profile photo, **Settings**,
    **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, **Generate new token**.
-   Repository access: **Only select repositories**, pick the new one. Permissions: **Contents: Read and
-   write**.
-3. In the app: More, Settings, Backup to GitHub. Paste the repository and token, then **Connect**.
+   Repository access: **Only select repositories**, pick the repository. Permissions: **Contents: Read
+   and write**.
+2. In the app: More, Settings, Backup to GitHub. Enter the repository, leave the branch as `progress`,
+   paste the token, then **Connect**.
+
+If the repository is public, anyone can read `progress.json`: which questions were rated, and when.
+Nothing else is in it. Settings shows a notice saying so.
 
 The token is stored only on the phone, is sent only to `api.github.com`, and is never included in an
-export or in `progress.json`. The page's security policy allows no other outside address. If the token
-expires, Settings shows a warning; make a new one and use **Replace token**.
+export or in `progress.json`. The page's security policy allows no other outside address. A token that
+can write to the repository that hosts the app could also change the app's files, so keep it on the
+phone and revoke it on GitHub if the phone is lost. If the token expires, Settings shows a warning;
+make a new one and use **Replace token**.
 
 ## Install on an iPhone
 

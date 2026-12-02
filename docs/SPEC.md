@@ -24,7 +24,7 @@ Modes:
   enterprise value bridge, DCF model, accretion/dilution calculator, football field). Question pages can
   embed a tool.
 - **Terms**: glossary collected from all questions.
-- **Settings**: progress backup to a private GitHub repository (optional), export/import, reset.
+- **Settings**: progress backup to its own branch of a GitHub repository (optional), export/import, reset.
 
 Hard requirements:
 - **Continuous progress saving.** Every rating, every reveal, the position inside a question page and

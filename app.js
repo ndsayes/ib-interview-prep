@@ -2,7 +2,8 @@
 //
 // What lives here: the global IBP that content and tool files register into, the one progress object
 // saved on this phone, hash-based screens (Home, Learn, a question page, Drill, Mock, Tools, Terms,
-// Settings), and the optional backup of progress to a private GitHub repository.
+// Settings), and the optional backup of progress to a GitHub repository (by default to a separate
+// `progress` branch, so it can live in the app's own public repository without rebuilding the site).
 //
 // How it is built: plain browser JavaScript, no framework and no build step. Screens are drawn with
 // small DOM helpers. Every tap that changes progress writes the whole progress object to localStorage
@@ -51,7 +52,7 @@
   //    with "ibp." to stay out of their way.
   // ===================================================================================================
   const KEY = "ibp.state";       // all progress (this is also what the backup writes as progress.json)
-  const GH_KEY = "ibp.gh";       // backup settings { repo, token }: kept apart so the token is never exported
+  const GH_KEY = "ibp.gh";       // backup settings { repo, branch, token, ... }: kept apart so the token is never exported
   const DIRTY_KEY = "ibp.dirty"; // true while a change has not reached GitHub yet (survives closing the app)
   const WIPE_KEY = "ibp.wipe";   // true after Reset: the next backup overwrites instead of merging the old copy back
   const BACKED_KEY = "ibp.backedAt";
@@ -1199,19 +1200,34 @@
   }
 
   // ===================================================================================================
-  // 12. Backup to a private GitHub repository (optional), following the owner's 44 Days and Tally apps.
+  // 12. Backup to a GitHub repository (optional), following the owner's 44 Days and Tally apps.
   //     The whole progress object is saved as progress.json, a few seconds after any change. Every save
   //     first reads the copy there and merges it (newer record per question wins), so a new phone gets
   //     its progress back on first connect and two devices never overwrite each other. A change made
   //     offline stays flagged on the phone and is sent the next time there is signal.
+  //     Which branch: the file is read and written on one named branch, `progress` unless the owner
+  //     picks another. The owner backs up to the app's own public repository, and GitHub Pages rebuilds
+  //     the site on every commit to the branch it publishes from (main); a commit there every few
+  //     seconds would mean constant rebuilds and clashes with content releases. A branch that holds only
+  //     progress.json avoids both. If the branch is missing it is created from the default branch's
+  //     latest commit. The default branch itself is allowed but Settings warns about rebuilds.
+  //     Public repositories: allowed, with a notice in Settings. progress.json holds only which questions
+  //     were rated and when (plus screen positions); the token is never written to it.
   //     Shortcut: reads the file through GitHub's JSON contents API, which stops at 1 MB; progress for
   //     these questions stays far below that.
   // ===================================================================================================
   const API = "https://api.github.com";
   const FILE = "progress.json";
+  const DEFAULT_BRANCH = "progress";
   const DELAY = 4000;
+  // Saved settings: { repo, branch, token, isPublic, defaultBranch }. isPublic and defaultBranch are what
+  // GitHub said on the last connect; they only decide which notices Settings shows.
   let gh = load(GH_KEY, null);
   if (!gh || typeof gh.repo !== "string" || typeof gh.token !== "string" || !gh.repo || !gh.token) gh = null;
+  // Installs that connected before branches existed have no `branch`: they move to the default one. The
+  // first save there finds no file, creates the branch if needed (see ensureBranch) and writes a fresh
+  // copy from this phone; the old copy on the repository's default branch is left alone.
+  if (gh && (typeof gh.branch !== "string" || !gh.branch)) gh.branch = DEFAULT_BRANCH;
   const bk = { busy: false, again: false, tries: 0, timer: null, error: "", backedAt: load(BACKED_KEY, 0) };
 
   function b64encode(text) {
@@ -1231,6 +1247,57 @@
   }
   function headers(token) {
     return { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  }
+  // A branch name GitHub would accept, kept simple: letters, digits, . _ - and / between parts, with no
+  // empty part, no "..", and not ending in ".lock" (git's own rules are wider; these cover normal names).
+  function validBranch(b) {
+    return /^[\w.-]+(\/[\w.-]+)*$/.test(b) && !b.includes("..") && !/\.lock$/i.test(b) && !b.startsWith(".");
+  }
+  // The branch inside a URL path (git/ref/heads/<branch>): each part encoded, the slashes kept.
+  const branchPath = (b) => b.split("/").map(encodeURIComponent).join("/");
+
+  // Make sure `branch` exists in `repo`, creating it from the head of the repository's default branch if
+  // it does not. Resolves when it exists; rejects with a plain message otherwise. Used on Connect and
+  // again when a save finds no progress.json (the branch may never have been made, e.g. on an install
+  // that saved its settings before branches were added, or it may have been deleted on GitHub).
+  function ensureBranch(repo, branch, token, defaultBranch) {
+    const hdr = headers(token);
+    const ref = (b) => fetch(API + "/repos/" + repo + "/git/ref/heads/" + branchPath(b), { headers: hdr, cache: "no-store" });
+    const cannot = "Could not create the branch \"" + branch + "\" in " + repo + ". Create it on GitHub, or choose another branch.";
+    return ref(branch).then((r) => {
+      if (r.ok) return true;
+      if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
+      if (r.status !== 404) throw new Error("GitHub answered with an error (" + r.status + ")");
+      // Missing: find the default branch (if not known) and its latest commit, then point a new branch at it.
+      const base = defaultBranch
+        ? Promise.resolve(defaultBranch)
+        : fetch(API + "/repos/" + repo, { headers: hdr, cache: "no-store" }).then((x) => {
+          if (!x.ok) throw new Error(cannot);
+          return x.json().then((info) => info.default_branch);
+        });
+      return base.then((b) => {
+        if (!b || b === branch) throw new Error(cannot); // an empty repository has no commit to start from
+        return ref(b);
+      }).then((x) => {
+        if (!x.ok) throw new Error(cannot);
+        return x.json();
+      }).then((head) => {
+        const sha = head && head.object && head.object.sha;
+        if (!sha) throw new Error(cannot);
+        return fetch(API + "/repos/" + repo + "/git/refs", {
+          method: "POST",
+          headers: Object.assign({ "Content-Type": "application/json" }, hdr),
+          body: JSON.stringify({ ref: "refs/heads/" + branch, sha: sha }),
+        });
+      }).then((x) => {
+        if (x.ok) return true;
+        // 422 can mean "already exists" (another phone made it a moment ago): accept it only if it is there now.
+        if (x.status === 422) return ref(branch).then((y) => { if (!y.ok) throw new Error(cannot); return true; });
+        throw new Error(cannot);
+      });
+    }).catch((e) => {
+      throw e instanceof TypeError ? new Error("No connection to GitHub. Try again with signal.") : e;
+    });
   }
 
   // Merge `remote` progress into `local` in place. Returns true if anything changed.
@@ -1290,11 +1357,15 @@
     bk.busy = true;
     showBackup();
     const url = API + "/repos/" + gh.repo + "/contents/" + FILE;
+    const branch = gh.branch || DEFAULT_BRANCH;
     const hdr = headers(gh.token);
     const wipe = load(WIPE_KEY, false) === true;
     let sent = false;
-    return fetch(url, { headers: hdr, cache: "no-store" }).then((r) => {
-      if (r.status === 404) return null; // no backup yet
+    // Always read from the chosen branch (?ref=), never from the repository's default branch.
+    return fetch(url + "?ref=" + encodeURIComponent(branch), { headers: hdr, cache: "no-store" }).then((r) => {
+      // 404 means no progress.json on that branch, or no such branch. The first is normal before the
+      // first save; for the second, make the branch now, so the PUT below has somewhere to go.
+      if (r.status === 404) return ensureBranch(gh.repo, branch, gh.token, gh.defaultBranch).then(() => null);
       if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
       if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ")");
       return r.json();
@@ -1317,7 +1388,10 @@
       return fetch(url, {
         method: "PUT",
         headers: Object.assign({ "Content-Type": "application/json" }, hdr),
-        body: JSON.stringify({ message: "Progress: " + Object.keys(S.q).filter((id) => S.q[id].r).length + " rated", content: b64encode(text), sha: file ? file.sha : undefined }),
+        // `branch` sends the commit to the progress branch; without it GitHub would write to the default
+        // branch (main), which would rebuild the site. `sha` is the copy just read: if someone else saved
+        // in between, GitHub answers 409/422 and the whole read-merge-write is done again.
+        body: JSON.stringify({ message: "Progress: " + Object.keys(S.q).filter((id) => S.q[id].r).length + " rated", content: b64encode(text), branch: branch, sha: file ? file.sha : undefined }),
       }).then((r) => {
         if (r.status === 409 || r.status === 422) return false; // changed under us: read it again
         if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
@@ -1328,7 +1402,7 @@
     }).then((ok) => {
       if (!ok) {
         if (++bk.tries < 3) bk.again = true;
-        else throw new Error("GitHub kept refusing the save");
+        else throw new Error("GitHub kept refusing the save to the branch " + branch);
         return;
       }
       bk.tries = 0;
@@ -1358,9 +1432,14 @@
   });
   window.addEventListener("pagehide", rememberScroll);
 
-  // Checks that the token works and that the repository is private before turning backup on.
-  function testConnection(repo, token) {
+  // Run before turning backup on (and when the token is replaced). Checks that the names are well formed,
+  // that the token can see the repository, and that the branch exists, creating it if not. A public
+  // repository is not refused: the owner backs up to the app's own public repository and has judged the
+  // progress data not sensitive, so Settings shows a notice instead (see backupCard). Resolves with
+  // { isPublic, defaultBranch } for those notices.
+  function testConnection(repo, branch, token) {
     if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return Promise.reject(new Error("Enter the repository as owner/name."));
+    if (!validBranch(branch)) return Promise.reject(new Error("Enter a branch name, such as " + DEFAULT_BRANCH + "."));
     if (!token) return Promise.reject(new Error("Paste a token."));
     return fetch(API + "/repos/" + repo, { headers: headers(token), cache: "no-store" }).then((r) => {
       if (r.status === 401) throw new Error("GitHub did not accept that token.");
@@ -1368,16 +1447,25 @@
       if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ").");
       return r.json();
     }, () => { throw new Error("No connection to GitHub. Try again with signal."); }).then((info) => {
-      if (!info.private) throw new Error("That repository is public, so anyone could read your progress. Make it private first.");
+      const out = { isPublic: !info.private, defaultBranch: String(info.default_branch || "") };
+      return ensureBranch(repo, branch, token, out.defaultBranch).then(() => out);
     });
+  }
+
+  // Notices for the connected repository, shown in the backup card. Neither blocks anything.
+  function backupNotices(conf) {
+    const out = [];
+    if (conf.isPublic) out.push(h("p.notice", null, "This repository is public, so the progress file (which questions were rated, and when) can be read by anyone. Nothing else is stored in it."));
+    if (conf.defaultBranch && conf.branch === conf.defaultBranch) out.push(h("p.notice.warn", null, "\"" + conf.branch + "\" is the repository's default branch: if the repository hosts a site, every save will rebuild it. A separate branch such as " + DEFAULT_BRANCH + " avoids that."));
+    return out;
   }
 
   function backupStatusText() {
     if (!gh) return "";
     if (bk.busy) return "Backing up…";
-    if (bk.error) return "Not backed up yet: " + bk.error + ". It will retry.";
+    if (bk.error) return "Not backed up yet: " + bk.error.replace(/\.$/, "") + ". It will retry.";
     if (isDirty()) return "Changes waiting to be sent.";
-    if (bk.backedAt) return "Backed up " + when(bk.backedAt) + ".";
+    if (bk.backedAt) return ("Backed up to " + gh.repo + " · " + (gh.branch || DEFAULT_BRANCH) + " · " + when(bk.backedAt) + ".").replace(/\.\.$/, "."); // the time can end in "a.m."
     return "Backup has not run yet.";
   }
   function showBackup() {
@@ -1393,7 +1481,8 @@
     if (gh) {
       const tokenBox = h("div");
       card.append(
-        h("p.sub", null, "Saving to " + gh.repo + " as " + FILE + ", a few seconds after each change. Each save is a commit, so GitHub keeps the history."),
+        h("p.sub", null, "Saving to " + gh.repo + ", branch " + gh.branch + ", as " + FILE + ", a few seconds after each change. Each save is a commit, so GitHub keeps the history."),
+        ...backupNotices(gh),
         h("p.status", { id: "backup-status", "aria-live": "polite" }, backupStatusText()),
         h("div.btn-row", null, [
           h("button.btn.soft", { type: "button", onclick: () => { backupNow(); } }, "Back up now"),
@@ -1401,8 +1490,8 @@
             tokenBox.textContent = "";
             const t = h("input.field.wide", { type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_…", "aria-label": "New GitHub access token" });
             tokenBox.append(t, h("button.btn.soft", { type: "button", onclick: () => {
-              testConnection(gh.repo, t.value.trim()).then(() => {
-                gh = { repo: gh.repo, token: t.value.trim() };
+              testConnection(gh.repo, gh.branch, t.value.trim()).then((info) => {
+                gh = { repo: gh.repo, branch: gh.branch, token: t.value.trim(), isPublic: info.isPublic, defaultBranch: info.defaultBranch };
                 store(GH_KEY, gh);
                 bk.error = "";
                 refresh();
@@ -1424,23 +1513,28 @@
     }
     const repo = h("input.field.wide", { id: "gh-repo", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "owner/name" });
     const token = h("input.field.wide", { id: "gh-token", type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_…" });
+    // The branch defaults to `progress` so saves stay off the branch the site is published from (section 12).
+    const branch = h("input.field.wide", { id: "gh-branch", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: DEFAULT_BRANCH, value: DEFAULT_BRANCH });
     card.append(
-      h("p.sub", null, "Optional. Saves your progress to a private repository a few seconds after each change, so it survives a new phone. A fresh install gets its progress back on the first connect."),
-      h("label", { for: "gh-repo" }, "Private repository"),
-      repo,
+      h("p.sub", null, "Optional. Saves your progress to a GitHub repository a few seconds after each change, so it survives a new phone. A fresh install gets its progress back on the first connect."),
+      h("div.field-pair", null, [
+        h("div", null, [h("label", { for: "gh-repo" }, "Repository"), repo]),
+        h("div", null, [h("label", { for: "gh-branch" }, "Branch"), branch]),
+      ]),
+      h("p.sub", null, "Progress is saved on its own branch, so saving never touches the branch a site is built from. The branch is created if it does not exist."),
       h("label", { for: "gh-token" }, "GitHub access token"),
       token,
-      h("p.sub", null, "A fine-grained token that can only touch that one repository, with Contents set to Read and write. It is stored on this phone and sent only to GitHub. The app refuses a public repository."),
+      h("p.sub", null, "A fine-grained token that can only touch that one repository, with Contents set to Read and write. It is stored on this phone and sent only to GitHub. A token that can write to the repository that hosts this app could also change the app's files, so keep it on this phone and revoke it on GitHub if the phone is lost."),
       h("button.btn.pri", { type: "button", onclick: (ev) => {
         const btn = ev.currentTarget;
-        const conf = { repo: normaliseRepo(repo.value), token: token.value.trim() };
+        const conf = { repo: normaliseRepo(repo.value), branch: branch.value.trim() || DEFAULT_BRANCH, token: token.value.trim() };
         btn.disabled = true;
         msg.textContent = "Connecting…";
-        testConnection(conf.repo, conf.token).then(() => {
-          gh = conf;
+        testConnection(conf.repo, conf.branch, conf.token).then((info) => {
+          gh = Object.assign(conf, info); // remembers isPublic and defaultBranch for the notices
           store(GH_KEY, gh);
           setDirty(true);
-          return backupNow(); // reads any copy already there first, so a new phone gets its progress back
+          return backupNow(); // reads any copy already on the branch first, so a new phone gets its progress back
         }).then(() => { refresh(); }, (e) => { msg.textContent = e.message; btn.disabled = false; });
       } }, "Connect"),
       msg
