@@ -229,24 +229,32 @@
     return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (h - lo);
   }
 
-  /* Invented listed peers of Northfield (EV / this year's EBITDA). The last
-     one is the outlier: it trades far above the rest for a reason Northfield
-     does not share, which is what makes the median-vs-mean lesson work. */
+  /* Fictional listed peers of Northfield (EV / EBITDA). Names, order,
+     multiples and notes are copied from the lesson table in
+     content/30-valuation.js (val-comps), which is the source of truth: the
+     tool sits on that page, so any difference would contradict the lesson.
+     The last one is the outlier: its price is inflated by takeover talk, a
+     reason Northfield does not share, which is what makes the median-vs-mean
+     lesson work. note = the lesson table's Note column; why = the lesson's
+     one-line explanation under the table. */
   var PEERS = [
-    { n: 'Alderbrook Industrial', m: 9.5 },
-    { n: 'Cedarline Fabricating', m: 11.0 },
-    { n: 'Kestrel Components', m: 12.0 },
-    { n: 'Bramblewood Manufacturing', m: 12.5 },
-    { n: 'Lakeshore Tooling', m: 14.0 },
-    { n: 'Pinecrest Systems', m: 24.0, outlier: true, note: 'just won a large multi-year contract the market expects to double its profit' }
+    { n: 'Aldercrest Industrial', m: 9.5 },
+    { n: 'Birchmont Manufacturing', m: 11.0 },
+    { n: 'Copperline Fabrication', m: 12.0 },
+    { n: 'Dunmore Components', m: 12.5 },
+    { n: 'Eastvale Machinery', m: 14.0 },
+    { n: 'Foxridge Industries', m: 24.0, outlier: true, note: 'Rumoured takeover target',
+      why: 'Foxridge’s share price is inflated by takeover talk, not by its business.' }
   ];
-  /* Invented past acquisitions of similar companies (EV paid / EBITDA). */
+  /* Fictional past acquisitions of similar manufacturers (EV paid / EBITDA),
+     copied from the val-precedents table in content/30-valuation.js:
+     target name, buyer type and year exactly as the lesson gives them. */
   var DEALS = [
-    { n: 'Harbourline, bought by a larger rival (2021)', m: 13.0 },
-    { n: 'Northgate, bought by private equity (2022)', m: 14.5 },
-    { n: 'Silverleaf, sold to a strategic buyer (2023)', m: 15.0 },
-    { n: 'Fernhill, merged into a peer (2024)', m: 16.0 },
-    { n: 'Ridgeview, sold in an auction (2025)', m: 17.0 }
+    { n: 'Glenhaven Tooling', buyer: 'Rival maker', year: 2021, m: 13.0 },
+    { n: 'Hollins Castings', buyer: 'Private equity', year: 2022, m: 14.5 },
+    { n: 'Ironwood Plastics', buyer: 'Rival maker', year: 2023, m: 15.0 },
+    { n: 'Juniper Controls', buyer: 'Merged with peer', year: 2024, m: 16.0 },
+    { n: 'Kingsmere Metals', buyer: 'Auction', year: 2025, m: 17.0 }
   ];
 
   /* A multiple of EBITDA -> a price per share: multiple x EBITDA = EV,
@@ -292,9 +300,16 @@
      and the extra working capital that growth ties up.
      Terminal value: perpetuity growth on year-6 cash flow, or an exit multiple
      of year-5 EBITDA. Either way it is a value AT the end of year 5, so it is
-     discounted five years, not six. The mid-year option discounts each year's
-     cash half a year less (cash arrives through the year); the terminal value
-     keeps a full five years in this simple model. */
+     discounted five years, not six.
+     Mid-year convention (standard practice, as taught in dcf-mid-year in
+     content/41-dcf-t2.js): each year's cash trickles in through the year, so
+     year t is discounted t − 0.5 years (0.5, 1.5, ... 4.5). The terminal value
+     then depends on the method:
+     - perpetuity growth: it is built from the same through-the-year cash
+       flows (year 6 onward, also arriving mid-year), so it moves to N − 0.5 =
+       4.5 years. Base case: C$14.58 a share.
+     - exit multiple: it is a sale price on the last day of year 5, so it
+       stays at 5 years. */
   function dcf(a) {
     var yrs = [], prev = a.rev0, pvSum = 0;
     for (var t = 1; t <= 5; t++) {
@@ -325,11 +340,13 @@
       tv = a.wacc > a.tg ? last.fcf * (1 + a.tg) / (a.wacc - a.tg) : NaN;
       impliedMult = tv / last.ebitda;
     }
-    var dfTV = 1 / Math.pow(1 + a.wacc, 5);
+    // Years the terminal value is discounted (see the comment above the function).
+    var tvYears = a.mid && a.method !== 'exit' ? 4.5 : 5;
+    var dfTV = 1 / Math.pow(1 + a.wacc, tvYears);
     var pvTV = tv * dfTV;
     var ev = pvSum + pvTV;
     var equity = ev - a.netDebt;
-    return { yrs: yrs, pvSum: pvSum, tv: tv, pvTV: pvTV, ev: ev, equity: equity, perShare: equity / a.shares,
+    return { yrs: yrs, pvSum: pvSum, tv: tv, tvYears: tvYears, dfTV: dfTV, pvTV: pvTV, ev: ev, equity: equity, perShare: equity / a.shares,
       tvShare: pvTV / ev, impliedMult: impliedMult, impliedG: impliedG };
   }
 
@@ -359,7 +376,7 @@
     var grid = sensitivity(DCF_BASE, [0.09, 0.095, 0.10], [0.015, 0.02, 0.025]);
     var flat = [].concat.apply([], grid);
     return [
-      { key: 'range52', lo: NF.tradingRange.lo, hi: NF.tradingRange.hi, sub: 'invented' },
+      { key: 'range52', lo: NF.tradingRange.lo, hi: NF.tradingRange.hi, sub: 'fictional' },
       { key: 'comps', lo: c.psQ1, hi: c.psQ3, mLo: c.q1, mHi: c.q3 },
       { key: 'precedents', lo: d.psQ1, hi: d.psQ3, mLo: d.q1, mHi: d.q3 },
       { key: 'dcf', lo: Math.min.apply(null, flat), hi: Math.max.apply(null, flat), sub: 'WACC 9–10%, growth 1.5–2.5%' }

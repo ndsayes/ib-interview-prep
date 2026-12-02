@@ -1,0 +1,268 @@
+/* ==========================================================================
+   tools.css: styles for the interactive tools (tools.js). Every selector is
+   namespaced under .ibp-tool so nothing here can restyle the app shell, and
+   nothing in the shell's generic selectors should need to reach in.
+
+   Colours come from the shell's variables when it defines them (both the
+   SPEC names --fg/--card/--line and the shell's --ink/--panel/--rule), with
+   fallbacks so the tools also look right on a bare page. Light by default,
+   dark under prefers-color-scheme.
+   Statement colours are fixed meanings across every tool:
+     orange = income statement / equity, green = cash, blue = balance sheet / debt,
+     rose = enterprise value or "what just changed".
+   ========================================================================== */
+.ibp-tool {
+  --ibp-fg: var(--fg, var(--ink, #23142a));
+  --ibp-soft: var(--soft, #4a3a52);
+  --ibp-muted: var(--muted, #6e5d77);
+  --ibp-card: var(--card, var(--panel, #ffffff));
+  --ibp-sub: var(--panel2, #f1e9f3);
+  --ibp-line: var(--line, var(--rule, #e2d6e6));
+  --ibp-accent: var(--accent, #c2304f);
+  --ibp-accent-ink: var(--accent-ink, #ffffff);
+  --ibp-why: var(--why-bg, #fbeef1);
+  --ibp-why-line: var(--why-rule, #f0c9d2);
+  --ibp-is: #c4501f;  --ibp-is-t: #a8441a;
+  --ibp-cf: #16865f;  --ibp-cf-t: #12704f;
+  --ibp-bs: #2f73c9;  --ibp-bs-t: #1f5fae;
+  --ibp-ev: #d0466a;  --ibp-ev-t: #b23256;
+  --ibp-mutbar: #a99bb3;
+  --ibp-good: var(--got, #19865f);
+  --ibp-bad: var(--missed, #c93545);
+  --ibp-ch: rgba(208, 70, 106, 0.09);
+  position: relative;
+  color: var(--ibp-fg);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  .ibp-tool {
+    --ibp-fg: var(--fg, var(--ink, #f6f0f8));
+    --ibp-soft: var(--soft, #d7cbdc);
+    --ibp-muted: var(--muted, #ad9db6);
+    --ibp-card: var(--card, var(--panel, #241629));
+    --ibp-sub: var(--panel2, #2d1c33);
+    --ibp-line: var(--line, var(--rule, #3d2b45));
+    --ibp-accent: var(--accent, #ff8fa3);
+    --ibp-accent-ink: var(--accent-ink, #2a0f18);
+    --ibp-why: var(--why-bg, #2f1d36);
+    --ibp-why-line: var(--why-rule, #4a3355);
+    --ibp-is: #d95926;  --ibp-is-t: #f39a70;
+    --ibp-cf: #199e70;  --ibp-cf-t: #45cf9e;
+    --ibp-bs: #3987e5;  --ibp-bs-t: #7fb2f2;
+    --ibp-ev: #ff8fa3;  --ibp-ev-t: #ff8fa3;
+    --ibp-mutbar: #6d5a78;
+    --ibp-good: var(--got, #45cf9e);
+    --ibp-bad: var(--missed, #ff7b8a);
+    --ibp-ch: rgba(255, 143, 163, 0.10);
+  }
+}
+.ibp-tool *, .ibp-tool *::before, .ibp-tool *::after { box-sizing: border-box; min-width: 0; }
+/* Undo the shell's bare element styles that would otherwise reach inside a tool: app.css gives every
+   <label> a bold, coloured, spaced-out form-label look (it would make each comps peer row bold) and
+   every th/td a top border (which, with the tools' bottom borders, drew double rules). */
+.ibp-tool label { display: block; margin: 0; font-size: inherit; font-weight: inherit; color: inherit; }
+.ibp-tool th, .ibp-tool td { border-top: 0; }
+.ibp-tool p { margin: 0.6em 0; }
+.ibp-tool b { font-weight: 600; }
+.ibp-tool .ibp-h { font-size: 17px; font-weight: 600; margin: 22px 0 6px; line-height: 1.25; }
+.ibp-tool .ibp-note, .ibp-tool .ibp-muted { color: var(--ibp-muted); font-size: 15px; }
+.ibp-tool .ibp-ok { color: var(--ibp-good); font-weight: 600; }
+.ibp-tool .ibp-no { color: var(--ibp-bad); font-weight: 600; }
+.ibp-tool .ibp-c-is { color: var(--ibp-is-t); font-weight: 600; }
+.ibp-tool .ibp-c-cf { color: var(--ibp-cf-t); font-weight: 600; }
+.ibp-tool .ibp-c-bs { color: var(--ibp-bs-t); font-weight: 600; }
+.ibp-tool [hidden] { display: none !important; }
+
+/* ---------- Tap-to-explain terms ---------- */
+.ibp-tool .ibp-term {
+  appearance: none; -webkit-appearance: none; background: none; border: 0; margin: 0; padding: 0;
+  font: inherit; color: inherit; text-align: inherit; cursor: pointer;
+  text-decoration: underline dotted; text-decoration-color: var(--ibp-muted); text-underline-offset: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+.ibp-tool .ibp-term[aria-expanded="true"] { color: var(--ibp-accent); text-decoration-color: var(--ibp-accent); }
+.ibp-tool .ibp-pop {
+  position: absolute; left: 6px; right: 6px; z-index: 30;
+  background: var(--ibp-card); color: var(--ibp-fg);
+  border: 1px solid var(--ibp-accent); border-radius: 12px;
+  padding: 12px 44px 12px 14px; font-size: 15px; line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+.ibp-tool .ibp-pop b { color: var(--ibp-accent); }
+.ibp-tool .ibp-pop-x {
+  position: absolute; top: 2px; right: 2px; width: 40px; height: 40px;
+  border: 0; background: none; color: var(--ibp-muted); font-size: 24px; line-height: 1; cursor: pointer;
+}
+
+/* ---------- Buttons, chips, tabs, select ---------- */
+.ibp-tool .ibp-btn {
+  appearance: none; -webkit-appearance: none; font: inherit; font-size: 16px;
+  min-height: 44px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ibp-line); background: var(--ibp-sub); color: var(--ibp-fg);
+  margin: 8px 0; touch-action: manipulation;
+}
+.ibp-tool .ibp-btn.ibp-pri { background: var(--ibp-accent); border-color: var(--ibp-accent); color: var(--ibp-accent-ink); font-weight: 600; }
+.ibp-tool .ibp-btn:disabled { opacity: 0.35; cursor: default; }
+.ibp-tool .ibp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.ibp-tool .ibp-chip {
+  appearance: none; -webkit-appearance: none; font: inherit; font-size: 15px; text-align: left;
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--ibp-line); background: var(--ibp-card); color: var(--ibp-fg); touch-action: manipulation;
+}
+.ibp-tool .ibp-chip.ibp-on { background: var(--ibp-accent); border-color: var(--ibp-accent); color: var(--ibp-accent-ink); font-weight: 600; }
+.ibp-tool .ibp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 12px 0 8px; background: var(--ibp-sub); border-radius: 12px; padding: 4px; }
+.ibp-tool .ibp-tab {
+  appearance: none; font: inherit; font-size: 15px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ibp-soft); cursor: pointer; line-height: 1.2;
+}
+.ibp-tool .ibp-tab.ibp-on { background: var(--ibp-card); color: var(--ibp-fg); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.ibp-tool .ibp-tab:disabled { opacity: 0.4; cursor: default; }
+.ibp-tool .ibp-tab-is.ibp-on { color: var(--ibp-is-t); }
+.ibp-tool .ibp-tab-cf.ibp-on { color: var(--ibp-cf-t); }
+.ibp-tool .ibp-tab-bs.ibp-on { color: var(--ibp-bs-t); }
+.ibp-tool .ibp-field { display: block; margin: 4px 0 10px; }
+.ibp-tool .ibp-field > span { display: block; font-size: 15px; color: var(--ibp-muted); margin-bottom: 4px; }
+/* 16px+ on the select stops iOS Safari zooming the page when it is tapped. */
+.ibp-tool .ibp-sel {
+  width: 100%; min-height: 48px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 12px;
+  border: 1px solid var(--ibp-line); background: var(--ibp-card); color: var(--ibp-fg);
+}
+
+/* ---------- Sliders: big thumb, 44px touch row, value beside the label ---------- */
+.ibp-tool .ibp-sl { margin: 6px 0 2px; }
+.ibp-tool .ibp-sl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 15px; }
+.ibp-tool .ibp-sl-out { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.ibp-tool input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0;
+  background: transparent; cursor: pointer; touch-action: pan-y;
+}
+.ibp-tool input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--ibp-line); }
+.ibp-tool input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ibp-line); }
+.ibp-tool input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%;
+  background: var(--ibp-accent); border: 3px solid var(--ibp-card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+.ibp-tool input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--ibp-accent); border: 3px solid var(--ibp-card); }
+.ibp-tool input[type="range"]:focus-visible { outline: 2px solid var(--ibp-accent); outline-offset: 2px; }
+
+/* ---------- Tables: at most 4 narrow columns, numbers right-aligned ---------- */
+.ibp-tool .ibp-tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+.ibp-tool .ibp-tbl th, .ibp-tool .ibp-tbl td {
+  padding: 7px 4px; border-bottom: 1px solid var(--ibp-line); text-align: right;
+  font-variant-numeric: tabular-nums; white-space: nowrap; vertical-align: baseline;
+}
+/* Labels in the first column are words, not figures: tabular figures there spaced out the hyphen in
+   "Pre-tax" and the % in "Tax at 25%" with some system fonts. */
+.ibp-tool .ibp-tbl td:first-child { font-variant-numeric: normal; }
+.ibp-tool .ibp-tbl th:first-child, .ibp-tool .ibp-tbl td:first-child { text-align: left; white-space: normal; padding-left: 0; }
+.ibp-tool .ibp-tbl th { color: var(--ibp-muted); font-weight: 500; }
+.ibp-tool .ibp-tbl tr.ibp-tot td { font-weight: 600; border-top: 1px solid var(--ibp-muted); }
+.ibp-tool .ibp-tbl tr.ibp-sub td:first-child { padding-left: 14px; }
+.ibp-tool .ibp-tbl tr.ibp-ch td { background: var(--ibp-ch); }
+.ibp-tool .ibp-tbl tr.ibp-ch td:last-child { color: var(--ibp-accent); font-weight: 600; }
+.ibp-tool .ibp-sens td { text-align: center; background: rgba(208, 70, 106, var(--ibp-heat, 0.1)); }
+.ibp-tool .ibp-sens th { text-align: center; }
+.ibp-tool .ibp-sens td:first-child { background: none; }
+.ibp-tool .ibp-sens td.ibp-cur { outline: 2px solid var(--ibp-fg); outline-offset: -2px; font-weight: 700; }
+.ibp-tool .ibp-check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 4px 0; cursor: pointer; }
+.ibp-tool .ibp-check input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--ibp-accent); }
+
+/* ---------- Statement cards (sim, links) ---------- */
+.ibp-tool .ibp-st { border: 1px solid var(--ibp-line); border-left-width: 4px; border-radius: 12px; padding: 4px 12px 6px; margin: 10px 0; background: var(--ibp-card); }
+.ibp-tool .ibp-st-is { border-left-color: var(--ibp-is); }
+.ibp-tool .ibp-st-cf { border-left-color: var(--ibp-cf); }
+.ibp-tool .ibp-st-bs { border-left-color: var(--ibp-bs); }
+.ibp-tool .ibp-st.ibp-live { box-shadow: 0 0 0 1px var(--ibp-accent) inset; }
+.ibp-tool .ibp-st .ibp-tbl { margin: 0; }
+.ibp-tool .ibp-st .ibp-tbl tr:last-child td { border-bottom: 0; }
+.ibp-tool .ibp-st-h {
+  appearance: none; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  min-height: 44px; padding: 6px 0; border: 0; background: none; color: var(--ibp-fg); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+}
+.ibp-tool .ibp-st-is .ibp-st-h > span:first-child { color: var(--ibp-is-t); }
+.ibp-tool .ibp-st-cf .ibp-st-h > span:first-child { color: var(--ibp-cf-t); }
+.ibp-tool .ibp-st-bs .ibp-st-h > span:first-child { color: var(--ibp-bs-t); }
+.ibp-tool .ibp-st-tag { font-weight: 400; font-size: 15px; color: var(--ibp-muted); white-space: nowrap; }
+.ibp-tool .ibp-live .ibp-st-tag { color: var(--ibp-accent); font-weight: 600; }
+
+/* ---------- Predict-first, Why boxes, step-through ---------- */
+.ibp-tool .ibp-predict { background: var(--ibp-sub); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.ibp-tool .ibp-predict > p { margin: 0 0 4px; font-weight: 600; }
+.ibp-tool .ibp-ans { margin-top: 6px; color: var(--ibp-soft); }
+.ibp-tool .ibp-why { background: var(--ibp-why); border: 1px solid var(--ibp-why-line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; color: var(--ibp-soft); }
+.ibp-tool .ibp-why > b:first-child { color: var(--ibp-accent); margin-right: 2px; }
+.ibp-tool .ibp-step-f { font-size: 18px; font-weight: 600; line-height: 1.35; margin: 4px 0; }
+.ibp-tool .ibp-step-s { color: var(--ibp-soft); }
+.ibp-tool .ibp-pic { margin: 10px 0; }
+.ibp-tool .ibp-ctl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ibp-tool .ibp-ctl .ibp-btn { margin: 0; }
+.ibp-tool .ibp-ctl .ibp-k { flex: 1; text-align: center; color: var(--ibp-muted); font-size: 15px; white-space: nowrap; overflow-wrap: normal; }
+
+/* ---------- Bars (HTML) ---------- */
+/* Label and value share the first line; the bar gets the full width below,
+   so long labels wrap instead of squeezing the bar on a 375px screen. */
+.ibp-tool .ibp-bars { display: grid; gap: 10px; margin: 10px 0; }
+.ibp-tool .ibp-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; font-size: 15px; }
+.ibp-tool .ibp-bar-lab { color: var(--ibp-soft); }
+.ibp-tool .ibp-bar-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ibp-tool .ibp-trk { grid-column: 1 / -1; position: relative; height: 20px; margin-top: 3px; background: var(--ibp-sub); border-radius: 4px; }
+.ibp-tool .ibp-fill { position: absolute; top: 0; height: 100%; border-radius: 4px; transition: width 0.35s, left 0.35s; }
+.ibp-tool .ibp-dash { background: transparent !important; border: 1.5px dashed var(--ibp-muted); }
+.ibp-tool .ibp-bar.ibp-hl .ibp-bar-lab, .ibp-tool .ibp-bar.ibp-hl .ibp-bar-val { color: var(--ibp-fg); font-weight: 600; }
+.ibp-tool .ibp-bar.ibp-dim { opacity: 0.4; }
+.ibp-tool .ibp-bg-is { background: var(--ibp-is); }
+.ibp-tool .ibp-bg-cf { background: var(--ibp-cf); }
+.ibp-tool .ibp-bg-bs { background: var(--ibp-bs); }
+.ibp-tool .ibp-bg-ev { background: var(--ibp-ev); }
+.ibp-tool .ibp-bg-mut { background: var(--ibp-mutbar); }
+.ibp-tool .ibp-bg-neg { background: var(--ibp-bad); }
+.ibp-tool .ibp-split { display: flex; height: 22px; gap: 2px; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+.ibp-tool .ibp-split > span:last-child { flex: 1; }
+.ibp-tool .ibp-mix > span:last-child { flex: none; }
+.ibp-tool .ibp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; color: var(--ibp-soft); margin: 4px 0; }
+.ibp-tool .ibp-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+
+/* ---------- Key figures ---------- */
+.ibp-tool .ibp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.ibp-tool .ibp-kpi { background: var(--ibp-sub); border-radius: 12px; padding: 10px 12px; }
+.ibp-tool .ibp-kpi b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ibp-tool .ibp-kpi span { font-size: 15px; color: var(--ibp-muted); line-height: 1.3; display: block; }
+.ibp-tool .ibp-big { font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* The headline result stays in view while the sliders below are dragged.
+   --ibp-sticky-top lets the shell push it below a fixed header if it has one. */
+/* Background is the shell's page colour (--bg), so the stuck band blends with the page instead of a
+   white strip; the top inset keeps it below the status bar in the installed (standalone) app. */
+.ibp-tool .ibp-sticky { position: sticky; top: var(--ibp-sticky-top, env(safe-area-inset-top, 0px)); z-index: 10; background: var(--bg, var(--ibp-card)); padding: 6px 0; margin-bottom: 4px; border-bottom: 1px solid var(--ibp-line); }
+.ibp-tool .ibp-sticky > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.ibp-tool .ibp-sticky > div > span:last-child { font-size: 15px; color: var(--ibp-soft); }
+.ibp-tool .ibp-line { padding: 8px 0; border-bottom: 1px solid var(--ibp-line); }
+.ibp-tool .ibp-line-lab { font-weight: 600; }
+.ibp-tool .ibp-line-m { font-variant-numeric: tabular-nums; color: var(--ibp-soft); }
+
+/* ---------- SVG charts: the SVG fills its box; tools.js redraws at the real size ---------- */
+.ibp-tool .ibp-fig { position: relative; width: 100%; height: 300px; margin: 8px 0; }
+.ibp-tool .ibp-fig-dcf { height: 220px; }
+.ibp-tool .ibp-fig > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ibp-tool svg text { font-family: inherit; fill: var(--ibp-soft); font-size: 15px; }
+/* A halo in the page colour behind chart text, so a price or offer line passing under a label or a
+   value does not strike through it. --bg is the shell's page background (the tools sit on it). */
+.ibp-tool svg text { paint-order: stroke; stroke: var(--bg, var(--ibp-card)); stroke-width: 4px; stroke-linejoin: round; }
+.ibp-tool svg .ibp-axis { fill: var(--ibp-muted); }
+.ibp-tool svg .ibp-lab { fill: var(--ibp-fg); font-weight: 600; }
+.ibp-tool svg .ibp-grid { stroke: var(--ibp-line); stroke-width: 1; }
+.ibp-tool svg .ibp-f-is { fill: var(--ibp-is); }
+.ibp-tool svg .ibp-f-cf { fill: var(--ibp-cf); }
+.ibp-tool svg .ibp-f-bs { fill: var(--ibp-bs); }
+.ibp-tool svg .ibp-f-ev { fill: var(--ibp-ev); }
+.ibp-tool svg .ibp-f-mut { fill: var(--ibp-mutbar); }
+.ibp-tool svg .ibp-price-line { stroke: var(--ibp-fg); stroke-width: 2; stroke-dasharray: 5 5; }
+.ibp-tool svg .ibp-offer-line { stroke: var(--ibp-accent); stroke-width: 2.5; }
+.ibp-tool svg .ibp-price-t { fill: var(--ibp-fg); font-weight: 600; }
+.ibp-tool svg .ibp-offer-t { fill: var(--ibp-accent); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ibp-tool .ibp-fill { transition: none; }
+}

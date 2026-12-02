@@ -26,6 +26,8 @@ function buildChecks() {
   const C = [];
   // add(label, actual, expected, decimals stated)
   const add = (label, got, expect, d) => C.push({ label, got, expect, tol: tol(d == null ? 2 : d) });
+  // same(label, got, expect): exact string match, for what the reader actually sees on screen.
+  const same = (label, got, expect) => C.push({ label, got, expect, str: true });
 
   /* ---- Northfield 2025: income statement ---- */
   const b = E.northfieldBase(), is = b.is, cf = b.cf, bs = b.bs;
@@ -160,6 +162,13 @@ function buildChecks() {
   add('Precedents C$/share at median', dl.psMedian, 22.00);
   add('Precedents C$/share low', dl.psQ1, 21.25);
   add('Precedents C$/share high', dl.psQ3, 23.50);
+  /* Names, order and multiples exactly as the lesson tables in content/30-valuation.js. */
+  same('Peer names match val-comps', E.PEERS.map(p => p.n + ' ' + p.m.toFixed(1)).join(', '),
+    'Aldercrest Industrial 9.5, Birchmont Manufacturing 11.0, Copperline Fabrication 12.0, Dunmore Components 12.5, Eastvale Machinery 14.0, Foxridge Industries 24.0');
+  same('Outlier is Foxridge, a rumoured takeover target', E.PEERS.filter(p => p.outlier).map(p => p.n + ': ' + p.note).join(), 'Foxridge Industries: Rumoured takeover target');
+  same('Deals match val-precedents', E.DEALS.map(x => [x.n, x.buyer, x.year, x.m.toFixed(1)].join(' | ')).join('; '),
+    'Glenhaven Tooling | Rival maker | 2021 | 13.0; Hollins Castings | Private equity | 2022 | 14.5; Ironwood Plastics | Rival maker | 2023 | 15.0; Juniper Controls | Merged with peer | 2024 | 16.0; Kingsmere Metals | Auction | 2025 | 17.0');
+  add('Comps (all 6) C$/share at the mean (val-comps)', all.psMean, 20.25);
   if (E.PEERS.filter(p => p.outlier).length !== 1) C.push({ label: 'Exactly one outlier peer', got: E.PEERS.filter(p => p.outlier).length, expect: 1, tol: 0 });
 
   /* ---- Football field ---- */
@@ -187,9 +196,11 @@ function buildChecks() {
   add('DCF y1 rise in working capital (15% x 6)', y1.dnwc, 0.90);
   [18.98, 20.11, 21.32, 22.60, 23.96].forEach((v, k) => add(`DCF UFCF ${2026 + k}`, d.yrs[k].fcf, v));
   add('DCF PV of years 1-5', d.pvSum, 81.28);
-  // SPEC writes "325.80"; the exact value is 325.7948 (325.79 at 2 dp). Stated here at the
-  // 1-decimal precision the SPEC figure actually supports; tools display 325.79.
+  // The lessons write "325.80" with a note that it is 325.795 before rounding; the exact value is
+  // 325.7948. Checked at 1 decimal, which is how the tools display it (325.8), so the screen never
+  // shows 325.79 next to a lesson that says 325.80.
   add('DCF terminal value', d.tv, 325.8, 1);
+  same('DCF tool shows the terminal value as 325.8', E.fmt(d.tv, 1), '325.8');
   add('DCF PV of terminal value', d.pvTV, 206.95);
   add('DCF terminal value share of EV', d.tvShare, 0.718, 3);
   add('DCF enterprise value', d.ev, 288.23);
@@ -202,11 +213,29 @@ function buildChecks() {
   add('DCF exit method: EV', dx.ev, 336.3, 1);
   add('DCF exit method: C$/share', dx.perShare, 16.32);  // 16.315 rounds to 16.32 at 2 dp (INVENTORY wrote 16.31)
   add('DCF exit method: implied growth', dx.impliedG, 0.033, 3);
-  add('DCF mid-year: C$/share', E.dcf(Object.assign({}, E.DCF_BASE, { mid: true })).perShare, 14.10);
+  /* Mid-year convention, standard practice (content/41-dcf-t2.js, dcf-mid-year): cash flows at
+     0.5 ... 4.5 years; a perpetuity-growth terminal value at N - 0.5 = 4.5 years; an exit-multiple
+     terminal value (a sale price at the end of year 5) stays at 5 years. */
+  const mg = E.dcf(Object.assign({}, E.DCF_BASE, { mid: true }));
+  add('DCF mid-year: PV of years 1-5 (81.28 x 1.095^0.5)', mg.pvSum, 85.05);
+  add('DCF mid-year: 2026 cash today (18.975 / 1.095^0.5)', mg.yrs[0].pv, 18.13);
+  add('DCF mid-year + perpetuity growth: TV discounted 4.5 years', mg.tvYears, 4.5, 1);
+  add('DCF mid-year + perpetuity growth: C$/share', mg.perShare, 14.58);
+  add('DCF mid-year, TV left at 5 years (lesson step): C$/share', (mg.pvSum + d.pvTV - E.DCF_BASE.netDebt) / E.DCF_BASE.shares, 14.10);
+  const mx = E.dcf(Object.assign({}, E.DCF_BASE, { mid: true, method: 'exit' }));
+  add('DCF mid-year + exit multiple: TV stays at 5 years', mx.tvYears, 5, 0);
+  add('DCF mid-year + exit multiple: PV of TV unchanged', mx.pvTV, dx.pvTV, 6);
+  add('DCF mid-year + exit multiple: C$/share ((85.05 + 255.02 - 10) / 20)', mx.perShare, 16.50);
+  add('DCF mid-year off: base case unchanged', E.dcf(Object.assign({}, E.DCF_BASE, { mid: false })).perShare, 13.91);
   const g = E.sensitivity(E.DCF_BASE, [0.085, 0.095, 0.105], [0.01, 0.02, 0.03]);
   add('Sensitivity: centre = base', g[1][1], 13.91);
   add('Sensitivity: WACC 9.5% -> 10.5% cuts', g[1][1] - g[2][1], 1.73);
   add('Sensitivity: growth 2% -> 3% adds', g[1][2] - g[1][1], 1.71);
+  /* The grid on dcf-sensitivity (content/41-dcf-t2.js): WACC 8.5/9.5/10.5%, growth 1.5/2.0/2.5%.
+     The DCF tool's grid uses the same steps (WACC +/- 1 point, growth +/- 0.5 point). */
+  const LG = [[15.23, 16.18, 17.28], [13.22, 13.91, 14.71], [11.66, 12.18, 12.77]];
+  const lg = E.sensitivity(E.DCF_BASE, [0.085, 0.095, 0.105], [0.015, 0.02, 0.025]);
+  LG.forEach((row, i) => row.forEach((v, j) => add(`Lesson grid WACC ${[8.5, 9.5, 10.5][i]}% g ${[1.5, 2, 2.5][j]}%`, lg[i][j], v)));
   add('Terminal value quiz 10 / (10% - 2%)', 10 / (0.10 - 0.02), 125, 0);
   add('PV of 133.10 in 3 years at 10%', E.pv(133.1, 0.10, 3), 100.00);
   add('PV of 133.10 in 3 years at 20%', E.pv(133.1, 0.20, 3), 77.03);
@@ -261,7 +290,6 @@ function buildChecks() {
   add('LBO downside: sale at 70 leaves the fund', 70 - L.debtN, 35, 0);
 
   /* ---- Formatters (what the reader actually sees) ---- */
-  const same = (label, got, expect) => C.push({ label, got, expect, str: true });
   same('fmt rounds 18.975 for display', E.fmt(d.yrs[0].fcf), '18.98');
   same('fmt uses a real minus sign', E.fmt(-7.5), '−7.50');
   same('sgn shows +2.50', E.sgn(2.5), '+2.50');

@@ -255,7 +255,9 @@ td .num, th .num { white-space: nowrap; }
 .toolbox { margin: 16px 0; }
 .tool-cap { font-size: 15px; color: var(--muted); margin: 0 0 8px; }
 .tool-cap.alone { font-style: italic; margin: 14px 0; }
-.tool-mount { overflow-x: hidden; }
+/* clip, not hidden: hidden makes the mount a scroll container, which silently disables the tools'
+   sticky headline (position: sticky would stick inside a box that never scrolls). */
+.tool-mount { overflow-x: clip; }
 
 /* "Now say it" */
 .sayit { margin-top: 30px; padding-top: 18px; border-top: 2px solid var(--rule); }
@@ -331,6 +333,11 @@ dd { margin: 2px 0 0; color: var(--soft); }
 label { display: block; font-size: 15px; font-weight: 600; margin-top: 10px; color: var(--soft); }
 .status { font-size: 15px; font-weight: 600; color: var(--got); }
 .status.warn { color: var(--missed); }
+/* Backup settings: repository and branch side by side, the branch column narrower. */
+.field-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 8.5em); gap: 10px; }
+/* A non-blocking notice in a card (public repository, default branch). */
+.notice { font-size: 15px; color: var(--soft); margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--rule); background: var(--panel2); border-radius: 0 10px 10px 0; }
+.notice.warn { border-left-color: var(--shaky); }
 
 /* ---------- tab bar ---------- */
 .tabbar {
