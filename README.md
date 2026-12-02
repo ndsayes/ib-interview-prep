@@ -1,1 +1,113 @@
-# ib-interview-prep
+# IB Technicals
+
+A phone-first web app for the technical part of an investment banking interview: valuation, accounting
+and M&A questions. It runs from the iPhone home screen and works offline after the first open.
+
+Every screen starts from a question an interviewer asks. A question page teaches only what you need to
+answer it, step by step with small worked numbers and a "Why?" box for every rule, then ends with the
+answer to say out loud in 30 to 60 seconds, the follow-ups, the traps, and a self-rating.
+
+All companies and numbers in the examples are fictional.
+
+## What it does
+
+- **Home**: progress by tier (got it / shaky / missed / untouched), a big Continue button back to exactly
+  where you stopped, the next question to learn, and how many cards are waiting in Drill.
+- **Learn**: the questions by tier (Tier 1 must-know, Tier 2 likely, Tier 3 stretch) and topic. Each
+  page: the question, what they are testing, links to questions to do first, the lesson, then
+  "Now say it": the skeleton of the answer, the full answer on a tap, follow-ups, traps, and
+  Got it / Shaky / Missed.
+- **Drill**: flashcards. Question, an optional 30-second thinking bar, the skeleton, the full answer,
+  then rate. Missed come first, then Shaky, then questions not tried yet (Tier 1, 2, 3), then Got it
+  (oldest first). Filter by tier and topic.
+- **Mock**: six questions (four Tier 1, two Tier 2), one at a time, with a visible 60-second timer
+  that turns amber, then red, but never moves on for you. A score at the end, the misses with links
+  back to their pages, and a history of past mocks.
+- **More**: Tools (interactive calculators, also embedded in question pages), Terms (every term from
+  every question, searchable) and Settings.
+
+## How progress is saved
+
+- **On the phone, at every step.** Every rating, every answer you open, the step you are on in a
+  step-through, quiz answers, where you were on each page, the drill position and a mock in progress are
+  written to the phone's storage the moment they change (one entry, `ibp.state`). Close the app at any
+  point and it reopens on the same screen in the same state.
+- **Optional backup to a private GitHub repository.** In Settings, enter the repository (`owner/name`)
+  and a token. The app saves everything as `progress.json` there a few seconds after each change; each
+  save is a commit, so GitHub keeps the history. With no signal, the change waits on the phone and goes
+  out when the connection is back. A new phone gets its progress back the first time it connects. When
+  both sides have changed, the more recent record of each question wins, so nothing newer is overwritten.
+- **Export / Import** in Settings: copy your progress as text, or paste it back in (merged the same way).
+
+### Setting up the backup
+
+1. On GitHub: **New repository**, choose **Private**. Keep it separate from this public app repository.
+   The app refuses a public repository.
+2. Create a token that can only touch that repository: profile photo, **Settings**,
+   **Developer settings**, **Personal access tokens**, **Fine-grained tokens**, **Generate new token**.
+   Repository access: **Only select repositories**, pick the new one. Permissions: **Contents: Read and
+   write**.
+3. In the app: More, Settings, Backup to GitHub. Paste the repository and token, then **Connect**.
+
+The token is stored only on the phone, is sent only to `api.github.com`, and is never included in an
+export or in `progress.json`. The page's security policy allows no other outside address. If the token
+expires, Settings shows a warning; make a new one and use **Replace token**.
+
+## Install on an iPhone
+
+1. Open the site in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**.
+3. Open **Technicals** from the home screen icon. Safari and the icon keep separate progress, so always
+   use the icon.
+4. Open it once with signal so every file is saved for offline use. After that it works with no signal.
+
+New versions show up the next time the app opens with signal. Nothing needs clearing. If the app is open
+when a new version arrives, it offers a Reload, which returns to the same screen.
+
+## Content files
+
+Questions live in `content/`, one topic and tier per file (`10-accounting.js` is Tier 1 accounting,
+`11-accounting-t2.js` Tier 2, and so on). `content/00-core.js` lists the six topics. Each file only calls
+`IBP.q({...})`; the fields are described in `docs/SPEC.md`, section 3.
+
+A file is picked up only once its last line is exactly `// FILE-COMPLETE`, so a half-written file never
+reaches the phone. After adding or finishing a file, run:
+
+```bash
+node tools/sync-content.js
+```
+
+It links the finished files in `index.html`, adds them to the offline file list in `sw.js`, and stamps a
+new build version (shown in Settings and at the bottom of every screen). The new version is what tells
+installed phones to fetch the new files.
+
+## Self-check
+
+```bash
+node test.js
+```
+
+Loads every finished content file and checks it: required fields, tiers and topics, unique ids and order
+numbers, the seven allowed lesson block types, the allowed inline HTML, the length of the spoken answer,
+that prerequisites exist (missing ones are listed as pending), and that `index.html` and `sw.js` include
+every finished file. It also recomputes every number listed in a question's `checks`, and runs
+`test-engine.js` for the calculators. It names the question and field for each problem and exits with an
+error if anything is wrong.
+
+## Run it locally
+
+Any static file server works, for example:
+
+```bash
+python3 -m http.server 4173
+```
+
+then open `http://localhost:4173/`.
+
+## Files
+
+`index.html` (page shell), `app.css` (styles), `app.js` (screens, progress, drill, mock, backup),
+`engine.js` (the finance maths behind the tools), `tools.js` and `tools.css` (the calculators),
+`content/` (questions), `sw.js` (offline support), `manifest.webmanifest` and the icons (home screen),
+`tools/sync-content.js` (release step), `test.js` and `test-engine.js` (self-checks),
+`docs/SPEC.md` (the build spec). Plain files, no build step, no outside libraries or fonts.

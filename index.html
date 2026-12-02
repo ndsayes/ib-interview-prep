@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-CA" data-build="2026.12.02-001657">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- Security policy: only this site's own files run, and the only outside address the app may talk to is
+     GitHub's API (used for the optional progress backup). No external fonts, scripts or images. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.github.com; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f7f3f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a0f1f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Technicals">
+<title>IB Technicals</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<!-- Everything between the start/end markers, and every ?v= number, is rewritten by
+     tools/sync-content.js on each release, so a phone never mixes an old file with a new one through the
+     browser's own cache, and a file that does not exist yet is never requested. -->
+<!-- styles:start -->
+<link rel="stylesheet" href="app.css?v=2026.12.02-001657">
+<!-- styles:end -->
+</head>
+<body>
+<main id="view" class="view" tabindex="-1"></main>
+
+<nav class="tabbar" aria-label="Main">
+  <a class="tab" href="#/home" data-tab="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span>
+  </a>
+  <a class="tab" href="#/learn" data-tab="learn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg><span>Learn</span>
+  </a>
+  <a class="tab" href="#/drill" data-tab="drill">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="13" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v11"/></svg><span>Drill</span>
+  </a>
+  <a class="tab" href="#/mock" data-tab="mock">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span>Mock</span>
+  </a>
+  <a class="tab" href="#/more" data-tab="more">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span>
+  </a>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Load order matters: app.js defines the global IBP first; the tools and content files then register
+     into it; the app draws the first screen once everything below has run. -->
+<script src="app.js?v=2026.12.02-001657"></script>
+<!-- content:start -->
+<script src="engine.js?v=2026.12.02-001657"></script>
+<script src="content/00-core.js?v=2026.12.02-001657"></script>
+<script src="content/10-accounting.js?v=2026.12.02-001657"></script>
+<script src="content/20-ev.js?v=2026.12.02-001657"></script>
+<!-- content:end -->
+</body>
+</html>

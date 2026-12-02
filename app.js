@@ -1,0 +1,1488 @@
+// IB Technicals: the app shell.
+//
+// What lives here: the global IBP that content and tool files register into, the one progress object
+// saved on this phone, hash-based screens (Home, Learn, a question page, Drill, Mock, Tools, Terms,
+// Settings), and the optional backup of progress to a private GitHub repository.
+//
+// How it is built: plain browser JavaScript, no framework and no build step. Screens are drawn with
+// small DOM helpers. Every tap that changes progress writes the whole progress object to localStorage
+// straight away (synchronously), so closing the app at any moment loses nothing.
+(function (root) {
+  "use strict";
+
+  // ===================================================================================================
+  // 1. The IBP registry. This must exist before engine.js, tools.js and content/*.js run, because they
+  //    call IBP.topic(), IBP.q() and write into IBP.tools while the page is loading.
+  // ===================================================================================================
+  const topics = [];            // topic definitions in the order they were registered
+  const topicById = {};
+  let questions = [];           // every question, sorted by `order` once loading finishes
+  const qById = {};
+
+  const IBP = (root.IBP = {
+    // Register a topic (only content/00-core.js does this).
+    topic(def) {
+      if (!def || !def.id) return;
+      if (!topicById[def.id]) topics.push(def);
+      topicById[def.id] = def;
+    },
+    // Register a question. A repeated id replaces the earlier one (and says so in the console), so a
+    // half-edited file can never show the same question twice.
+    q(def) {
+      if (!def || typeof def.id !== "string") return;
+      if (qById[def.id]) {
+        console.warn("IBP: question " + def.id + " was registered twice; keeping the later one");
+        questions = questions.filter((x) => x.id !== def.id);
+      }
+      qById[def.id] = def;
+      questions.push(def);
+    },
+    // Interactive tools register here: IBP.tools[id] = { title, blurb, presets, mount(el, opts) }.
+    tools: {},
+  });
+
+  const TIERS = { 1: "Must-know", 2: "Likely", 3: "Stretch" };
+  const RATINGS = { got: "Got it", shaky: "Shaky", missed: "Missed" };
+  const BUILD = document.documentElement.getAttribute("data-build") || "dev";
+
+  // ===================================================================================================
+  // 2. Saving on the phone. One object under one key. The origin (the GitHub Pages domain) is shared with
+  //    the owner's other apps, which use the "44d." and "tally-" prefixes, so everything here starts
+  //    with "ibp." to stay out of their way.
+  // ===================================================================================================
+  const KEY = "ibp.state";       // all progress (this is also what the backup writes as progress.json)
+  const GH_KEY = "ibp.gh";       // backup settings { repo, token }: kept apart so the token is never exported
+  const DIRTY_KEY = "ibp.dirty"; // true while a change has not reached GitHub yet (survives closing the app)
+  const WIPE_KEY = "ibp.wipe";   // true after Reset: the next backup overwrites instead of merging the old copy back
+  const BACKED_KEY = "ibp.backedAt";
+
+  function load(k, fallback) {
+    try {
+      const v = JSON.parse(localStorage.getItem(k));
+      return v == null ? fallback : v;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function store(k, v) {
+    try {
+      localStorage.setItem(k, JSON.stringify(v));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // The shape of the saved progress. Every part has a default, so an old or damaged copy is repaired
+  // field by field instead of being thrown away.
+  function freshState() {
+    return {
+      v: 1,
+      u: 0,            // when anything last changed (ms since 1970)
+      q: {},           // per question: see entry() below
+      route: "",       // the last screen, as a hash like "#/q/acct-dep-10"
+      place: "",       // the last "doing something" screen (question, drill, mock, tool) for Continue
+      learn: { topic: "all" },
+      drill: { tier: "all", topic: "all", timer: true, cur: null, stage: 0, shownAt: 0, done: [] },
+      mock: { u: 0, cur: null, history: [] },
+      tools: {},       // tool state by place: "q:<question id>:<block number>" or "tool:<tool id>"
+      toolPreset: {},  // which preset is picked for each tool on the Tools screen
+      scroll: {},      // scroll position by screen hash
+      termsQ: "",      // the Terms search box
+    };
+  }
+  function repair(s) {
+    const f = freshState();
+    if (!s || typeof s !== "object") return f;
+    const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
+    const out = Object.assign(f, s);
+    if (!obj(out.q)) out.q = {};
+    if (!obj(out.learn)) out.learn = f.learn;
+    out.drill = Object.assign(freshState().drill, obj(s.drill) ? s.drill : {});
+    if (!Array.isArray(out.drill.done)) out.drill.done = [];
+    out.mock = Object.assign(freshState().mock, obj(s.mock) ? s.mock : {});
+    if (!Array.isArray(out.mock.history)) out.mock.history = [];
+    if (!obj(out.tools)) out.tools = {};
+    if (!obj(out.toolPreset)) out.toolPreset = {};
+    if (!obj(out.scroll)) out.scroll = {};
+    if (typeof out.route !== "string") out.route = "";
+    if (typeof out.place !== "string") out.place = "";
+    return out;
+  }
+
+  let S = repair(load(KEY, null));
+  let saveWarned = false;
+
+  // Write the whole progress object now. `quiet` is for things that should be remembered on the phone
+  // but are not worth a GitHub backup on their own (scroll position, which screen is open).
+  function persist(quiet) {
+    S.u = Date.now();
+    if (!store(KEY, S) && !saveWarned) {
+      saveWarned = true;
+      toast("This phone would not save progress (storage is full or blocked).");
+    }
+    if (!quiet) scheduleBackup();
+  }
+
+  // The saved record for one question, created on first use.
+  //   r: "got" | "shaky" | "missed" | null   the latest self-rating
+  //   t: when it was rated, n: how many times it has been rated, h: the last 20 ratings [[time, rating]]
+  //   u: when anything about this question last changed (used to merge backups)
+  //   open: which reveal layers are open on its page, steps: current step per steps block (by block
+  //   number), quiz: chosen option per quiz block, seen: when the page was last opened
+  function entry(id) {
+    let e = S.q[id];
+    if (!e || typeof e !== "object") e = S.q[id] = {};
+    if (!("r" in e)) e.r = null;
+    e.t = e.t || 0;
+    e.n = e.n || 0;
+    e.u = e.u || 0;
+    if (!e.open || typeof e.open !== "object") e.open = {};
+    if (!e.steps || typeof e.steps !== "object") e.steps = {};
+    if (!e.quiz || typeof e.quiz !== "object") e.quiz = {};
+    if (!Array.isArray(e.h)) e.h = [];
+    return e;
+  }
+  const ratingOf = (id) => (S.q[id] && S.q[id].r) || null;
+  function touch(id) {
+    entry(id).u = Date.now();
+  }
+
+  // Record a self-rating from the question page, a drill card or a mock.
+  function rate(id, r) {
+    const e = entry(id);
+    e.r = r;
+    e.t = Date.now();
+    e.n += 1;
+    e.h.push([e.t, r]);
+    if (e.h.length > 20) e.h = e.h.slice(-20);
+    touch(id);
+    persist();
+  }
+
+  // ===================================================================================================
+  // 3. Small helpers for drawing.
+  // ===================================================================================================
+  const $view = () => document.getElementById("view");
+
+  // h("div.card", { onclick, "aria-label": ... }, [children]) builds an element. Strings become text,
+  // so nothing typed here is ever interpreted as HTML.
+  function h(sel, props, kids) {
+    const parts = sel.split(".");
+    const el = document.createElement(parts[0] || "div");
+    if (parts.length > 1) el.className = parts.slice(1).join(" ");
+    if (props) {
+      for (const k in props) {
+        const v = props[k];
+        if (v == null || v === false) continue;
+        if (k.slice(0, 2) === "on" && typeof v === "function") el.addEventListener(k.slice(2), v);
+        else if (k === "text") el.textContent = v;
+        else if (k === "class") el.className += " " + v;
+        else if (k in el && k !== "list" && k !== "type" && typeof v !== "string") el[k] = v;
+        else el.setAttribute(k, v === true ? "" : v);
+      }
+    }
+    add(el, kids);
+    return el;
+  }
+  function add(el, kids) {
+    if (kids == null || kids === false) return el;
+    if (!Array.isArray(kids)) kids = [kids];
+    for (const k of kids) {
+      if (k == null || k === false) continue;
+      if (Array.isArray(k)) add(el, k);
+      else el.appendChild(typeof k === "string" || typeof k === "number" ? document.createTextNode(String(k)) : k);
+    }
+    return el;
+  }
+
+  // Content text may carry a few inline tags (bold, italics, code, superscript, subscript, line break,
+  // and <span class="num"> for numbers). This keeps exactly those and turns anything else into plain text,
+  // so a typo in a content file can never inject a link, a style or a script. test.js enforces the same list.
+  const OK_TAGS = { B: 1, I: 1, EM: 1, STRONG: 1, BR: 1, CODE: 1, SUP: 1, SUB: 1, SPAN: 1 };
+  function clean(node) {
+    for (const child of Array.from(node.childNodes)) {
+      if (child.nodeType === 1) {
+        if (!OK_TAGS[child.tagName]) {
+          child.replaceWith(document.createTextNode(child.textContent));
+          continue;
+        }
+        const keepNum = child.tagName === "SPAN" && child.getAttribute("class") === "num";
+        for (const a of Array.from(child.attributes)) child.removeAttribute(a.name);
+        if (keepNum) child.className = "num";
+        clean(child);
+      } else if (child.nodeType !== 3) {
+        child.remove(); // comments and anything else
+      }
+    }
+    return node;
+  }
+  // rich("p.x", html) makes an element whose content is the cleaned HTML.
+  function rich(sel, html) {
+    const el = h(sel);
+    const t = document.createElement("template");
+    t.innerHTML = html == null ? "" : String(html);
+    el.appendChild(clean(t.content));
+    return el;
+  }
+  // Plain text of a content string (for search and short labels).
+  function plain(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html == null ? "" : String(html);
+    return t.content.textContent;
+  }
+
+  function toast(text) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => (t.hidden = true), 3200);
+  }
+
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function when(ms) {
+    if (!ms) return "";
+    return new Date(ms).toLocaleString("en-CA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
+  function clock(sec) {
+    const s = Math.abs(Math.round(sec));
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+  const topicName = (id) => (topicById[id] ? topicById[id].title : id);
+  const topicShort = (id) => (topicById[id] ? topicById[id].short || topicById[id].title : id);
+
+  // A coloured dot for a rating state (used in lists, chips and prereq links).
+  function dot(r) {
+    return h("span.dot." + (r || "none"), { "aria-label": r ? RATINGS[r] : "Not rated yet", role: "img" });
+  }
+  function footer() {
+    return h("footer.foot", null, "IB Technicals · build " + BUILD);
+  }
+  function chips(options, current, onPick, label) {
+    return h("div.chips", { role: "group", "aria-label": label }, options.map((o) =>
+      h("button.chip", { type: "button", "aria-pressed": String(o.id === current), class: o.id === current ? "on" : "", onclick: () => onPick(o.id) }, o.label)
+    ));
+  }
+  function topicOptions() {
+    return [{ id: "all", label: "All" }].concat(topics.filter((t) => questions.some((q) => q.topic === t.id)).map((t) => ({ id: t.id, label: t.short || t.title })));
+  }
+
+  // Three self-rating buttons. `current` is highlighted.
+  function rateButtons(current, onRate) {
+    return h("div.rate", { role: "group", "aria-label": "Rate yourself" }, ["got", "shaky", "missed"].map((r) =>
+      h("button.rbtn." + r, { type: "button", class: current === r ? "on" : "", "aria-pressed": String(current === r), onclick: () => onRate(r) }, RATINGS[r])
+    ));
+  }
+
+  // ===================================================================================================
+  // 4. Router. Screens are addressed by the hash (#/learn, #/q/<id>, ...), so the back gesture works and
+  //    the last screen can be reopened exactly. Timers started by a screen are stopped when it is left.
+  // ===================================================================================================
+  let cleanups = [];
+  let current = "";
+  function onLeave(fn) {
+    cleanups.push(fn);
+  }
+
+  function parse(hash) {
+    const m = /^#\/([a-z]+)(?:\/(.+))?$/.exec(hash || "");
+    if (!m) return null;
+    return { name: m[1], arg: m[2] ? decodeURIComponent(m[2]) : "" };
+  }
+  const SCREENS = {
+    home: pageHome, learn: pageLearn, q: pageQuestion, drill: pageDrill, mock: pageMock,
+    more: pageMore, tools: pageTools, tool: pageTool, terms: pageTerms, settings: pageSettings,
+  };
+  const TAB_OF = { q: "learn", tools: "more", tool: "more", terms: "more", settings: "more" };
+  const PLACES = { q: 1, drill: 1, mock: 1, tool: 1 };
+
+  // Draw the screen named in the hash. keepScroll is used when redrawing the same screen in place.
+  function route(keepScroll) {
+    const r = parse(location.hash);
+    if (!r || !SCREENS[r.name]) {
+      location.replace("#/home");
+      return;
+    }
+    const hash = "#/" + r.name + (r.arg ? "/" + encodeURIComponent(r.arg) : "");
+    const sameScreen = hash === current;
+    const y = window.scrollY;
+    cleanups.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+    cleanups = [];
+    current = hash;
+    S.route = hash;
+    if (PLACES[r.name]) S.place = hash;
+    persist(true);
+
+    const view = $view();
+    view.textContent = "";
+    view.className = "view screen-" + r.name;
+    SCREENS[r.name](view, r.arg);
+    view.appendChild(footer());
+
+    const tab = TAB_OF[r.name] || r.name;
+    document.querySelectorAll(".tab").forEach((t) => {
+      if (t.dataset.tab === tab) t.setAttribute("aria-current", "page");
+      else t.removeAttribute("aria-current");
+    });
+
+    // Put the page back where it was: same screen redrawn keeps its place; otherwise use the saved spot.
+    const target = keepScroll && sameScreen ? y : S.scroll[hash] || 0;
+    restoreScroll(target);
+  }
+  // Tools and long pages can grow after the first paint, so the scroll is restored again a moment later.
+  function restoreScroll(y) {
+    window.scrollTo(0, y);
+    if (!y) return;
+    requestAnimationFrame(() => window.scrollTo(0, y));
+    setTimeout(() => { if (Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y); }, 120);
+  }
+  // Redraw the current screen without moving (after a merge from the backup, or a filter change).
+  function refresh() {
+    route(true);
+  }
+
+  // Remember the scroll position of each screen, a few times a second at most.
+  let scrollTimer = null;
+  function rememberScroll() {
+    if (!current) return;
+    S.scroll[current] = Math.round(window.scrollY);
+    persist(true);
+  }
+  window.addEventListener("scroll", () => {
+    if (scrollTimer) return;
+    scrollTimer = setTimeout(() => { scrollTimer = null; rememberScroll(); }, 250);
+  }, { passive: true });
+
+  // ===================================================================================================
+  // 5. Home
+  // ===================================================================================================
+  function counts(list) {
+    const c = { got: 0, shaky: 0, missed: 0, none: 0, total: list.length };
+    for (const q of list) c[ratingOf(q.id) || "none"]++;
+    return c;
+  }
+  function nextUp() {
+    return questions.find((q) => q.tier === 1 && !ratingOf(q.id)) || questions.find((q) => !ratingOf(q.id)) || null;
+  }
+  // Describe the saved "place" for the Continue button.
+  function describePlace(hash) {
+    const r = parse(hash);
+    if (!r) return null;
+    if (r.name === "q" && qById[r.arg]) return { label: "Continue the lesson", sub: plain(qById[r.arg].ask) };
+    if (r.name === "drill") return { label: "Continue the drill", sub: S.drill.cur && qById[S.drill.cur] ? plain(qById[S.drill.cur].ask) : "Flashcards, weakest first" };
+    if (r.name === "mock") {
+      const m = S.mock.cur;
+      if (m && m.i < m.ids.length) return { label: "Continue the mock", sub: "Question " + (m.i + 1) + " of " + m.ids.length };
+      return null; // a finished mock is not somewhere to continue; Home falls back to Next up
+    }
+    if (r.name === "tool") {
+      const t = IBP.tools[r.arg];
+      return t ? { label: "Back to the tool", sub: t.title || r.arg } : null;
+    }
+    return null;
+  }
+
+  function pageHome(view) {
+    view.appendChild(h("header.top", null, [h("h1", null, "IB Technicals"), h("p.lede", null, "Valuation, accounting and M&A questions, answered out loud.")]));
+
+    if (!questions.length) {
+      view.appendChild(h("section.card", null, [h("h2", null, "No questions yet"), h("p", null, "The question files have not loaded. If this is the first open, check the connection and reopen the app.")]));
+      return;
+    }
+
+    // Continue: straight back to where the last session stopped.
+    const place = describePlace(S.place);
+    const next = nextUp();
+    const go = place ? S.place : next ? "#/q/" + encodeURIComponent(next.id) : "#/learn";
+    view.appendChild(h("a.continue", { href: go }, [
+      h("span.c-label", null, place ? place.label : next ? (Object.keys(S.q).length ? "Next question" : "Start here") : "Open Learn"),
+      h("span.c-sub", null, place ? place.sub : next ? plain(next.ask) : "Open the question list"),
+    ]));
+
+    // Next up: the first Tier 1 question not yet rated, by path order.
+    // (Skipped when Continue already points at it.)
+    if (next && place && S.place !== "#/q/" + encodeURIComponent(next.id)) {
+      view.appendChild(h("a.card.link-card", { href: "#/q/" + encodeURIComponent(next.id) }, [
+        h("p.label", null, "Next up · Tier " + next.tier + " · " + topicShort(next.topic)),
+        rich("p.card-ask", next.ask),
+      ]));
+    }
+
+    // What is waiting in Drill.
+    const all = counts(questions);
+    const due = all.missed + all.shaky;
+    view.appendChild(h("a.card.link-card.drill-due", { href: "#/drill" }, [
+      h("p.label", null, "Drill"),
+      h("p.big-line", null, [h("b", null, String(due)), " to review"]),
+      h("p.sub", null, due ? all.missed + " missed and " + all.shaky + " shaky come back first. " + all.none + " not tried yet." : all.none + " not tried yet. Missed and shaky cards come back first."),
+    ]));
+
+    // Progress by tier: got / shaky / missed / untouched.
+    const prog = h("section.card", null, [h("h2", null, "Progress")]);
+    for (const tier of [1, 2, 3]) {
+      const list = questions.filter((q) => q.tier === tier);
+      if (!list.length) continue;
+      const c = counts(list);
+      const bar = h("div.pbar", { role: "img", "aria-label": `Tier ${tier}: ${c.got} got it, ${c.shaky} shaky, ${c.missed} missed, ${c.none} untouched` });
+      for (const k of ["got", "shaky", "missed", "none"]) {
+        if (!c[k]) continue;
+        const seg = h("i." + k);
+        seg.style.flexGrow = String(c[k]); // CSSOM style, allowed by the security policy
+        bar.appendChild(seg);
+      }
+      prog.appendChild(h("div.tier-prog", null, [
+        h("p.tier-head", null, [h("b", null, "Tier " + tier), " · " + TIERS[tier], h("span.muted", null, " " + c.got + " of " + c.total)]),
+        bar,
+        h("p.legend", null, [
+          h("span", null, [dot("got"), " " + c.got + " got"]),
+          h("span", null, [dot("shaky"), " " + c.shaky + " shaky"]),
+          h("span", null, [dot("missed"), " " + c.missed + " missed"]),
+          h("span", null, [dot(null), " " + c.none + " untouched"]),
+        ]),
+      ]));
+    }
+    view.appendChild(prog);
+
+    const last = S.mock.history[S.mock.history.length - 1];
+    if (last) {
+      view.appendChild(h("a.card.link-card", { href: "#/mock" }, [
+        h("p.label", null, "Last mock · " + when(last.t)),
+        h("p.big-line", null, [h("b", null, fmtScore(last.score)), " / " + last.ids.length]),
+      ]));
+    }
+  }
+
+  // ===================================================================================================
+  // 6. Learn: the list
+  // ===================================================================================================
+  function pageLearn(view) {
+    view.appendChild(h("header.top", null, [h("h1", null, "Learn"), h("p.lede", null, "Tier 1 first. Each page ends with the answer to say out loud.")]));
+    const pick = S.learn.topic && (S.learn.topic === "all" || topicById[S.learn.topic]) ? S.learn.topic : "all";
+    view.appendChild(chips(topicOptions(), pick, (id) => { S.learn.topic = id; persist(true); refresh(); }, "Filter by topic"));
+
+    if (!questions.length) {
+      view.appendChild(h("p.empty", null, "No questions have loaded yet."));
+      return;
+    }
+    for (const tier of [1, 2, 3]) {
+      const list = questions.filter((q) => q.tier === tier && (pick === "all" || q.topic === pick));
+      if (!list.length) continue;
+      const c = counts(list);
+      const sec = h("section.tier", null, [h("h2.tier-title", null, ["Tier " + tier + " · " + TIERS[tier], h("span.muted", null, " " + c.got + "/" + c.total)])]);
+      for (const t of topics) {
+        const inTopic = list.filter((q) => q.topic === t.id);
+        if (!inTopic.length) continue;
+        if (pick === "all") sec.appendChild(h("h3.topic-title", null, t.title));
+        const ul = h("ul.qlist");
+        for (const q of inTopic) {
+          const r = ratingOf(q.id);
+          ul.appendChild(h("li", null, h("a.qrow", { href: "#/q/" + encodeURIComponent(q.id) }, [
+            dot(r), rich("span.qrow-ask", q.ask), h("span.qrow-state." + (r || "none"), null, r ? RATINGS[r] : ""),
+          ])));
+        }
+        sec.appendChild(ul);
+      }
+      view.appendChild(sec);
+    }
+  }
+
+  // ===================================================================================================
+  // 7. A question page: ask, what is tested, prerequisites, the teaching blocks, then "Now say it".
+  // ===================================================================================================
+  function pageQuestion(view, id) {
+    const q = qById[id];
+    if (!q) {
+      view.appendChild(h("section.card", null, [h("h1", null, "Not here yet"), h("p", null, "This question has not loaded. It may still be being written."), h("a.btn", { href: "#/learn" }, "Back to the list")]));
+      return;
+    }
+    const e = entry(q.id);
+    e.seen = Date.now();
+    persist(true);
+
+    view.appendChild(h("a.back", { href: "#/learn" }, "‹ Learn"));
+    view.appendChild(h("p.label", null, "Tier " + q.tier + " · " + TIERS[q.tier] + " · " + topicName(q.topic)));
+    view.appendChild(rich("h1.ask", q.ask));
+    if (Array.isArray(q.alsoAsked) && q.alsoAsked.length) {
+      view.appendChild(h("div.also", null, [h("p.label", null, "Also asked as"), h("ul", null, q.alsoAsked.map((a) => rich("li", a)))]));
+    }
+    if (q.testing) view.appendChild(h("div.testing", null, [h("p.label", null, "What they're testing"), rich("p", q.testing)]));
+
+    // Prerequisites: links to the questions to do first, with their rating, or "coming" if not loaded.
+    if (Array.isArray(q.prereq) && q.prereq.length) {
+      view.appendChild(h("div.prereq", null, [
+        h("p.label", null, "Do these first"),
+        h("div.pre-links", null, q.prereq.map((pid) => qById[pid]
+          ? h("a.pre", { href: "#/q/" + encodeURIComponent(pid) }, [dot(ratingOf(pid)), rich("span", qById[pid].ask)])
+          : h("span.pre.pending", null, [dot(null), h("span", null, pid + " (coming)")]))),
+      ]));
+    }
+
+    const learn = h("section.learn");
+    (q.learn || []).forEach((b, i) => {
+      const el = renderBlock(b, q, i);
+      if (el) learn.appendChild(el);
+    });
+    view.appendChild(learn);
+
+    view.appendChild(sayItSection(q, e));
+    view.appendChild(rateSection(q));
+    view.appendChild(termsSection(q, e));
+    view.appendChild(prevNext(q));
+  }
+
+  // One teaching block. Only these seven types exist; anything else is skipped (test.js reports it).
+  function renderBlock(b, q, i) {
+    if (!b || typeof b !== "object") return null;
+    switch (b.type) {
+      case "p": return rich("p.b-p", b.html);
+      case "why": return h("aside.why", null, [rich("p.why-t", b.title || "Why?"), rich("div.why-b", b.html)]);
+      case "steps": return stepsBlock(b, q, i);
+      case "example": return exampleBlock(b);
+      case "table": return tableBlock(b);
+      case "quiz": return quizBlock(b, q, i);
+      case "tool": return toolBlock(b, "q:" + q.id + ":" + i, b.preset);
+      default:
+        console.warn("IBP: unknown block type " + b.type + " in " + q.id);
+        return null;
+    }
+  }
+
+  // A tap-through sequence. The current step is saved per question and block, so a half-finished
+  // sequence reopens at the same step.
+  function stepsBlock(b, q, i) {
+    const steps = Array.isArray(b.steps) ? b.steps : [];
+    const n = steps.length;
+    const e = entry(q.id);
+    let at = Math.min(Math.max(0, e.steps[i] | 0), Math.max(0, n - 1));
+    const box = h("section.steps", { "aria-label": plain(b.title) || "Steps" });
+    const head = h("div.steps-head", null, [rich("h3.steps-title", b.title || "")]);
+    const count = h("p.steps-count", { "aria-live": "polite" });
+    const dots = h("div.steps-dots", { "aria-hidden": "true" }, steps.map(() => h("i")));
+    const body = h("div.steps-body");
+    const back = h("button.btn.soft", { type: "button" }, "Back");
+    const next = h("button.btn.pri", { type: "button" }, "Next");
+    box.append(head, count, dots, body, h("div.steps-ctl", null, [back, next]));
+
+    function draw() {
+      const s = steps[at] || {};
+      body.textContent = "";
+      body.append(rich("p.step-title", s.title || ""), rich("div.step-html", s.html || ""));
+      count.textContent = "Step " + (at + 1) + " of " + n;
+      Array.from(dots.children).forEach((d, k) => (d.className = k < at ? "done" : k === at ? "on" : ""));
+      back.disabled = at === 0;
+      next.textContent = at === n - 1 ? "Start over" : "Next";
+    }
+    function goTo(k) {
+      at = k;
+      e.steps[i] = at;
+      touch(q.id);
+      persist();
+      draw();
+    }
+    back.addEventListener("click", () => at > 0 && goTo(at - 1));
+    next.addEventListener("click", () => goTo(at === n - 1 ? 0 : at + 1));
+    if (n) draw();
+    return box;
+  }
+
+  // A worked example: one row of arithmetic per line, stacked so it never runs off a phone screen.
+  function exampleBlock(b) {
+    return h("section.example", null, [
+      b.title ? rich("h3.ex-title", b.title) : null,
+      h("div.ex-lines", null, (b.lines || []).map((l) => h("div.ex-line", null, [
+        rich("div.ex-label", l.label || ""),
+        h("div.ex-calc", null, [l.math ? rich("span.ex-math", l.math) : null, l.result != null && l.result !== "" ? rich("span.ex-res", String(l.result)) : null]),
+      ]))),
+      b.note ? rich("p.note", b.note) : null,
+    ]);
+  }
+
+  // A small table (at most four short columns). It sits in a wrapper that scrolls sideways as a last
+  // resort, so the page itself can never get wider than the screen.
+  function tableBlock(b) {
+    const head = Array.isArray(b.head) ? b.head : [];
+    return h("figure.tbl", null, [
+      b.caption ? rich("figcaption", b.caption) : null,
+      h("div.tbl-wrap", null, h("table", null, [
+        head.length ? h("thead", null, h("tr", null, head.map((c) => rich("th", c)))) : null,
+        h("tbody", null, (b.rows || []).map((row) => h("tr", null, (row || []).map((c) => rich("td", c == null ? "" : String(c)))))),
+      ])),
+      b.note ? rich("p.note", b.note) : null,
+    ]);
+  }
+
+  // A one-question check with immediate feedback. The chosen option is saved.
+  function quizBlock(b, q, i) {
+    const e = entry(q.id);
+    const box = h("section.quiz", null, [h("p.label", null, "Quick check"), rich("p.quiz-q", b.q)]);
+    const opts = h("div.quiz-opts");
+    const fb = h("div.quiz-fb", { "aria-live": "polite" });
+    box.append(opts, fb);
+    function draw() {
+      const picked = e.quiz[i];
+      const answered = picked != null;
+      opts.textContent = "";
+      (b.options || []).forEach((o, k) => {
+        let cls = "";
+        if (answered) cls = k === b.a ? "right" : k === picked ? "wrong" : "dim";
+        opts.appendChild(h("button.opt", { type: "button", class: cls, disabled: answered, onclick: () => choose(k) }, rich("span", o)));
+      });
+      fb.textContent = "";
+      if (answered) {
+        fb.append(
+          h("p." + (picked === b.a ? "ok" : "no"), null, picked === b.a ? "Right." : "Not quite."),
+          b.why ? rich("p.quiz-why", b.why) : null,
+          h("button.linkbtn", { type: "button", onclick: () => choose(null) }, "Try again")
+        );
+      }
+    }
+    function choose(k) {
+      if (k == null) delete e.quiz[i];
+      else e.quiz[i] = k;
+      touch(q.id);
+      persist();
+      draw();
+    }
+    draw();
+    return box;
+  }
+
+  // Embed an interactive tool. If the tool is not registered (tools.js missing or still loading), only
+  // the caption is shown, quietly, because every page must make sense without its tool.
+  function toolBlock(b, key, preset) {
+    const tool = IBP.tools[b.id];
+    if (!tool || typeof tool.mount !== "function") {
+      return b.caption ? rich("p.tool-cap.alone", b.caption) : null;
+    }
+    const mountEl = h("div.tool-mount");
+    const fig = h("figure.toolbox", null, [b.caption ? rich("figcaption.tool-cap", b.caption) : null, mountEl]);
+    mountTool(tool, mountEl, key, preset);
+    return fig;
+  }
+  // Hand the tool its saved state, and save whatever it gives back to save().
+  function mountTool(tool, el, key, preset) {
+    const saved = S.tools[key];
+    try {
+      tool.mount(el, {
+        preset: preset,
+        state: saved && saved.s != null ? saved.s : undefined,
+        save(obj) {
+          S.tools[key] = { u: Date.now(), s: obj };
+          persist();
+        },
+      });
+    } catch (err) {
+      console.error("IBP: tool failed to start", err);
+      el.textContent = "";
+      el.appendChild(h("p.muted", null, "This tool could not start."));
+    }
+  }
+
+  // "Now say it": the skeleton first, then the full answer on a tap, then follow-ups and traps.
+  // Each reveal is saved, so the page reopens with the same layers open.
+  function sayItSection(q, e) {
+    const sec = h("section.sayit", null, [h("h2", null, "Now say it")]);
+    if (Array.isArray(q.skeleton) && q.skeleton.length) {
+      sec.appendChild(h("div.skeleton", null, [h("p.label", null, "The skeleton: say these beats"), h("ol", null, q.skeleton.map((s) => rich("li", s)))]));
+    }
+    sec.appendChild(reveal(q, "say", "Show the full answer", "Hide the full answer", () =>
+      h("div.say", null, (q.say || []).map((p) => rich("p", p)))));
+
+    if (Array.isArray(q.followUps) && q.followUps.length) {
+      sec.appendChild(h("h3", null, "Follow-ups"));
+      q.followUps.forEach((f, k) => {
+        sec.appendChild(h("div.fu", null, [rich("p.fu-ask", f.ask),
+          reveal(q, "fu" + k, "Show answer", "Hide answer", () => rich("div.fu-say", f.say))]));
+      });
+    }
+    if (Array.isArray(q.traps) && q.traps.length) {
+      sec.appendChild(h("div.traps", null, [h("h3", null, "Traps"), h("ul", null, q.traps.map((t) => rich("li", t)))]));
+    }
+    return sec;
+  }
+  // A button that shows and hides a layer, remembering its state under entry.open[key].
+  function reveal(q, key, showText, hideText, make) {
+    const e = entry(q.id);
+    const wrap = h("div.reveal");
+    const btn = h("button.btn.reveal-btn", { type: "button" });
+    const slot = h("div.reveal-slot");
+    wrap.append(btn, slot);
+    function draw() {
+      const open = !!e.open[key];
+      btn.textContent = open ? hideText : showText;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.classList.toggle("soft", open);
+      slot.textContent = "";
+      if (open) slot.appendChild(make());
+    }
+    btn.addEventListener("click", () => {
+      if (e.open[key]) delete e.open[key];
+      else e.open[key] = 1;
+      touch(q.id);
+      persist();
+      draw();
+    });
+    draw();
+    return wrap;
+  }
+
+  function rateSection(q) {
+    const sec = h("section.card.rate-card", null, [h("h2", null, "How did that go?")]);
+    const note = h("p.sub", { "aria-live": "polite" });
+    const slot = h("div");
+    sec.append(slot, note);
+    function draw() {
+      const e = entry(q.id);
+      slot.textContent = "";
+      slot.appendChild(rateButtons(e.r, (r) => { rate(q.id, r); draw(); }));
+      note.textContent = e.r ? "Rated " + RATINGS[e.r] + " · " + when(e.t) + " · " + plural(e.n, "attempt") : "Say the answer out loud first, then rate it honestly. Shaky and Missed come back first in Drill.";
+    }
+    draw();
+    return sec;
+  }
+
+  // Terms used on this page, folded away by default (the fold state is saved like any other reveal).
+  function termsSection(q, e) {
+    if (!Array.isArray(q.terms) || !q.terms.length) return h("div");
+    const d = h("details.terms-here", { open: !!e.open.terms }, [
+      h("summary", null, "Terms on this page (" + q.terms.length + ")"),
+      h("dl", null, q.terms.map((t) => [rich("dt", t.term), rich("dd", t.def)])),
+    ]);
+    d.addEventListener("toggle", () => {
+      if (d.open === !!e.open.terms) return;
+      if (d.open) e.open.terms = 1;
+      else delete e.open.terms;
+      touch(q.id);
+      persist();
+    });
+    return d;
+  }
+
+  // Previous / next question within the same tier, in path order.
+  function prevNext(q) {
+    const list = questions.filter((x) => x.tier === q.tier);
+    const k = list.indexOf(q);
+    const prev = list[k - 1], next = list[k + 1];
+    return h("nav.prevnext", { "aria-label": "Previous and next question" }, [
+      prev ? h("a.btn.soft.pn", { href: "#/q/" + encodeURIComponent(prev.id) }, [h("span.pn-dir", null, "‹ Previous"), rich("span.pn-ask", prev.ask)]) : h("span"),
+      next ? h("a.btn.soft.pn.next", { href: "#/q/" + encodeURIComponent(next.id) }, [h("span.pn-dir", null, "Next ›"), rich("span.pn-ask", next.ask)]) : h("a.btn.soft.pn.next", { href: "#/learn" }, [h("span.pn-dir", null, "End of Tier " + q.tier), h("span.pn-ask", null, "Back to the list")]),
+    ]);
+  }
+
+  // ===================================================================================================
+  // 8. Drill: flashcards. The queue puts Missed first, then Shaky, then untried Tier 1, 2, 3, then
+  //    Got it (oldest rating first). A "round" remembers which cards were already done, so rating a
+  //    card Missed does not bring it straight back; when the round runs out a new one starts on request.
+  // ===================================================================================================
+  function drillPool() {
+    const d = S.drill;
+    return questions.filter((q) => (d.tier === "all" || String(q.tier) === String(d.tier)) && (d.topic === "all" || q.topic === d.topic));
+  }
+  function drillQueue(pool) {
+    const byTime = (a, b) => (entry(a.id).t - entry(b.id).t) || a.order - b.order;
+    const r = (q) => ratingOf(q.id);
+    return [].concat(
+      pool.filter((q) => r(q) === "missed").sort(byTime),
+      pool.filter((q) => r(q) === "shaky").sort(byTime),
+      pool.filter((q) => !r(q) && q.tier === 1),
+      pool.filter((q) => !r(q) && q.tier === 2),
+      pool.filter((q) => !r(q) && q.tier === 3),
+      pool.filter((q) => r(q) === "got").sort(byTime)
+    );
+  }
+  IBP._drillQueue = () => drillQueue(drillPool()).map((q) => q.id); // used by the phone checks
+
+  function pageDrill(view) {
+    const d = S.drill;
+    view.appendChild(h("header.top", null, [h("h1", null, "Drill")]));
+    const setFilter = (k, v) => { d[k] = v; d.cur = null; d.stage = 0; d.done = []; persist(true); refresh(); };
+    view.appendChild(chips([{ id: "all", label: "All tiers" }, { id: "1", label: "Tier 1" }, { id: "2", label: "Tier 2" }, { id: "3", label: "Tier 3" }], String(d.tier), (v) => setFilter("tier", v), "Filter by tier"));
+    view.appendChild(chips(topicOptions(), d.topic, (v) => setFilter("topic", v), "Filter by topic"));
+
+    const pool = drillPool();
+    const queue = drillQueue(pool).filter((q) => d.done.indexOf(q.id) < 0);
+    if (!pool.length) {
+      view.appendChild(h("p.empty", null, "No questions match these filters."));
+      return;
+    }
+    if (!d.cur || !qById[d.cur] || pool.indexOf(qById[d.cur]) < 0 || d.done.indexOf(d.cur) >= 0) {
+      d.cur = queue.length ? queue[0].id : null;
+      d.stage = 0;
+      d.shownAt = Date.now();
+      persist(true);
+    }
+    if (!d.cur) {
+      view.appendChild(h("section.card", null, [
+        h("h2", null, "Round finished"),
+        h("p", null, "You went through all " + plural(pool.length, "card") + " in this filter."),
+        h("button.btn.pri.wide", { type: "button", onclick: () => { d.done = []; d.cur = null; persist(true); refresh(); } }, "Start a new round"),
+      ]));
+      return;
+    }
+
+    const q = qById[d.cur];
+    const r = ratingOf(q.id);
+    const card = h("section.card.flash");
+    card.appendChild(h("p.label", null, "Card " + (d.done.length + 1) + " of " + (d.done.length + queue.length) + " · Tier " + q.tier + " · " + topicShort(q.topic) + (r ? " · last: " + RATINGS[r] : "")));
+    card.appendChild(rich("h2.ask", q.ask));
+
+    if (d.stage === 0 && d.timer) card.appendChild(thinkBar(d.shownAt));
+
+    if (d.stage >= 1) card.appendChild(h("div.skeleton", null, [h("p.label", null, "Skeleton"), h("ol", null, (q.skeleton || []).map((s) => rich("li", s)))]));
+    if (d.stage >= 2) card.appendChild(h("div.say", null, [h("p.label", null, "Full answer")].concat((q.say || []).map((p) => rich("p", p)))));
+
+    const stageTo = (n) => { d.stage = n; persist(true); refresh(); };
+    if (d.stage === 0) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(1) }, "Show the skeleton"));
+    else if (d.stage === 1) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(2) }, "Show the full answer"));
+    else {
+      card.appendChild(h("p.label.rate-label", null, "How did you do?"));
+      card.appendChild(rateButtons(null, (rr) => {
+        rate(q.id, rr);
+        d.done.push(q.id);
+        d.cur = null;
+        d.stage = 0;
+        persist(true);
+        window.scrollTo(0, 0);
+        refresh();
+      }));
+    }
+    view.appendChild(card);
+
+    view.appendChild(h("div.row-actions", null, [
+      h("button.linkbtn", { type: "button", onclick: () => { d.done.push(q.id); d.cur = null; d.stage = 0; persist(true); refresh(); } }, "Skip this card"),
+      h("a.linkbtn", { href: "#/q/" + encodeURIComponent(q.id) }, "Open the lesson"),
+      h("button.linkbtn", { type: "button", onclick: () => { d.timer = !d.timer; persist(true); refresh(); } }, "Thinking timer: " + (d.timer ? "on" : "off")),
+    ]));
+  }
+
+  // A 30-second bar that empties while you think. It uses the saved start time, so after reopening the
+  // app it carries on from the right point instead of starting again.
+  function thinkBar(start) {
+    const total = 30;
+    const elapsed = Math.max(0, (Date.now() - (start || Date.now())) / 1000);
+    const fill = h("i");
+    const label = h("span.think-label");
+    const bar = h("div.think", { role: "timer" }, [h("div.think-track", null, fill), label]);
+    fill.style.animationDuration = total + "s";
+    fill.style.animationDelay = -Math.min(elapsed, total) + "s";
+    function tick() {
+      const left = Math.ceil(total - (Date.now() - start) / 1000);
+      label.textContent = left > 0 ? "Think: " + left + "s" : "Time to answer out loud";
+      bar.classList.toggle("over", left <= 0);
+    }
+    tick();
+    const iv = setInterval(tick, 500);
+    onLeave(() => clearInterval(iv));
+    return bar;
+  }
+
+  // ===================================================================================================
+  // 9. Mock: 6 questions (4 Tier 1 and 2 Tier 2 when there are enough), a visible 60-second countdown per
+  //    question that never moves on by itself, reveal, rate, then a score. The mock in progress is saved
+  //    after every step, so it survives closing the app.
+  // ===================================================================================================
+  function pickMock() {
+    const t1 = shuffle(questions.filter((q) => q.tier === 1));
+    const t2 = shuffle(questions.filter((q) => q.tier === 2));
+    const t3 = shuffle(questions.filter((q) => q.tier === 3));
+    let picked = t1.slice(0, 4).concat(t2.slice(0, 2));
+    const spare = t1.slice(4).concat(t2.slice(2), t3);
+    while (picked.length < 6 && spare.length) picked.push(spare.shift());
+    // Keep the interview shape: the must-know questions first, then the harder ones.
+    picked.sort((a, b) => a.tier - b.tier);
+    return picked.map((q) => q.id);
+  }
+  const SCORE = { got: 1, shaky: 0.5, missed: 0 };
+  function scoreOf(res) {
+    return Object.keys(res).reduce((s, id) => s + (SCORE[res[id]] || 0), 0);
+  }
+  function fmtScore(n) {
+    return Number.isInteger(n) ? String(n) : n.toFixed(1);
+  }
+
+  function pageMock(view) {
+    const M = S.mock;
+    view.appendChild(h("header.top", null, [h("h1", null, "Mock")]));
+    const m = M.cur;
+    const setCur = (v) => { M.cur = v; M.u = Date.now(); persist(); };
+
+    if (!m) {
+      view.appendChild(h("section.card", null, [
+        h("h2", null, "A timed technical round"),
+        h("p", null, "Six questions, mostly Tier 1. Answer each one out loud before you reveal it; aim for under 60 seconds. The timer turns amber with 20 seconds left and red when time is up, but it never moves on for you."),
+        h("button.btn.pri.wide", {
+          type: "button", disabled: !questions.length,
+          onclick: () => { setCur({ ids: pickMock(), i: 0, stage: 0, at: Date.now(), secs: [], res: {}, t: Date.now(), saved: false }); refresh(); },
+        }, "Start a mock"),
+      ]));
+      mockHistory(view);
+      return;
+    }
+
+    // Finished: show the score and the misses. The result was already added to the history.
+    if (m.i >= m.ids.length) {
+      const score = scoreOf(m.res);
+      const misses = m.ids.filter((id) => m.res[id] && m.res[id] !== "got");
+      view.appendChild(h("section.card.result", null, [
+        h("p.label", null, "Mock finished"),
+        h("p.score", null, [h("b", null, fmtScore(score)), " / " + m.ids.length]),
+        h("p.sub", null, "Got it counts 1, Shaky counts half."),
+        misses.length ? h("h3", null, "Go back to these") : h("p", null, "No misses. Try another mock, or drill the Tier 2 questions."),
+        misses.length ? h("ul.qlist", null, misses.filter((id) => qById[id]).map((id) => h("li", null, h("a.qrow", { href: "#/q/" + encodeURIComponent(id) }, [dot(m.res[id]), rich("span.qrow-ask", qById[id].ask), h("span.qrow-state." + m.res[id], null, RATINGS[m.res[id]])])))) : null,
+        h("button.btn.pri.wide", { type: "button", onclick: () => { setCur(null); refresh(); } }, "Done"),
+      ]));
+      mockHistory(view);
+      return;
+    }
+
+    const q = qById[m.ids[m.i]];
+    if (!q) { // a question vanished (content changed); skip it
+      m.i += 1; m.at = Date.now(); setCur(m); refresh(); return;
+    }
+    const card = h("section.card.flash");
+    card.appendChild(h("p.label", null, "Question " + (m.i + 1) + " of " + m.ids.length + " · Tier " + q.tier + " · " + topicShort(q.topic)));
+    if (m.stage === 0) card.appendChild(countdown(m.at));
+    else card.appendChild(h("p.timer.done", null, "Answered in " + clock(m.secs[m.i] || 0)));
+    card.appendChild(rich("h2.ask", q.ask));
+
+    if (m.stage === 0) {
+      card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => {
+        m.secs[m.i] = Math.round((Date.now() - m.at) / 1000);
+        m.stage = 1;
+        setCur(m);
+        refresh();
+      } }, "Reveal the answer"));
+    } else {
+      card.appendChild(h("div.skeleton", null, [h("p.label", null, "Skeleton"), h("ol", null, (q.skeleton || []).map((s) => rich("li", s)))]));
+      card.appendChild(h("div.say", null, [h("p.label", null, "Full answer")].concat((q.say || []).map((p) => rich("p", p)))));
+      card.appendChild(h("p.label.rate-label", null, "How did you do?"));
+      card.appendChild(rateButtons(null, (r) => {
+        rate(q.id, r);
+        m.res[q.id] = r;
+        m.i += 1;
+        m.stage = 0;
+        m.at = Date.now();
+        if (m.i >= m.ids.length && !m.saved) {
+          m.saved = true;
+          M.history.push({ t: Date.now(), ids: m.ids.slice(), res: Object.assign({}, m.res), secs: m.secs.slice(), score: scoreOf(m.res) });
+          if (M.history.length > 100) M.history = M.history.slice(-100);
+        }
+        setCur(m);
+        window.scrollTo(0, 0);
+        refresh();
+      }));
+    }
+    view.appendChild(card);
+    view.appendChild(confirmButton("Quit this mock", "Quit and lose this mock?", "Quit", () => { setCur(null); refresh(); }));
+  }
+
+  // The big 60-second countdown. It counts from the saved start time; past zero it shows the time over.
+  function countdown(start) {
+    const el = h("p.timer", { role: "timer", "aria-label": "Answer timer" });
+    function tick() {
+      const left = 60 - (Date.now() - start) / 1000;
+      el.textContent = left >= 0 ? clock(Math.ceil(left)) : "+" + clock(-left) + " over";
+      el.classList.toggle("amber", left <= 20 && left > 0);
+      el.classList.toggle("red", left <= 0);
+    }
+    tick();
+    const iv = setInterval(tick, 250);
+    onLeave(() => clearInterval(iv));
+    return el;
+  }
+
+  function mockHistory(view) {
+    const hist = S.mock.history;
+    if (!hist.length) return;
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "Past mocks"),
+      h("ul.hist", null, hist.slice().reverse().slice(0, 20).map((x) => h("li", null, [
+        h("span", null, when(x.t)),
+        h("b", null, fmtScore(x.score) + " / " + x.ids.length),
+      ]))),
+    ]));
+  }
+
+  // An in-page confirm: the first tap shows the question with a red button and Cancel; nothing happens
+  // until the red button is tapped. (window.confirm is avoided: it is clumsy on a home-screen app.)
+  function confirmButton(label, question, yes, onYes, danger) {
+    const wrap = h("div.confirm");
+    function closed() {
+      wrap.textContent = "";
+      wrap.appendChild(h("button." + (danger ? "btn.danger" : "linkbtn"), { type: "button", onclick: opened }, label));
+    }
+    function opened() {
+      wrap.textContent = "";
+      wrap.appendChild(h("div.confirm-box", { role: "alertdialog", "aria-label": question }, [
+        h("p", null, question),
+        h("div.confirm-row", null, [
+          h("button.btn.danger", { type: "button", onclick: onYes }, yes),
+          h("button.btn.soft", { type: "button", onclick: closed }, "Cancel"),
+        ]),
+      ]));
+    }
+    closed();
+    return wrap;
+  }
+
+  // ===================================================================================================
+  // 10. More, Tools, Terms
+  // ===================================================================================================
+  function pageMore(view) {
+    view.appendChild(h("header.top", null, [h("h1", null, "More")]));
+    const nTools = Object.keys(IBP.tools).length;
+    view.appendChild(h("ul.menu", null, [
+      h("li", null, h("a.menu-row", { href: "#/tools" }, [h("b", null, "Tools"), h("span", null, nTools ? plural(nTools, "calculator") + " to play with" : "Interactive calculators")])),
+      h("li", null, h("a.menu-row", { href: "#/terms" }, [h("b", null, "Terms"), h("span", null, "Every term defined in the questions")])),
+      h("li", null, h("a.menu-row", { href: "#/settings" }, [h("b", null, "Settings"), h("span", null, "Backup, export, reset, version")])),
+    ]));
+  }
+
+  function pageTools(view) {
+    view.appendChild(h("a.back", { href: "#/more" }, "‹ More"));
+    view.appendChild(h("header.top", null, [h("h1", null, "Tools")]));
+    const ids = Object.keys(IBP.tools);
+    if (!ids.length) {
+      view.appendChild(h("p.empty", null, "The calculators have not loaded yet."));
+      return;
+    }
+    view.appendChild(h("ul.menu", null, ids.map((id) => {
+      const t = IBP.tools[id];
+      return h("li", null, h("a.menu-row", { href: "#/tool/" + encodeURIComponent(id) }, [h("b", null, t.title || id), t.blurb ? h("span", null, t.blurb) : null]));
+    })));
+  }
+
+  // Presets may be given as ["a", "b"], [{ id, label }] or { a: "Label" }; this turns any of them into
+  // a list of { id, label }.
+  function presetList(p) {
+    if (!p) return [];
+    if (Array.isArray(p)) return p.map((x) => (typeof x === "string" ? { id: x, label: x } : { id: x.id, label: x.label || x.title || x.id })).filter((x) => x.id);
+    if (typeof p === "object") return Object.keys(p).map((k) => ({ id: k, label: typeof p[k] === "string" ? p[k] : (p[k] && (p[k].label || p[k].title)) || k }));
+    return [];
+  }
+
+  function pageTool(view, id) {
+    view.appendChild(h("a.back", { href: "#/tools" }, "‹ Tools"));
+    const t = IBP.tools[id];
+    if (!t || typeof t.mount !== "function") {
+      view.appendChild(h("p.empty", null, "This tool has not loaded."));
+      return;
+    }
+    view.appendChild(h("header.top", null, [h("h1", null, t.title || id), t.blurb ? h("p.lede", null, t.blurb) : null]));
+    const presets = presetList(t.presets);
+    const key = "tool:" + id;
+    const preset = S.toolPreset[id] || (presets[0] && presets[0].id);
+    if (presets.length > 1) {
+      // Picking a preset starts the tool fresh from that preset.
+      view.appendChild(chips(presets, preset, (p) => { S.toolPreset[id] = p; delete S.tools[key]; persist(); refresh(); }, "Presets"));
+    }
+    const el = h("div.tool-mount.full");
+    view.appendChild(el);
+    mountTool(t, el, key, preset);
+  }
+
+  // Every term from every question, merged by name (first definition by path order wins), with links
+  // back to each question that uses it.
+  function allTerms() {
+    const map = {};
+    for (const q of questions) {
+      for (const t of q.terms || []) {
+        if (!t || !t.term) continue;
+        const k = plain(t.term).trim().toLowerCase();
+        if (!map[k]) map[k] = { term: t.term, def: t.def, qs: [] };
+        if (map[k].qs.indexOf(q.id) < 0) map[k].qs.push(q.id);
+      }
+    }
+    return Object.keys(map).sort((a, b) => a.localeCompare(b)).map((k) => map[k]);
+  }
+  function pageTerms(view) {
+    view.appendChild(h("a.back", { href: "#/more" }, "‹ More"));
+    view.appendChild(h("header.top", null, [h("h1", null, "Terms")]));
+    const terms = allTerms();
+    const input = h("input.field.wide", { type: "search", placeholder: "Search terms", "aria-label": "Search terms", value: S.termsQ || "", autocomplete: "off", autocapitalize: "off", spellcheck: "false" });
+    const list = h("dl.terms");
+    const count = h("p.sub");
+    view.append(input, count, list);
+    function draw() {
+      const needle = input.value.trim().toLowerCase();
+      list.textContent = "";
+      let n = 0;
+      for (const t of terms) {
+        if (needle && (plain(t.term) + " " + plain(t.def)).toLowerCase().indexOf(needle) < 0) continue;
+        n++;
+        list.append(rich("dt", t.term), h("dd", null, [
+          rich("div", t.def),
+          h("div.term-links", null, t.qs.filter((id) => qById[id]).map((id) => h("a", { href: "#/q/" + encodeURIComponent(id) }, plain(qById[id].ask)))),
+        ]));
+      }
+      count.textContent = terms.length ? n + " of " + terms.length + " terms" : "No terms yet.";
+    }
+    input.addEventListener("input", () => { S.termsQ = input.value; persist(true); draw(); });
+    draw();
+  }
+
+  // ===================================================================================================
+  // 11. Settings: version, backup, export / import, reset
+  // ===================================================================================================
+  function pageSettings(view) {
+    view.appendChild(h("a.back", { href: "#/more" }, "‹ More"));
+    view.appendChild(h("header.top", null, [h("h1", null, "Settings")]));
+
+    const rated = Object.keys(S.q).filter((id) => S.q[id] && S.q[id].r).length;
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "On this phone"),
+      h("p", null, "Progress is saved on this phone after every tap: ratings, open answers, steps, quiz answers, where you were on each page, the drill and any mock in progress."),
+      h("p.sub", null, plural(rated, "question") + " rated · " + plural(S.mock.history.length, "mock") + " done · build " + BUILD),
+    ]));
+
+    view.appendChild(backupCard());
+
+    // Export: the whole progress object as text, to copy somewhere safe.
+    const out = h("textarea.field.wide.code", { readonly: true, rows: 5, "aria-label": "Progress as text" });
+    out.value = JSON.stringify(S);
+    const copyMsg = h("p.sub", { "aria-live": "polite" });
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "Export"),
+      h("p.sub", null, "Your progress as text. Copy it into a note as a manual backup. It never includes the GitHub token."),
+      out,
+      h("button.btn.soft", { type: "button", onclick: () => {
+        out.value = JSON.stringify(S);
+        const done = () => (copyMsg.textContent = "Copied.");
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, () => { out.select(); copyMsg.textContent = "Select the text and copy it."; });
+        else { out.select(); copyMsg.textContent = "Select the text and copy it."; }
+      } }, "Copy"),
+      copyMsg,
+    ]));
+
+    // Import: paste exported text. It is merged (the newer record of each question wins), never a blind
+    // overwrite, so importing an old copy cannot erase newer progress.
+    const inp = h("textarea.field.wide.code", { rows: 4, placeholder: "Paste exported progress here", "aria-label": "Paste progress to import" });
+    const inMsg = h("p.sub", { "aria-live": "polite" });
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "Import"),
+      h("p.sub", null, "Paste text from Export. For each question the more recent record wins."),
+      inp,
+      h("button.btn.soft", { type: "button", onclick: () => {
+        let data;
+        try { data = JSON.parse(inp.value); } catch (e) { inMsg.textContent = "That is not exported progress (it did not read as JSON)."; return; }
+        if (!data || typeof data !== "object" || typeof data.q !== "object") { inMsg.textContent = "That text has no progress in it."; return; }
+        const changed = mergeInto(S, repair(data));
+        persist();
+        inMsg.textContent = changed ? "Imported." : "Nothing new in that text.";
+        inp.value = "";
+      } }, "Import"),
+      inMsg,
+    ]));
+
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "Reset"),
+      h("p.sub", null, "Erases all progress on this phone. If backup is on, the copy in your repository is replaced at the next backup (GitHub keeps the old versions in the file's history)."),
+      confirmButton("Erase all progress", "Erase every rating, answer and mock on this phone?", "Erase", () => {
+        S = freshState();
+        store(KEY, S);
+        store(WIPE_KEY, true);
+        persist();
+        toast("Progress erased.");
+        location.hash = "#/home";
+      }, true),
+    ]));
+  }
+
+  // ===================================================================================================
+  // 12. Backup to a private GitHub repository (optional), following the owner's 44 Days and Tally apps.
+  //     The whole progress object is saved as progress.json, a few seconds after any change. Every save
+  //     first reads the copy there and merges it (newer record per question wins), so a new phone gets
+  //     its progress back on first connect and two devices never overwrite each other. A change made
+  //     offline stays flagged on the phone and is sent the next time there is signal.
+  //     Shortcut: reads the file through GitHub's JSON contents API, which stops at 1 MB; progress for
+  //     these questions stays far below that.
+  // ===================================================================================================
+  const API = "https://api.github.com";
+  const FILE = "progress.json";
+  const DELAY = 4000;
+  let gh = load(GH_KEY, null);
+  if (!gh || typeof gh.repo !== "string" || typeof gh.token !== "string" || !gh.repo || !gh.token) gh = null;
+  const bk = { busy: false, again: false, tries: 0, timer: null, error: "", backedAt: load(BACKED_KEY, 0) };
+
+  function b64encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    return btoa(bin);
+  }
+  function b64decode(b64) {
+    const bin = atob(String(b64 || "").replace(/\s/g, ""));
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function normaliseRepo(s) {
+    return String(s || "").trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+  }
+  function headers(token) {
+    return { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+  }
+
+  // Merge `remote` progress into `local` in place. Returns true if anything changed.
+  //  - questions and tool states: the record with the later `u` (last change) wins, one by one
+  //  - mock history: the union of both, by finish time
+  //  - the mock in progress: whichever side changed its mock more recently
+  //  - screen, filters and drill position: taken from the remote copy only when this phone has no
+  //    progress yet (a fresh install), so the new phone opens where the old one left off
+  function mergeInto(local, remote) {
+    let changed = false;
+    const fresh = !Object.keys(local.q).some((id) => local.q[id] && (local.q[id].r || local.q[id].u));
+    for (const id in remote.q) {
+      const a = local.q[id], b = remote.q[id];
+      if (!b || typeof b !== "object") continue;
+      if (!a || (b.u || 0) > (a.u || 0)) { local.q[id] = b; changed = true; }
+    }
+    for (const k in remote.tools) {
+      const a = local.tools[k], b = remote.tools[k];
+      if (b && (!a || (b.u || 0) > (a.u || 0))) { local.tools[k] = b; changed = true; }
+    }
+    const seen = {};
+    local.mock.history.forEach((x) => (seen[x.t] = 1));
+    for (const x of remote.mock.history) {
+      if (x && x.t && !seen[x.t]) { local.mock.history.push(x); changed = true; }
+    }
+    local.mock.history.sort((x, y) => x.t - y.t);
+    if ((remote.mock.u || 0) > (local.mock.u || 0)) {
+      local.mock.cur = remote.mock.cur;
+      local.mock.u = remote.mock.u;
+      changed = true;
+    }
+    if (fresh) {
+      for (const k of ["route", "place", "learn", "drill", "toolPreset", "scroll", "termsQ"]) local[k] = remote[k];
+      changed = true;
+    }
+    return changed;
+  }
+  IBP._merge = (a, b) => { const x = repair(JSON.parse(JSON.stringify(a))); mergeInto(x, repair(b)); return x; }; // for the checks
+
+  function setDirty(on) {
+    store(DIRTY_KEY, !!on);
+  }
+  const isDirty = () => load(DIRTY_KEY, false) === true;
+
+  // Called after every change: remember that GitHub is behind, and save a few seconds later.
+  function scheduleBackup() {
+    if (!gh) return;
+    setDirty(true);
+    clearTimeout(bk.timer);
+    bk.timer = setTimeout(backupNow, DELAY);
+  }
+
+  function backupNow() {
+    if (!gh) return Promise.resolve();
+    clearTimeout(bk.timer);
+    if (bk.busy) { bk.again = true; return Promise.resolve(); }
+    bk.busy = true;
+    showBackup();
+    const url = API + "/repos/" + gh.repo + "/contents/" + FILE;
+    const hdr = headers(gh.token);
+    const wipe = load(WIPE_KEY, false) === true;
+    let sent = false;
+    return fetch(url, { headers: hdr, cache: "no-store" }).then((r) => {
+      if (r.status === 404) return null; // no backup yet
+      if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
+      if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ")");
+      return r.json();
+    }).then((file) => {
+      let there = "";
+      if (file) {
+        there = b64decode(file.content);
+        if (!wipe) {
+          let remote;
+          try { remote = JSON.parse(there); } catch (e) { throw new Error("the backup file in the repository is damaged"); }
+          if (mergeInto(S, repair(remote))) {
+            store(KEY, S);
+            // Redraw with the merged progress, except on Settings, where it would clear what is being typed.
+            if (parse(current) && parse(current).name !== "settings") refresh();
+          }
+        }
+      }
+      const text = JSON.stringify(S);
+      if (file && text === there) return true;
+      return fetch(url, {
+        method: "PUT",
+        headers: Object.assign({ "Content-Type": "application/json" }, hdr),
+        body: JSON.stringify({ message: "Progress: " + Object.keys(S.q).filter((id) => S.q[id].r).length + " rated", content: b64encode(text), sha: file ? file.sha : undefined }),
+      }).then((r) => {
+        if (r.status === 409 || r.status === 422) return false; // changed under us: read it again
+        if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
+        if (r.status === 403 || r.status === 404) throw new Error("this token cannot write to " + gh.repo + " (it needs Contents: Read and write)");
+        if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ")");
+        return true;
+      });
+    }).then((ok) => {
+      if (!ok) {
+        if (++bk.tries < 3) bk.again = true;
+        else throw new Error("GitHub kept refusing the save");
+        return;
+      }
+      bk.tries = 0;
+      sent = true;
+      store(WIPE_KEY, false);
+      setDirty(false);
+      bk.error = "";
+      bk.backedAt = Date.now();
+      store(BACKED_KEY, bk.backedAt);
+    }).catch((e) => {
+      bk.tries = 0;
+      bk.error = e instanceof TypeError ? "no connection to GitHub" : e.message;
+    }).then(() => {
+      bk.busy = false;
+      showBackup();
+      if (bk.again) { bk.again = false; return backupNow(); }
+      return sent;
+    });
+  }
+  // Retry as soon as the phone is back online, and send anything waiting when the app goes to the background.
+  window.addEventListener("online", () => { if (gh && isDirty()) backupNow(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      rememberScroll();
+      if (gh && isDirty()) backupNow();
+    }
+  });
+  window.addEventListener("pagehide", rememberScroll);
+
+  // Checks that the token works and that the repository is private before turning backup on.
+  function testConnection(repo, token) {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return Promise.reject(new Error("Enter the repository as owner/name."));
+    if (!token) return Promise.reject(new Error("Paste a token."));
+    return fetch(API + "/repos/" + repo, { headers: headers(token), cache: "no-store" }).then((r) => {
+      if (r.status === 401) throw new Error("GitHub did not accept that token.");
+      if (r.status === 404 || r.status === 403) throw new Error("Repository not found. Check the name, and that the token was given access to it.");
+      if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ").");
+      return r.json();
+    }, () => { throw new Error("No connection to GitHub. Try again with signal."); }).then((info) => {
+      if (!info.private) throw new Error("That repository is public, so anyone could read your progress. Make it private first.");
+    });
+  }
+
+  function backupStatusText() {
+    if (!gh) return "";
+    if (bk.busy) return "Backing up…";
+    if (bk.error) return "Not backed up yet: " + bk.error + ". It will retry.";
+    if (isDirty()) return "Changes waiting to be sent.";
+    if (bk.backedAt) return "Backed up " + when(bk.backedAt) + ".";
+    return "Backup has not run yet.";
+  }
+  function showBackup() {
+    const el = document.getElementById("backup-status");
+    if (!el) return;
+    el.textContent = backupStatusText();
+    el.classList.toggle("warn", !!bk.error);
+  }
+
+  function backupCard() {
+    const card = h("section.card", null, [h("h2", null, "Backup to GitHub")]);
+    const msg = h("p.sub", { "aria-live": "polite" });
+    if (gh) {
+      const tokenBox = h("div");
+      card.append(
+        h("p.sub", null, "Saving to " + gh.repo + " as " + FILE + ", a few seconds after each change. Each save is a commit, so GitHub keeps the history."),
+        h("p.status", { id: "backup-status", "aria-live": "polite" }, backupStatusText()),
+        h("div.btn-row", null, [
+          h("button.btn.soft", { type: "button", onclick: () => { backupNow(); } }, "Back up now"),
+          h("button.btn.soft", { type: "button", onclick: () => {
+            tokenBox.textContent = "";
+            const t = h("input.field.wide", { type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_…", "aria-label": "New GitHub access token" });
+            tokenBox.append(t, h("button.btn.soft", { type: "button", onclick: () => {
+              testConnection(gh.repo, t.value.trim()).then(() => {
+                gh = { repo: gh.repo, token: t.value.trim() };
+                store(GH_KEY, gh);
+                bk.error = "";
+                refresh();
+                backupNow();
+              }, (e) => (msg.textContent = e.message));
+            } }, "Save token"));
+          } }, "Replace token"),
+        ]),
+        tokenBox,
+        msg,
+        confirmButton("Turn off backup", "Stop backing up? Progress stays on this phone and in the repository.", "Turn off", () => {
+          gh = null;
+          try { localStorage.removeItem(GH_KEY); } catch (e) { /* nothing to remove */ }
+          setDirty(false);
+          refresh();
+        })
+      );
+      return card;
+    }
+    const repo = h("input.field.wide", { id: "gh-repo", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "owner/name" });
+    const token = h("input.field.wide", { id: "gh-token", type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_…" });
+    card.append(
+      h("p.sub", null, "Optional. Saves your progress to a private repository a few seconds after each change, so it survives a new phone. A fresh install gets its progress back on the first connect."),
+      h("label", { for: "gh-repo" }, "Private repository"),
+      repo,
+      h("label", { for: "gh-token" }, "GitHub access token"),
+      token,
+      h("p.sub", null, "A fine-grained token that can only touch that one repository, with Contents set to Read and write. It is stored on this phone and sent only to GitHub. The app refuses a public repository."),
+      h("button.btn.pri", { type: "button", onclick: (ev) => {
+        const btn = ev.currentTarget;
+        const conf = { repo: normaliseRepo(repo.value), token: token.value.trim() };
+        btn.disabled = true;
+        msg.textContent = "Connecting…";
+        testConnection(conf.repo, conf.token).then(() => {
+          gh = conf;
+          store(GH_KEY, gh);
+          setDirty(true);
+          return backupNow(); // reads any copy already there first, so a new phone gets its progress back
+        }).then(() => { refresh(); }, (e) => { msg.textContent = e.message; btn.disabled = false; });
+      } }, "Connect"),
+      msg
+    );
+    return card;
+  }
+
+  // ===================================================================================================
+  // 13. Start-up: wait until every content and tool file has run, then open the last screen.
+  // ===================================================================================================
+  function boot() {
+    questions.sort((a, b) => (a.order || 0) - (b.order || 0));
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("hashchange", () => route(false));
+    // Opening the app with no hash (the home-screen icon) returns to the last screen.
+    if (!parse(location.hash)) {
+      const last = parse(S.route) && SCREENS[parse(S.route).name] ? S.route : "#/home";
+      location.replace(last);
+    }
+    route(false);
+
+    // Offline support. The service worker fetches fresh files first and falls back to its copy when
+    // there is no signal. When a new version takes over while the app is open, offer a reload (progress
+    // is already saved, so the reload lands on the same screen).
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      const hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.register("sw.js").then((reg) => {
+        document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController) return;
+        const t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = "";
+        t.append("A new version is ready. ", h("button.linkbtn", { type: "button", onclick: () => location.reload() }, "Reload"));
+        t.hidden = false;
+      });
+    }
+
+    // With backup on: send anything that was waiting, and pick up changes made on another device.
+    if (gh) setTimeout(backupNow, 1500);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else setTimeout(boot, 0);
+})(window);
