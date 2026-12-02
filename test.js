@@ -93,7 +93,8 @@ function checkHtml(where, s) {
   }
   stripped = s.replace(re, "");
   if (/</.test(stripped)) err(where, `stray "<" (write &lt; for a less-than sign): ${JSON.stringify(s.slice(0, 60))}`);
-  if (/(on\w+\s*=|javascript:|style\s*=)/i.test(s)) err(where, "event handler, style or script text found");
+  // Belt and braces: an event handler or style inside any tag, or a javascript: address anywhere.
+  if (/<[^>]*\b(on\w+|style)\s*=/i.test(s) || /javascript:/i.test(s)) err(where, "event handler, style or script text found");
 }
 // Every string anywhere inside a value (for the HTML check and the number scan).
 function strings(v, out) {

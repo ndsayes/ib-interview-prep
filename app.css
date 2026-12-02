@@ -222,7 +222,7 @@ button { font: inherit; color: inherit; }
 
 .example { background: var(--panel); border: 1px solid var(--rule); border-left: 4px solid var(--num); border-radius: 12px; padding: 12px 14px; margin: 16px 0; }
 .ex-title { font-size: 16px; margin-bottom: 6px; }
-.ex-line { padding: 8px 0; border-top: 1px solid var(--rule); }
+.ex-line { padding: 6px 0; line-height: 1.4; border-top: 1px solid var(--rule); }
 .ex-line:first-child { border-top: 0; }
 .ex-label { font-size: 14px; color: var(--muted); font-weight: 600; }
 .ex-calc { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
