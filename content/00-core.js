@@ -1,8 +1,19 @@
-// Topic definitions: the six sections every question belongs to.
+// Topic definitions: the seven sections every question belongs to.
 // Each topic has an id (used in question ids and the `topic` field), a display title, a short label for
 // filter chips, the range of `order` numbers its questions use (so the learning path stays in sequence),
 // and one line saying what the section covers.
+// The order of the calls is the order topics appear in filters and lists, so Foundations comes first.
 // This file is loaded in the browser after app.js and under Node by test.js, so it only calls IBP.topic().
+
+// Foundations (docs/FOUNDATIONS.md): ideas the interview questions assume, not interview questions. Its
+// lessons are tier 0 and only tier 0, and they never appear in Mock.
+IBP.topic({
+  id: "fnd",
+  title: "Foundations",
+  short: "Foundations",
+  range: [0, 99],
+  blurb: "The ideas the questions take for granted: what a company is, why the two sides balance, profit versus cash."
+});
 
 IBP.topic({
   id: "acct",

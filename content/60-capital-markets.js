@@ -351,7 +351,7 @@ IBP.q({
     { term: "Senior secured debt", def: "A loan paid first and backed by a claim on specific assets the lender can seize on default." },
     { term: "Subordinated debt", def: "Debt whose lender has agreed to be repaid after another lender." },
     { term: "Mezzanine", def: "Debt that ranks just above equity, priced high and often with warrants for upside." },
-    { term: "Convertible debenture", def: "A bond the holder can convert into shares at a set price; it pays a lower coupon in exchange." },
+    { term: "Convertible debenture", def: "A loan (bond) paying interest that the holder can convert into shares at a set price; in exchange it pays a lower interest rate (coupon)." },
     { term: "Covenant", def: "A promise in a loan agreement, such as a maximum debt-to-EBITDA, that lets the lender act if broken." },
     { term: "Interest coverage", def: "EBITDA (or operating profit) divided by interest: how many times over the company can pay its interest." }
   ],
@@ -620,7 +620,7 @@ IBP.q({
   ],
   terms: [
     { term: "IFRS", def: "The international accounting standards most Canadian public companies report under." },
-    { term: "IFRS 16", def: "The lease standard that puts nearly all leases on the balance sheet as an asset and a lease liability." },
+    { term: "IFRS 16", def: "The lease standard (a lease is a contract to rent an asset, such as a building or equipment, for years) that puts nearly all leases on the balance sheet as an asset and a lease liability." },
     { term: "Lease liability", def: "The present value of future lease payments, treated like a loan." },
     { term: "IFRS 18", def: "A new presentation standard effective for reporting periods starting on or after 1 January 2027 that, among other things, fixes where interest and dividends go in the cash flow statement." },
     { term: "Capitalize", def: "Record a cost as an asset and expense it gradually, instead of expensing it all now." }
@@ -691,7 +691,7 @@ IBP.q({
   ],
   terms: [
     { term: "Interest coverage", def: "EBITDA divided by interest: how many times over profit covers interest." },
-    { term: "Leverage", def: "Debt divided by EBITDA: roughly how many years of operating profit would repay the debt." },
+    { term: "Leverage", def: "How much debt a company carries relative to its earnings, usually measured as debt ÷ EBITDA: roughly how many years of operating profit would repay it. \"Levered\" means funded partly with debt; \"unlevered\", as if there were none." },
     { term: "Dilution", def: "The fall in existing owners' percentage when new shares are issued." },
     { term: "Use of proceeds", def: "What the money raised will be spent on; it shapes which kind of capital fits." }
   ],

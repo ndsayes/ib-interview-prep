@@ -49,9 +49,9 @@ IBP.q({
     "Dividing enterprise value, not equity value, by the share count."
   ],
   terms: [
-    { term: "Equity value", def: "What the shareholders own: enterprise value minus debt and other prior claims, plus cash." },
+    { term: "Equity value", def: "What the shareholders' slice of the company is worth: enterprise value minus debt and other claims ahead of shareholders, plus cash. For a listed company it also equals share price × diluted shares." },
     { term: "Treasury stock method", def: "Counts in-the-money options as if exercised, with the exercise cash used to buy back shares; only the net new shares are added." },
-    { term: "Diluted shares", def: "Today's shares plus shares likely to be created by options, warrants and convertibles." }
+    { term: "Diluted shares", def: "Today's shares plus the net new shares that in-the-money options, warrants and convertibles would create. The count to divide equity value by." }
   ],
   checks: [
     { label: "Enterprise value", expr: "81.2792+206.9539", expect: 288.23 },

@@ -26,7 +26,12 @@ function isComplete(file) {
   return lines[lines.length - 1] === "// FILE-COMPLETE";
 }
 
-const all = fs.readdirSync(path.join(ROOT, "content")).filter((f) => f.endsWith(".js")).sort();
+// Filename order is load order, and the two-digit prefixes are the path: 00-core.js (the topics) first,
+// then the Foundations files 01-foundations-a/b/c.js, then 10-accounting.js and the interview topics.
+// Plain sort() compares character by character, so "00-" < "01-" < "02-" < "03-" < "10-" holds.
+// 00-core.js is still put first explicitly: every other file's questions need its topics registered.
+const all = fs.readdirSync(path.join(ROOT, "content")).filter((f) => f.endsWith(".js")).sort()
+  .sort((a, b) => (b === "00-core.js") - (a === "00-core.js"));
 const ready = [];
 const waiting = [];
 for (const f of all) {

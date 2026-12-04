@@ -13,14 +13,16 @@ All companies and numbers in the examples are fictional.
 
 - **Home**: progress by tier (got it / shaky / missed / untouched), a big Continue button back to exactly
   where you stopped, the next question to learn, and how many cards are waiting in Drill.
-- **Learn**: the questions by tier (Tier 1 must-know, Tier 2 likely, Tier 3 stretch) and topic. Each
+- **Learn**: Foundations first (see below), then the questions by tier (Tier 1 must-know, Tier 2
+  likely, Tier 3 stretch) and topic. Each
   page: the question, what they are testing, links to questions to do first, the lesson, then
   "Now say it": the skeleton of the answer, the full answer on a tap, follow-ups, traps, and
   Got it / Shaky / Missed.
 - **Drill**: flashcards. Question, an optional 30-second thinking bar, the skeleton, the full answer,
-  then rate. Missed come first, then Shaky, then questions not tried yet (Tier 1, 2, 3), then Got it
-  (oldest first). Filter by tier and topic.
-- **Mock**: six questions (four Tier 1, two Tier 2), one at a time, with a visible 60-second timer
+  then rate. Missed come first, then Shaky, then questions not tried yet (Foundations, Tier 1, 2, 3),
+  then Got it (oldest first); within each group Foundations cards come first. Filter by tier and topic
+  (both have a Foundations choice).
+- **Mock**: six questions (four Tier 1, two Tier 2; never a Foundations lesson), one at a time, with a visible 60-second timer
   that turns amber, then red, but never moves on for you. A score at the end, the misses with links
   back to their pages, and a history of past mocks.
 - **More**: Tools (interactive calculators, also embedded in question pages), Terms (every term from
@@ -31,10 +33,36 @@ All companies and numbers in the examples are fictional.
   away). Kept on the device only, not in the backup.
 - **Screen stays on** while the app is open (where the browser supports it).
 
+## Foundations
+
+A first section, before Tier 1, for the ideas the interview questions take for granted: what a company
+is, a level versus a flow, why the two sides of a balance sheet are equal, when a sale or a cost counts,
+profit versus cash, and so on, worked through one fictional bike shop. These are ideas, not interview
+questions. They are numbered 1 to 15 in Learn, and Home's "Next up" points at the first one not yet
+rated before any Tier 1 question. The build spec is `docs/FOUNDATIONS.md`.
+
+- **Prediction first.** A Foundations page opens with a question to predict. Until you choose an
+  option, the rest of the page is not shown. Your choice is marked right or wrong with the reason for
+  that option, then the lesson opens. The choice is final; **Reset this page** at the bottom of the page
+  clears it (with your answers on that page, not your rating).
+- **Fast path.** If the prediction was right, **Skip to the problem** folds the lesson into one
+  **Show the full lesson** button and takes you to the problem at the end. Nothing is lost: one tap
+  unfolds it.
+- **Your turn.** The last part is a new problem to answer out loud, with an optional hint, then
+  **Show answer**. One lesson also has a sorting set: one item at a time, tap where it belongs, see why
+  at once, a running score, the misses at the end, and **Go again**.
+- The page ends with the idea in one breath, the self-rating, and **Where this shows up**: links to the
+  interview questions that use the idea.
+- Foundations cards are in **Drill** (filter by tier or topic to Foundations alone). They are never in
+  **Mock**.
+
+Predictions, problem reveals and sorting progress are saved and backed up like everything else.
+
 ## How progress is saved
 
 - **On the phone, at every step.** Every rating, every answer you open, the step you are on in a
-  step-through, quiz answers, where you were on each page, the drill position and a mock in progress are
+  step-through, quiz answers, Foundations predictions and sorting, where you were on each page, the drill
+  position and a mock in progress are
   written to the phone's storage the moment they change (one entry, `ibp.state`). Close the app at any
   point and it reopens on the same screen in the same state.
 - **Optional backup to GitHub.** In Settings, enter the repository (`owner/name`), the branch and a
@@ -101,8 +129,9 @@ when a new version arrives, it offers a Reload, which returns to the same screen
 ## Content files
 
 Questions live in `content/`, one topic and tier per file (`10-accounting.js` is Tier 1 accounting,
-`11-accounting-t2.js` Tier 2, and so on). `content/00-core.js` lists the six topics. Each file only calls
-`IBP.q({...})`; the fields are described in `docs/SPEC.md`, section 3.
+`11-accounting-t2.js` Tier 2, and so on; `01-` to `03-foundations-*.js` are the Foundations lessons).
+`content/00-core.js` lists the seven topics. Each file only calls `IBP.q({...})`; the fields are
+described in `docs/SPEC.md`, section 3, and for Foundations in `docs/FOUNDATIONS.md`, section 3.
 
 A file is picked up only once its last line is exactly `// FILE-COMPLETE`, so a half-written file never
 reaches the phone. After adding or finishing a file, run:
@@ -122,8 +151,10 @@ node test.js
 ```
 
 Loads every finished content file and checks it: required fields, tiers and topics, unique ids and order
-numbers, the seven allowed lesson block types, the allowed inline HTML, the length of the spoken answer,
-that prerequisites exist (missing ones are listed as pending), and that `index.html` and `sw.js` include
+numbers, the ten allowed lesson block types, the allowed inline HTML, the length of the spoken answer,
+the Foundations rules (tier 0 only in the Foundations topic, a title, a prediction first with one right
+option, a problem last, sorting items that name a real bin, a 25 to 80 word idea), that prerequisites
+and Foundations "Where this shows up" links exist (missing ones are listed as pending), and that `index.html` and `sw.js` include
 every finished file. It also recomputes every number listed in a question's `checks`, and runs
 `test-engine.js` for the calculators. It names the question and field for each problem and exits with an
 error if anything is wrong.
@@ -144,4 +175,4 @@ then open `http://localhost:4173/`.
 `engine.js` (the finance maths behind the tools), `tools.js` and `tools.css` (the calculators),
 `content/` (questions), `sw.js` (offline support), `manifest.webmanifest` and the icons (home screen),
 `tools/sync-content.js` (release step), `test.js` and `test-engine.js` (self-checks),
-`docs/SPEC.md` (the build spec). Plain files, no build step, no outside libraries or fonts.
+`docs/SPEC.md` and `docs/FOUNDATIONS.md` (the build spec). Plain files, no build step, no outside libraries or fonts.

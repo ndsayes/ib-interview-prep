@@ -4,10 +4,16 @@
 // Loads every finished content file (last non-empty line "// FILE-COMPLETE", plus content/00-core.js)
 // with a stand-in IBP, the same way the phone would, and then checks:
 //   - the schema, strictly: required fields and their types, tier and topic values, unique ids, unique
-//     `order` inside each topic's range, only the seven block types with their fields, only the allowed
+//     `order` inside each topic's range, only the ten block types with their fields, only the allowed
 //     inline HTML tags, the spoken answer at 60 to 170 words, list lengths from docs/SPEC.md
-//   - prerequisites: an id that does not exist is reported as pending (a warning, because the question
-//     it points at may simply not be written yet), never as an error
+//   - Foundations lessons (tier 0, topic fnd; docs/FOUNDATIONS.md sections 3 and 7): tier 0 only with
+//     topic fnd and the other way round; first block `predict` with exactly one right option and a
+//     reason on every option; last block `try` with a prompt and an answer; `sort` bins with unique ids
+//     and every item naming a real bin with a reason; `say` 25 to 80 words; `skeleton` 2 to 4 beats;
+//     `followUps` 0 to 2; a non-empty `title`. The predict, try and sort blocks are for Foundations
+//     lessons only.
+//   - prerequisites and Foundations `unlocks`: an id that does not exist is reported as pending (a
+//     warning, because the question it points at may simply not be written yet), never as an error
 //   - arithmetic: every `checks` expression is recomputed and must match `expect` within 0.006 (or `tol`);
 //     a page that shows worked numbers must have at least one check
 //   - integration: index.html links every finished content file (otherwise run tools/sync-content.js)
@@ -68,11 +74,16 @@ for (const { def, file } of topics) {
   if (topicIds[def.id]) err(where, "topic registered twice");
   topicIds[def.id] = def;
 }
-for (const t of ["acct", "ev", "val", "dcf", "ma", "cm"]) if (!topicIds[t]) err("content/00-core.js", "missing topic " + t);
+for (const t of ["fnd", "acct", "ev", "val", "dcf", "ma", "cm"]) if (!topicIds[t]) err("content/00-core.js", "missing topic " + t);
 
 // ---------- helpers ----------
 const ALLOWED_TAGS = new Set(["b", "i", "em", "strong", "br", "code", "sup", "sub", "span"]);
-const BLOCK_TYPES = new Set(["p", "why", "steps", "example", "table", "quiz", "tool"]);
+const BLOCK_TYPES = new Set(["p", "why", "steps", "example", "table", "quiz", "tool", "predict", "try", "sort"]);
+// Blocks only a Foundations lesson may use: the page's prediction gate and fast path are built for
+// Foundations pages, so keeping them there keeps the interview pages exactly as they were.
+const FND_BLOCKS = new Set(["predict", "try", "sort"]);
+// Foundations rules that differ from docs/SPEC.md (docs/FOUNDATIONS.md section 3).
+const FND = { tier: 0, topic: "fnd", sayWords: [25, 80], skeleton: [2, 4], followUps: [0, 2] };
 const TOOL_IDS = new Set(["sim", "links", "evbridge", "comps", "football", "dcf", "wacc", "accretion", "lbo"]);
 const isStr = (x) => typeof x === "string" && x.trim().length > 0;
 const isArr = Array.isArray;
@@ -119,6 +130,57 @@ function safeExpr(expr) {
   return /^[0-9+\-*/%().,\s eE]*$/.test(rest);
 }
 
+// ---------- Foundations block checks (docs/FOUNDATIONS.md section 3) ----------
+// predict: the question, at least two options, exactly one with right: true, and a non-empty `because`
+// on every option (it is what the page shows after the choice, right or wrong). Only first in a lesson,
+// because the page's gate only works there.
+function checkPredict(w, b, i) {
+  if (i !== 0) err(w, "a predict block must be the first block (the page hides what follows it until he chooses)");
+  if (!isStr(b.q)) err(w, "needs q (the question to predict)");
+  if (!isArr(b.options) || b.options.length < 2) { err(w, "needs at least 2 options"); return; }
+  let right = 0;
+  b.options.forEach((o, k) => {
+    const wo = `${w} option ${k + 1}`;
+    if (!o || typeof o !== "object") { err(wo, "must be an object { text, right, because }"); return; }
+    if (!isStr(o.text)) err(wo, "needs text");
+    if (!isStr(o.because)) err(wo, "needs a non-empty because (shown after he chooses it)");
+    if (o.right === true) right++;
+    else if (o.right != null && o.right !== false) err(wo, "right must be true or false");
+  });
+  if (right !== 1) err(w, `needs exactly one option with right: true (has ${right})`);
+}
+// try: a prompt and an answer, both non-empty (the answer may be one string or a list of paragraphs);
+// the hint is optional but, if given, must say something.
+function checkTry(w, b) {
+  if (!isStr(b.prompt)) err(w, "needs a non-empty prompt");
+  const ans = isArr(b.answer) ? b.answer : [b.answer];
+  if (!ans.length || !ans.every(isStr)) err(w, "needs a non-empty answer");
+  if (b.hint != null && !isStr(b.hint)) err(w, "hint, if given, must be a non-empty string");
+}
+// sort: at least two bins with unique ids and labels; every item has text, names one of those bins,
+// and has a `why` (shown the moment he picks).
+function checkSort(w, b) {
+  if (b.title != null && !isStr(b.title)) err(w, "title, if given, must be a non-empty string");
+  if (b.intro != null && !isStr(b.intro)) err(w, "intro, if given, must be a non-empty string");
+  const binIds = new Set();
+  if (!isArr(b.bins) || b.bins.length < 2) err(w, "needs at least 2 bins");
+  else b.bins.forEach((x, k) => {
+    const wb = `${w} bin ${k + 1}`;
+    if (!x || !isStr(x.id)) { err(wb, "needs an id"); return; }
+    if (binIds.has(x.id)) err(wb, `bin id "${x.id}" is used twice`);
+    binIds.add(x.id);
+    if (!isStr(x.label)) err(wb, "needs a label");
+  });
+  if (!isArr(b.items) || !b.items.length) { err(w, "needs items"); return; }
+  b.items.forEach((x, k) => {
+    const wi = `${w} item ${k + 1}`;
+    if (!x || typeof x !== "object") { err(wi, "must be an object { text, bin, why }"); return; }
+    if (!isStr(x.text)) err(wi, "needs text");
+    if (!binIds.has(x.bin)) err(wi, `bin "${x.bin}" is not one of the bins (${[...binIds].join(", ")})`);
+    if (!isStr(x.why)) err(wi, "needs a why (shown as soon as he picks)");
+  });
+}
+
 // ---------- questions ----------
 const ids = {};
 const orders = {};
@@ -132,7 +194,17 @@ for (const { def: q, file } of qs) {
   ids[q.id] = file;
   if (!topicIds[q.topic]) err(where, `topic "${q.topic}" is not one of ${Object.keys(topicIds).join(", ")}`);
   else if (isStr(q.id) && q.id.indexOf(q.topic + "-") !== 0) err(where, `id must start with "${q.topic}-"`);
-  if (![1, 2, 3].includes(q.tier)) err(where, "tier must be 1, 2 or 3");
+  if (![0, 1, 2, 3].includes(q.tier)) err(where, "tier must be 0 (Foundations), 1, 2 or 3");
+  // Tier 0 and topic fnd go together both ways: a Foundations lesson must sit in the Foundations topic
+  // (or it would show up in an interview topic's filter), and an interview topic must never hold a
+  // tier 0 lesson (Mock leaves tier 0 out, so it would silently never be mocked).
+  const fnd = q.tier === FND.tier;
+  if (fnd && q.topic !== FND.topic) err(where, `tier 0 (Foundations) needs topic "${FND.topic}"`);
+  if (q.topic === FND.topic && !fnd) err(where, `topic "${FND.topic}" needs tier 0`);
+  // A Foundations lesson is named in lists and as its page heading by its `title`; the app falls back
+  // to `ask` if it is missing, so this is an error here rather than a blank on the phone. Tiers 1 to 3
+  // ignore the field.
+  if (fnd && !isStr(q.title)) err(where, "a Foundations lesson needs a non-empty title");
   if (!Number.isInteger(q.order)) err(where, "order must be a whole number");
   else {
     if (orders[q.order]) err(where, `order ${q.order} is also used by ${orders[q.order]}`);
@@ -155,6 +227,7 @@ for (const { def: q, file } of qs) {
     if (!b || typeof b !== "object") { err(w, "block must be an object"); return; }
     if (!BLOCK_TYPES.has(b.type)) { err(w, `type "${b.type}" is not one of ${[...BLOCK_TYPES].join(", ")}`); return; }
     const w2 = `${w} (${b.type})`;
+    if (FND_BLOCKS.has(b.type) && !fnd) { err(w2, "only Foundations lessons (tier 0) may use this block"); return; }
     switch (b.type) {
       case "p":
         if (!isStr(b.html)) err(w2, "needs html");
@@ -198,24 +271,44 @@ for (const { def: q, file } of qs) {
         if (!TOOL_IDS.has(b.id)) err(w2, `tool id "${b.id}" is not one of ${[...TOOL_IDS].join(", ")}`);
         if (!isStr(b.caption)) err(w2, "needs a caption (it is all that shows if the tool is missing)");
         break;
+      case "predict": checkPredict(w2, b, i); break;
+      case "try": checkTry(w2, b); break;
+      case "sort": checkSort(w2, b); break;
     }
   });
+  // A Foundations lesson opens with the prediction (the page hides everything after it until he has
+  // chosen) and ends with the problem he answers himself (the fast path jumps to it).
+  if (fnd && isArr(q.learn) && q.learn.length) {
+    const first = q.learn[0], last = q.learn[q.learn.length - 1];
+    if (!first || first.type !== "predict") err(where + " learn[0]", "a Foundations lesson must start with a predict block");
+    if (!last || last.type !== "try") err(`${where} learn[${q.learn.length - 1}]`, "a Foundations lesson must end with a try block");
+  }
 
-  // the answer
-  strList(where, q.skeleton, 3, 5, "skeleton");
+  // the answer (a Foundations lesson ends with the idea in one breath: shorter, fewer beats, follow-ups optional)
+  if (fnd) strList(where, q.skeleton, FND.skeleton[0], FND.skeleton[1], "skeleton");
+  else strList(where, q.skeleton, 3, 5, "skeleton");
   if (!isArr(q.say) || !q.say.length || !q.say.every(isStr)) err(where, "say must be an array of paragraphs");
   else {
     const n = wordCount(q.say);
-    if (n < 60 || n > 170) err(where, `say has ${n} words (60 to 170 allowed; aim for 80 to 150)`);
+    if (fnd) { if (n < FND.sayWords[0] || n > FND.sayWords[1]) err(where, `say has ${n} words (${FND.sayWords[0]} to ${FND.sayWords[1]} for a Foundations lesson)`); }
+    else if (n < 60 || n > 170) err(where, `say has ${n} words (60 to 170 allowed; aim for 80 to 150)`);
   }
-  if (!isArr(q.followUps) || q.followUps.length < 1 || q.followUps.length > 3) err(where, "followUps needs 1 to 3 entries");
+  const [fuMin, fuMax] = fnd ? FND.followUps : [1, 3];
+  if (!isArr(q.followUps) || q.followUps.length < fuMin || q.followUps.length > fuMax) err(where, `followUps needs ${fuMin} to ${fuMax} entries`);
   else q.followUps.forEach((f, k) => { if (!f || !isStr(f.ask) || !isStr(f.say)) err(`${where} followUps[${k}]`, "needs ask and say"); });
+  // unlocks: the interview lessons this idea is needed for. Required (may be empty) on a Foundations
+  // lesson; optional elsewhere. Whether each id exists is checked after everything has loaded, below.
+  if (q.unlocks != null || fnd) {
+    if (!isArr(q.unlocks)) err(where, "unlocks must be an array of lesson ids (may be empty)");
+    else q.unlocks.forEach((u, k) => { if (!isStr(u)) err(`${where} unlocks[${k}]`, "must be a lesson id"); else if (u === q.id) err(where, "lists itself in unlocks"); });
+  }
   strList(where, q.traps, 1, 3, "traps");
   if (!isArr(q.terms)) err(where, "terms must be an array");
   else q.terms.forEach((t, k) => { if (!t || !isStr(t.term) || !isStr(t.def)) err(`${where} terms[${k}]`, "needs term and def"); });
 
   // inline HTML everywhere
-  const { checks: _c, id: _i, topic: _t, prereq: _p, ...textFields } = q;
+  // (ids are not text: prereq and unlocks are lists of ids, and are checked for existence instead)
+  const { checks: _c, id: _i, topic: _t, prereq: _p, unlocks: _u, ...textFields } = q;
   for (const s of strings(textFields)) checkHtml(where, s);
 
   // arithmetic
@@ -245,6 +338,12 @@ for (const { def: q, file } of qs) {
     else if (p === q.id) err(`${file} ${q.id}`, "lists itself as a prereq");
     else if (!ids[p]) warn(`${file} ${q.id}`, `prereq ${p} is pending (not written yet)`);
   }
+}
+// unlocks: checked only now that every file has loaded, because a Foundations lesson may point at an
+// interview lesson in a later file. A missing id is a warning, like a prereq: the page skips it quietly.
+for (const { def: q, file } of qs) {
+  if (!q || !isArr(q.unlocks)) continue;
+  for (const u of q.unlocks) if (isStr(u) && u !== q.id && !ids[u]) warn(`${file} ${q.id}`, `unlocks ${u}, which does not exist (yet); the page leaves it out`);
 }
 
 // ---------- integration: index.html links every finished file ----------
@@ -283,10 +382,10 @@ if (fs.existsSync(enginePath)) {
 }
 
 // ---------- report ----------
-const byTier = [1, 2, 3].map((t) => qs.filter((x) => x.def && x.def.tier === t).length);
+const byTier = [0, 1, 2, 3].map((t) => qs.filter((x) => x.def && x.def.tier === t).length);
 console.log(`Loaded ${loaded.length} file(s): ${loaded.join(", ")}`);
 if (skipped.length) console.log(`Not complete yet (skipped): ${skipped.join(", ")}`);
-console.log(`${qs.length} questions (Tier 1: ${byTier[0]}, Tier 2: ${byTier[1]}, Tier 3: ${byTier[2]}), ${qs.reduce((n, x) => n + ((x.def && x.def.checks) || []).length, 0)} checks recomputed`);
+console.log(`${qs.length} questions (Foundations: ${byTier[0]}, Tier 1: ${byTier[1]}, Tier 2: ${byTier[2]}, Tier 3: ${byTier[3]}), ${qs.reduce((n, x) => n + ((x.def && x.def.checks) || []).length, 0)} checks recomputed`);
 console.log(engineNote);
 if (warnings.length) {
   console.log(`\n${warnings.length} warning(s):`);

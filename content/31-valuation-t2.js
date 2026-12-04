@@ -224,7 +224,7 @@ IBP.q({
   ],
   terms: [
     { term: "Price to book", def: "Share price divided by book value per share, where book value is the shareholders' equity on the balance sheet. Standard for banks." },
-    { term: "Thinly traded", def: "A stock that changes hands rarely, so its price may not reflect fair value." }
+    { term: "Thinly traded", def: "A share that changes hands rarely, so its price may not reflect what the company is really worth." }
   ],
   checks: []
 });

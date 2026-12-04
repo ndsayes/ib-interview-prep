@@ -50,7 +50,7 @@ IBP.q({
   terms: [
     { term: "Negative enterprise value", def: "When cash is larger than equity value plus debt. The market is valuing the operations below zero, usually because it expects the cash to be spent or not returned." },
     { term: "Limited liability", def: "Shareholders can lose what they paid for their shares, but no more. It is why a share price can't go below zero." },
-    { term: "Book equity", def: "Assets minus liabilities on the balance sheet. Can be negative after losses or debt-funded payouts." }
+    { term: "Book equity", def: "The equity line on the balance sheet: assets minus liabilities, which equals what owners put in plus profits kept. Can be negative after losses or debt-funded payouts." }
   ],
   checks: [
     { label: "Equity value", expr: "0.5*100", expect: 50 },
@@ -110,8 +110,8 @@ IBP.q({
   ],
   terms: [
     { term: "Consolidation", def: "When a company controls another, it reports 100% of that company's revenue, profit, assets and debts in its own statements, even if it owns less than 100%." },
-    { term: "Non-controlling interest", def: "The part of a consolidated subsidiary owned by outsiders. Also called minority interest. Added to enterprise value." },
-    { term: "Preferred shares", def: "Shares paid before ordinary shareholders, usually with a fixed dividend. Debt-like, so added to enterprise value." },
+    { term: "Non-controlling interest", def: "When a company owns more than half of another company (a subsidiary), it reports all of that company's results; non-controlling interest is the slice outside owners hold. Also called minority interest. Added to enterprise value." },
+    { term: "Preferred shares", def: "Shares paid before ordinary shareholders, usually with a fixed yearly payout (dividend). Debt-like, so added to enterprise value." },
     { term: "Equity-method investment", def: "A stake in a company you influence but don't control (often 20% to 50%). Only your share of its profit is reported, usually outside EBITDA, so its value is subtracted from enterprise value." }
   ],
   checks: [
@@ -327,7 +327,7 @@ IBP.q({
   terms: [
     { term: "Required return", def: "The yearly return investors demand to hold an investment. Higher when the risk is higher; a higher required return means a lower value and multiple." },
     { term: "Capital intensity", def: "How much a business must spend on equipment and facilities to keep going and grow. High capital intensity means less of EBITDA becomes free cash." },
-    { term: "Liquidity", def: "How easily shares can be bought or sold without moving the price. Thinly traded shares usually trade at a discount." }
+    { term: "Liquidity", def: "How easily shares can be bought or sold without moving the price. Shares that rarely change hands usually trade at a discount." }
   ],
   checks: [
     { label: "No growth", expr: "1/0.10", expect: 10 },

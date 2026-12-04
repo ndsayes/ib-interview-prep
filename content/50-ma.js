@@ -66,7 +66,7 @@ IBP.q({
   ask: "What is accretion/dilution, and how do you tell if a deal is accretive?",
   alsoAsked: ["A buyer at a P/E of 25 buys a target at 15 times earnings, all in stock. Accretive or dilutive?", "How can you tell quickly whether a deal raises the buyer's EPS?"],
   testing: "Whether you know what EPS is, can rebuild the combined EPS in each funding case, and can use the earnings yield versus cost-of-funding shortcut and explain why it works.",
-  prereq: ["ma-why-buy"],
+  prereq: ["ma-why-buy", "fnd-number-check"],
   learn: [
     { type: "p", html: "<b>Net income</b> answers: how much profit is left for the shareholders after every cost, the lenders' interest and tax? <b>Earnings per share (EPS)</b> answers: how much of that profit belongs to each share? It is net income divided by the number of shares. BigCo earns C$100M on 50M shares, so its EPS is <span class=\"num\">C$2.00</span>." },
     { type: "why", title: "Why do the buyer's shareholders care about EPS?", html: "Many investors value a share as a multiple of its earnings. The <b>P/E</b> (price-to-earnings ratio) answers: how many dollars do investors pay for each dollar of yearly earnings? BigCo's shares trade at C$40, so its P/E is 40 ÷ 2 = <span class=\"num\">20</span>. If a deal lowers EPS and investors keep paying 20 times, the share price falls. A deal that raises the buyer's EPS is <b>accretive</b>; one that lowers it is <b>dilutive</b>." },
@@ -318,7 +318,7 @@ IBP.q({
     { term: "Consideration", def: "What the buyer hands over to the seller: cash, shares, or a mix." },
     { term: "Earnings yield", def: "Earnings ÷ share price, or 1 ÷ P/E: the yearly profit each dollar of share price carries, and so the cost of paying in shares." },
     { term: "After-tax cost of debt", def: "Interest rate × (1 − tax rate): interest is deductible, so the real cost is lower than the rate." },
-    { term: "Leverage", def: "How much debt a company carries relative to its earnings." },
+    { term: "Leverage", def: "How much debt a company carries relative to its earnings, usually measured as debt ÷ EBITDA: roughly how many years of operating profit would repay it. \"Levered\" means funded partly with debt; \"unlevered\", as if there were none." },
     { term: "Dilution (of ownership)", def: "Existing shareholders owning a smaller percentage because new shares were issued." }
   ],
   checks: [
@@ -356,7 +356,7 @@ IBP.q({
       ["Revenue synergies", "Selling more together", "Selling the target's product to the buyer's customers; entering new regions; better pricing"]
     ] },
     { type: "why", title: "Why are cost synergies trusted more?", html: "They are mostly in the buyer's own hands and can be counted in advance: you know the rent on the office you will close and the salaries of the duplicate roles. Revenue synergies depend on customers choosing to buy more, and on competitors not reacting, so they are less certain and slower. Lenders and investors often give revenue synergies little or no credit." },
-    { type: "why", title: "Why does a revenue synergy add less profit than it sounds?", html: "Extra sales come with extra costs. If the combined company sells 10 more at a 30% <b>margin</b> (the share of each sales dollar left as profit), profit rises by 10 × 30% = <span class=\"num\">3</span>, not 10. A cost saving of 10 adds the full 10 to pre-tax profit." },
+    { type: "why", title: "Why does a revenue synergy add less profit than it sounds?", html: "Costs come in two kinds. A <b>fixed cost</b> does not change with how much is sold, such as head-office rent; a <b>variable cost</b> rises with each sale, such as materials. Cost synergies mostly remove duplicated fixed costs, so each dollar saved reaches profit; extra sales bring their own variable costs. If the combined company sells 10 more at a 30% <b>margin</b> (the share of each sales dollar left as profit), profit rises by 10 × 30% = <span class=\"num\">3</span>, not 10. (Treating every cost behind that margin as variable is the cautious simplification.) A cost saving of 10 adds the full 10 to pre-tax profit." },
     { type: "p", html: "Synergies are also what justify paying a <b>premium</b>, the amount paid above the target's market value. To compare the two, turn yearly savings into a lump-sum value. A simple way treats them as a <b>perpetuity</b>, a payment that continues forever, which is worth the yearly amount ÷ the discount rate (the yearly return investors require)." },
     { type: "example", title: "Is the premium covered? Target worth 160 on the market, BigCo pays 200", lines: [
       { label: "Premium paid", math: "200 − 160", result: "40 (25%)" },
@@ -394,7 +394,9 @@ IBP.q({
     { term: "Cost synergies", def: "Savings from doing the same work once instead of twice." },
     { term: "Revenue synergies", def: "Extra sales from selling more together, such as cross-selling." },
     { term: "Margin", def: "The share of each sales dollar left as profit after costs." },
-    { term: "Perpetuity", def: "A payment that continues forever; worth the yearly amount ÷ the discount rate." },
+    { term: "Perpetuity", def: "A payment that continues forever; worth the yearly amount ÷ the discount rate (the yearly return investors require)." },
+    { term: "Fixed cost", def: "A cost that does not change with how much is sold, such as head-office rent." },
+    { term: "Variable cost", def: "A cost that rises with each sale, such as materials." },
     { term: "Costs to achieve", def: "One-off costs of capturing synergies, such as severance or closing a site." }
   ],
   checks: [
@@ -535,9 +537,9 @@ IBP.q({
     "Picking a mega-deal far from what the firm does."
   ],
   terms: [
-    { term: "Equity value", def: "What the shareholders' stake is worth: share price × shares." },
-    { term: "Enterprise value", def: "What the whole business is worth to all its funders: equity value plus debt, minus cash." },
-    { term: "EBITDA", def: "How much cash-like operating profit the business makes before interest, tax and accounting write-offs; used to compare companies regardless of how they are financed." },
+    { term: "Equity value", def: "What the shareholders' slice of the company is worth: share price × shares (strictly, diluted shares, which add the shares options would create). Working back from enterprise value: enterprise value minus net debt." },
+    { term: "Enterprise value", def: "What the whole operating business is worth to everyone who funds it, lenders and shareholders together: equity value plus debt, minus cash." },
+    { term: "EBITDA", def: "Answers: how much profit do the operations make before interest, tax, and depreciation and amortization (the yearly charges that spread the cost of past purchases)? A rough measure of the cash the operations produce, used to compare companies however they are financed." },
     { term: "Unaffected share price", def: "The share price before news or rumours of the deal moved it; premiums are measured from it." }
   ],
   checks: [

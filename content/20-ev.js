@@ -16,7 +16,7 @@ IBP.q({
     "What is a company worth: its market cap or its enterprise value?"
   ],
   testing: "Whether you know the two numbers answer different questions for different people (shareholders only versus everyone who funds the business), and can get from one to the other.",
-  prereq: [],
+  prereq: ["fnd-company", "fnd-book-market-value"],
   learn: [
     { type: "p", html: "\"What is this company worth?\" has two answers, depending on who is asking. A shareholder wants to know what <b>their slice</b> is worth. Someone looking at the <b>whole business</b> wants to know what it is worth to everyone who paid for it, lenders included. A house makes this obvious." },
     { type: "steps", title: "From a house to a company", steps: [
@@ -66,12 +66,12 @@ IBP.q({
     "Using basic instead of diluted shares for equity value."
   ],
   terms: [
-    { term: "Equity value", def: "What the shareholders' slice of the company is worth. For a listed company: share price × diluted shares." },
-    { term: "Enterprise value", def: "What the whole operating business is worth to everyone who funds it, lenders and shareholders together: equity value + debt + preferred shares + non-controlling interest − cash." },
+    { term: "Equity value", def: "What the shareholders' slice of the company is worth. For a listed company: share price × diluted shares (the shares that exist plus those that options and similar rights would add). Working back from enterprise value: enterprise value minus net debt and any other claims ahead of shareholders." },
+    { term: "Enterprise value", def: "What the whole operating business is worth to everyone who funds it, lenders and shareholders together: equity value plus borrowings and the other claims on the business (such as preferred shares and outsiders' stakes in its subsidiaries), minus cash." },
     { term: "Market capitalization", def: "The stock market's price for all of a company's shares: share price × shares. Another name for equity value of a listed company." },
-    { term: "Book equity", def: "The equity line on the balance sheet: what owners put in plus profits kept. A record of the past, not the market's price today." },
-    { term: "Net debt", def: "Debt minus cash. The gap between equity value and enterprise value when there are no other claims." },
-    { term: "Minority interest", def: "Another name for non-controlling interest: the part of a subsidiary owned by outsiders. Added in the bridge, like debt." }
+    { term: "Book equity", def: "The equity line on the balance sheet: assets minus liabilities, which equals what owners put in plus profits kept. A record of the past, not the market's price today." },
+    { term: "Net debt", def: "Borrowings minus cash: what the company owes lenders, less the cash it could pay them with. The gap between equity value and enterprise value when there are no other claims." },
+    { term: "Minority interest", def: "Also called non-controlling interest. When a company owns more than half of another company (a subsidiary), it reports all of that company's results; minority interest is the slice outsiders own. Added in the bridge, like debt." }
   ],
   checks: [
     { label: "House value", expr: "200+300", expect: 500 },
@@ -150,9 +150,9 @@ IBP.q({
     { term: "Enterprise value bridge", def: "The steps from equity value to enterprise value: add every other claim on the business (debt, preferred shares, non-controlling interest), subtract cash." },
     { term: "Debt", def: "Money borrowed from lenders that must be repaid with interest. A claim on the business that ranks ahead of shareholders." },
     { term: "Excess cash", def: "Cash the business does not need to operate. It can be taken out without hurting the operations, which is why it comes off enterprise value." },
-    { term: "Preferred shares", def: "Shares paid before ordinary shareholders, usually with a fixed dividend. They behave like debt, so they are added in the bridge." },
-    { term: "Non-controlling interest", def: "The part of a subsidiary that outside owners hold. Also called minority interest. Added in the bridge because the parent's revenue and EBITDA include all of that subsidiary's results, not just the parent's share." },
-    { term: "Lease liability (IFRS 16)", def: "What a company owes under its leases, shown on the balance sheet like debt under IFRS. Treat it like debt in the bridge if the EBITDA you use excludes lease costs." }
+    { term: "Preferred shares", def: "Shares paid before ordinary shareholders, usually with a fixed yearly payout (dividend). They behave like debt, so they are added in the bridge." },
+    { term: "Non-controlling interest", def: "When a company owns more than half of another company (a subsidiary), it reports all of that company's results; non-controlling interest is the slice outside owners hold. Also called minority interest. Added in the bridge because the parent's revenue and EBITDA include all of that subsidiary's results, not just the parent's share." },
+    { term: "Lease liability (IFRS 16)", def: "What a company owes under its leases (contracts to rent an asset, such as a building, for years), shown on the balance sheet like debt under IFRS. Treat it like debt in the bridge if the EBITDA you use excludes lease costs." }
   ],
   checks: [
     { label: "Equity value", expr: "15*20", expect: 300 },
@@ -178,7 +178,7 @@ IBP.q({
     "Why do bankers use EV/EBITDA more than P/E?"
   ],
   testing: "Whether you know the matching rule (top and bottom must belong to the same people), can show why mixing breaks, and know when each multiple is the right tool.",
-  prereq: ["ev-vs-equity", "ev-bridge", "acct-ebitda"],
+  prereq: ["ev-vs-equity", "ev-bridge", "acct-ebitda", "fnd-ladder"],
   learn: [
     { type: "p", html: "A <b>multiple</b> divides a value by a profit or sales figure. It answers: how many dollars is the market paying for each dollar of this profit? That lets you compare a small company with a big one. Northfield's enterprise value is 310 and its EBITDA is 30, so it trades at 310 ÷ 30 = <span class=\"num\">10.33x</span> EBITDA." },
     { type: "p", html: "To pair a value with a profit line, ask who each profit line belongs to. <b>Revenue</b> is sales, before anyone is paid. <b>EBITDA</b> answers: how much cash-like profit do the operations throw off before lenders, the tax office and accounting write-offs take their share? <b>EBIT</b> is the same after depreciation (the yearly cost of wearing out equipment). All three are <b>before interest</b>, so they belong to everyone who funds the business. <b>Net income</b> is what is left after interest and tax: it belongs to shareholders only. <b>EPS</b> (earnings per share) is net income split per share." },
@@ -237,8 +237,8 @@ IBP.q({
   ],
   terms: [
     { term: "Multiple", def: "A value divided by a profit or sales figure. It answers: how many dollars is the market paying per dollar of this profit? Lets you compare companies of different sizes." },
-    { term: "EBITDA", def: "Answers: how much cash-like profit do the operations throw off before lenders, the tax office and accounting write-offs take their share? Lets you compare companies however they are financed." },
-    { term: "EBIT", def: "Operating profit after depreciation but before interest and tax. Still belongs to all funders." },
+    { term: "EBITDA", def: "Answers: how much profit do the operations make before interest, tax, and depreciation and amortization (the yearly charges that spread the cost of past purchases)? A rough measure of the cash the operations produce, used to compare companies however they are financed." },
+    { term: "EBIT", def: "Operating profit after depreciation and amortization but before interest and tax. Still belongs to all funders." },
     { term: "Net income", def: "Profit left for shareholders after every cost, interest and tax." },
     { term: "EPS (earnings per share)", def: "Net income divided by shares. Answers: how much profit does one share earn?" },
     { term: "P/E", def: "Share price divided by EPS (or equity value divided by net income). How many dollars investors pay per dollar of shareholders' profit." }
@@ -330,7 +330,7 @@ IBP.q({
     { term: "Option", def: "The right to buy one new share from the company at a fixed price. Usually given to employees as pay." },
     { term: "Strike price", def: "The fixed price an option or warrant holder pays per share. Also called the exercise price." },
     { term: "In the money", def: "When the share price is above the strike, so exercising is worth it. Out of the money is the opposite." },
-    { term: "Warrant", def: "Like an option, but usually sold to investors (often bundled with a share as a unit) or given to dealers as part of their fee." },
+    { term: "Warrant", def: "The right to buy a new share from the company at a fixed price before a set date. Like an option, but usually sold to investors (often in a package with a share, called a unit) or given to dealers as part of their fee." },
     { term: "Treasury stock method", def: "Counts net dilution: assume in-the-money options are exercised and the cash received buys back shares at today's price; only the difference is added." }
   ],
   checks: [

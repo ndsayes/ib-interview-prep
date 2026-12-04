@@ -16,7 +16,7 @@ IBP.q({
     "How would you value a company intrinsically?"
   ],
   testing: "Whether you can give a clean, ordered five-step answer, know which cash flow goes with which discount rate, and land on enterprise value before equity value per share.",
-  prereq: [],
+  prereq: ["fnd-risk-return", "fnd-number-check"],
   learn: [
     { type: "p", html: "A DCF (discounted cash flow) answers one question: <b>what is all the cash this business will ever hand to the people who fund it worth in today's money?</b> It rests on one idea you can check on a calculator: money you get later is worth less than money you get now." },
     { type: "example", title: "Money later is worth less", lines: [
@@ -40,7 +40,7 @@ IBP.q({
       { label: "2029 cash, discounted 4 years", math: "22.60 ÷ 1.095⁴", result: "15.72" },
       { label: "2030 cash, discounted 5 years", math: "23.96 ÷ 1.095⁵", result: "15.22" },
       { label: "Present value of the five years", math: "17.33 + 16.77 + 16.24 + 15.72 + 15.22", result: "81.28" },
-      { label: "Terminal value, as at end of 2030", math: "23.96 × 1.02 ÷ (9.5% − 2%)", result: "325.80" },
+      { label: "Terminal value, as at end of 2030 (growing-forever formula; the terminal-value lesson builds it)", math: "23.96 × 1.02 ÷ (9.5% − 2%)", result: "325.80" },
       { label: "Terminal value today", math: "325.80 ÷ 1.095⁵ (= ÷ 1.5742)", result: "206.95" },
       { label: "Enterprise value", math: "81.28 + 206.95", result: "288.23" },
       { label: "Equity value", math: "288.23 − net debt 10", result: "278.23" },
@@ -77,8 +77,8 @@ IBP.q({
     { term: "DCF (discounted cash flow)", def: "A valuation that adds up all the cash a business will produce for its funders, each year's cash brought back to today's money." },
     { term: "Present value", def: "What a future amount is worth today: the sum you would need to invest now, at the given rate, to end up with that amount later." },
     { term: "Discounting", def: "Dividing a future amount by (1 + rate) once for each year of waiting, to turn it into today's money." },
-    { term: "Enterprise value", def: "The value of the whole business to everyone who funds it, lenders and shareholders together." },
-    { term: "Net debt", def: "Debt minus cash. The amount lenders would still be owed if the company used its cash to pay them down." }
+    { term: "Enterprise value", def: "What the whole operating business is worth to everyone who funds it, lenders and shareholders together: equity value plus net debt and any other claims on the business." },
+    { term: "Net debt", def: "Borrowings minus cash: what the company owes lenders, less the cash it could pay them with. The amount lenders would still be owed if the company used its cash to pay them down." }
   ],
   checks: [
     { label: "C$100 in a year at 10%", expr: "100/1.10", expect: 90.91 },
@@ -120,7 +120,7 @@ IBP.q({
     "How do you get to unlevered free cash flow from net income?"
   ],
   testing: "Whether you know each line, why it is there, and why interest is left out of the cash flow you discount at WACC.",
-  prereq: ["dcf-walk", "acct-ebitda", "acct-working-capital"],
+  prereq: ["dcf-walk", "acct-ebitda", "acct-working-capital", "fnd-ladder"],
   learn: [
     { type: "p", html: "<b>Unlevered free cash flow</b> answers: <b>how much cash could the business hand back to all its funders this year, after paying tax and reinvesting to keep growing, but before paying lenders?</b> It is not profit. Profit has non-cash charges in it and leaves out cash spent on equipment and on stock and unpaid invoices. You build it in seven lines." },
     { type: "steps", title: "Revenue to unlevered free cash flow, and why each line", steps: [
@@ -219,7 +219,7 @@ IBP.q({
     "Why do you use market values rather than book values for the weights?"
   ],
   testing: "Whether you understand WACC as the return the company's funders demand, can build it with weights, after-tax debt and CAPM, and know why market values are used.",
-  prereq: ["dcf-walk"],
+  prereq: ["dcf-walk", "fnd-risk-return"],
   learn: [
     { type: "p", html: "Start with a question: <b>what return do the people funding this company demand?</b> Two groups put money in. <b>Lenders</b> want their interest. <b>Shareholders</b> want a return on their shares, from dividends and a rising price. The company has to earn at least the blend of the two, or its funders would be better off putting their money elsewhere at similar risk. That blend is <b>WACC</b>, the weighted average cost of capital." },
     { type: "steps", title: "Building Northfield's WACC", steps: [
@@ -266,8 +266,8 @@ IBP.q({
   terms: [
     { term: "WACC", def: "Weighted average cost of capital: the blended yearly return a company's lenders and shareholders demand, weighted by how much each provides at market value." },
     { term: "Cost of debt", def: "The interest rate the company would pay to borrow today; after tax it is rate × (1 − tax rate)." },
-    { term: "Cost of equity", def: "The yearly return shareholders require for holding the shares, usually estimated with the CAPM." },
-    { term: "Market value", def: "What a stake is worth today: for equity, share price × shares; for debt, roughly its face value unless it trades well away from it." }
+    { term: "Cost of equity", def: "The yearly return shareholders require for holding the shares, usually estimated as the return on safe government bonds plus extra for how risky the shares are (the CAPM, built in the next lesson)." },
+    { term: "Market value", def: "What a stake is worth today: for equity, share price × shares; for debt, roughly its face value (the amount to be repaid) unless it trades well away from it." }
   ],
   checks: [
     { label: "Equity value", expr: "20*15", expect: 300 },
@@ -306,7 +306,7 @@ IBP.q({
     "Which has the higher beta, a utility or a software company?"
   ],
   testing: "Whether you can build the CAPM from the idea of a reward for risk, explain beta in plain words, and say where each input comes from.",
-  prereq: ["dcf-wacc"],
+  prereq: ["dcf-wacc", "fnd-risk-return"],
   learn: [
     { type: "p", html: "The <b>cost of equity</b> answers: <b>what yearly return do shareholders need before they'll hold this company's shares?</b> Nobody promises them anything, so you can't read it off a contract the way you can an interest rate. You build it in three moves." },
     { type: "steps", title: "Building the CAPM from scratch", steps: [
@@ -351,7 +351,7 @@ IBP.q({
   ],
   terms: [
     { term: "CAPM", def: "Capital asset pricing model: a share's required return = risk-free rate + beta × equity risk premium." },
-    { term: "Risk-free rate", def: "What you earn lending to the government in the same currency as the cash flows: the return for taking no risk." },
+    { term: "Risk-free rate", def: "What you earn lending to the government by buying its bonds (loans that pay a fixed interest rate), in the same currency as the cash flows: the return for taking no risk." },
     { term: "Equity risk premium", def: "The extra yearly return investors expect for holding the stock market as a whole instead of government bonds." },
     { term: "Beta", def: "How much a share tends to move when the whole market moves: 1.2 means about 12% for a 10% market move." },
     { term: "Size premium", def: "An extra return added for small companies, which historically have been riskier and harder to trade than large ones." }
@@ -393,7 +393,7 @@ IBP.q({
       { title: "3. Discount it back five years", html: "325.80 ÷ 1.095⁵ = 325.80 ÷ 1.5742 = <b>206.95</b> in today's money." },
       { title: "A note on rounding", html: "Typing in the rounded 23.96 gives 325.86 instead; the 0.06 gap is rounding, not an error." }
     ] },
-    { type: "why", title: "Why must growth stay below the economy's long-run growth rate?", html: "Because \"forever\" is a long time. A company growing faster than the whole economy forever would eventually <i>be</i> the economy. So the rate is usually set around inflation to long-run nominal economic growth: roughly 2 to 3% for a Canadian company (the Bank of Canada targets 2% inflation; long-run nominal growth runs around 3 to 4%). And growth must be below WACC: at equal rates the formula divides by zero, and above WACC it gives a meaningless negative value." },
+    { type: "why", title: "Why must growth stay below the economy's long-run growth rate?", html: "Because \"forever\" is a long time. A company growing faster than the whole economy forever would eventually <i>be</i> the economy. So the rate is usually set around inflation to long-run nominal economic growth: roughly 2 to 3% for a Canadian company (the Bank of Canada targets 2% inflation; long-run nominal growth, meaning growth measured in ordinary dollars including inflation, runs around 3 to 4%). And growth must be below WACC: at equal rates the formula divides by zero, and above WACC it gives a meaningless negative value." },
     { type: "p", html: "<b>Method 2: exit multiple.</b> Assume the business is sold at the end of the forecast at a multiple of its <b>EBITDA</b> (operating profit before depreciation, the figure buyers price companies on), taken from what similar companies trade or sell for today. Northfield's 2030 EBITDA is 40.15; at a 10x multiple, the terminal value is about 401.5." },
     { type: "why", title: "Why does an exit multiple work as a terminal value?", html: "A multiple is the growth formula in disguise. Value ÷ cash = 1 ÷ (WACC − g): at 9.5% and 2% that is 13.3x free cash flow. Northfield turns about 60% of its EBITDA into free cash flow, which is roughly 8x EBITDA. So a market multiple quietly bakes in the market's view of risk and growth." },
     { type: "example", title: "Sanity checks: use each method to test the other", lines: [
@@ -431,7 +431,7 @@ IBP.q({
     { term: "Terminal value", def: "The value of every year after the forecast, in one number, as at the end of the forecast." },
     { term: "Perpetuity growth method", def: "Terminal value = next year's free cash flow ÷ (WACC − long-run growth). Also called the Gordon growth method." },
     { term: "Exit multiple method", def: "Terminal value = final-year EBITDA × a multiple from comparable companies or deals, as if the business were sold then." },
-    { term: "EBITDA", def: "Operating profit before depreciation and amortization: a rough measure of the cash the operations produce, used to compare companies however they are financed." }
+    { term: "EBITDA", def: "Answers: how much profit do the operations make before interest, tax, and depreciation and amortization (the yearly charges that spread the cost of past purchases)? A rough measure of the cash the operations produce, used to compare companies however they are financed." }
   ],
   checks: [
     { label: "Perpetuity C$1 at 10%", expr: "1/0.10", expect: 10 },

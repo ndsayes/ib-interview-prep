@@ -42,7 +42,24 @@
     tools: {},
   });
 
-  const TIERS = { 1: "Must-know", 2: "Likely", 3: "Stretch" };
+  const TIERS = { 0: "Foundations", 1: "Must-know", 2: "Likely", 3: "Stretch" };
+  // Every place that lists tiers walks this array, so Foundations (tier 0) always comes before Tier 1.
+  const TIER_LIST = [0, 1, 2, 3];
+  // How a tier is named on screen. Tier 0 is not "Tier 0": it is the Foundations section, which sits
+  // before the interview tiers and is ideas rather than questions (docs/FOUNDATIONS.md section 1).
+  const tierName = (t) => (t === 0 ? "Foundations" : "Tier " + t);
+  // The short tier tag used in labels: "Foundations" or "Tier 1 · Must-know".
+  const tierTag = (t) => (t === 0 ? "Foundations" : "Tier " + t + " · " + TIERS[t]);
+  // A Foundations lesson has a different page and card (prediction gate, "the idea in one breath").
+  const isFnd = (q) => !!q && q.tier === 0;
+  // How a lesson is named in lists and links. A Foundations lesson has a short `title` ("The company is
+  // its own person, funded two ways") as well as its plain question (`ask`); lists use the title. If a
+  // title is missing (a lesson mid-edit), the ask stands in, so nothing shows blank (test.js flags it).
+  // Interview questions are named by their ask, as before.
+  const nameOf = (q) => (isFnd(q) && typeof q.title === "string" && q.title.trim() ? q.title : q.ask);
+  // A Foundations lesson's number, 1 to 15, by path order (`questions` is sorted by `order`), so
+  // "lesson 7" means the same thing in the Learn list, on the page and on a Drill card.
+  const fndNumber = (q) => questions.filter(isFnd).indexOf(q) + 1;
   const RATINGS = { got: "Got it", shaky: "Shaky", missed: "Missed" };
   const BUILD = document.documentElement.getAttribute("data-build") || "dev";
 
@@ -131,6 +148,12 @@
   //   u: when anything about this question last changed (used to merge backups)
   //   open: which reveal layers are open on its page, steps: current step per steps block (by block
   //   number), quiz: chosen option per quiz block, seen: when the page was last opened
+  //   Foundations blocks (all by block number, like steps and quiz, so they ride along in the same
+  //   per-question record and merge with it):
+  //   pred: chosen option per predict block; sort: { order: [item numbers, shuffled], at: position shown,
+  //   picks: [bin id chosen at each position] } per sort block; the try blocks keep their hint and answer
+  //   reveals in `open` ("hint<n>", "try<n>"), and the fast path keeps "skip" there.
+  //   Old saved records have none of these: they are added empty here, on first use.
   function entry(id) {
     let e = S.q[id];
     if (!e || typeof e !== "object") e = S.q[id] = {};
@@ -141,6 +164,8 @@
     if (!e.open || typeof e.open !== "object") e.open = {};
     if (!e.steps || typeof e.steps !== "object") e.steps = {};
     if (!e.quiz || typeof e.quiz !== "object") e.quiz = {};
+    if (!e.pred || typeof e.pred !== "object" || Array.isArray(e.pred)) e.pred = {};
+    if (!e.sort || typeof e.sort !== "object" || Array.isArray(e.sort)) e.sort = {};
     if (!Array.isArray(e.h)) e.h = [];
     return e;
   }
@@ -374,15 +399,20 @@
     for (const q of list) c[ratingOf(q.id) || "none"]++;
     return c;
   }
+  // The next lesson on the path: the first unrated Foundations lesson, then the first unrated Tier 1
+  // question, then anything unrated. `questions` is sorted by `order`, and Foundations orders (0 to 99)
+  // are below every interview question, so "first" is path order within each step.
   function nextUp() {
-    return questions.find((q) => q.tier === 1 && !ratingOf(q.id)) || questions.find((q) => !ratingOf(q.id)) || null;
+    return questions.find((q) => q.tier === 0 && !ratingOf(q.id)) ||
+      questions.find((q) => q.tier === 1 && !ratingOf(q.id)) ||
+      questions.find((q) => !ratingOf(q.id)) || null;
   }
   // Describe the saved "place" for the Continue button.
   function describePlace(hash) {
     const r = parse(hash);
     if (!r) return null;
-    if (r.name === "q" && qById[r.arg]) return { label: "Continue the lesson", sub: plain(qById[r.arg].ask) };
-    if (r.name === "drill") return { label: "Continue the drill", sub: S.drill.cur && qById[S.drill.cur] ? plain(qById[S.drill.cur].ask) : "Flashcards, weakest first" };
+    if (r.name === "q" && qById[r.arg]) return { label: "Continue the lesson", sub: plain(nameOf(qById[r.arg])) };
+    if (r.name === "drill") return { label: "Continue the drill", sub: S.drill.cur && qById[S.drill.cur] ? plain(nameOf(qById[S.drill.cur])) : "Flashcards, weakest first" };
     if (r.name === "mock") {
       const m = S.mock.cur;
       if (m && m.i < m.ids.length) return { label: "Continue the mock", sub: "Question " + (m.i + 1) + " of " + m.ids.length };
@@ -409,15 +439,15 @@
     const go = place ? S.place : next ? "#/q/" + encodeURIComponent(next.id) : "#/learn";
     view.appendChild(h("a.continue", { href: go }, [
       h("span.c-label", null, place ? place.label : next ? (Object.keys(S.q).length ? "Next question" : "Start here") : "Open Learn"),
-      h("span.c-sub", null, place ? place.sub : next ? plain(next.ask) : "Open the question list"),
+      h("span.c-sub", null, place ? place.sub : next ? plain(nameOf(next)) : "Open the question list"),
     ]));
 
-    // Next up: the first Tier 1 question not yet rated, by path order.
+    // Next up: the first Foundations lesson not yet rated, else the first Tier 1 question, by path order.
     // (Skipped when Continue already points at it.)
     if (next && place && S.place !== "#/q/" + encodeURIComponent(next.id)) {
       view.appendChild(h("a.card.link-card", { href: "#/q/" + encodeURIComponent(next.id) }, [
-        h("p.label", null, "Next up · Tier " + next.tier + " · " + topicShort(next.topic)),
-        rich("p.card-ask", next.ask),
+        h("p.label", null, "Next up · " + (isFnd(next) ? "Foundations" : "Tier " + next.tier + " · " + topicShort(next.topic))),
+        rich("p.card-ask", nameOf(next)),
       ]));
     }
 
@@ -432,11 +462,11 @@
 
     // Progress by tier: got / shaky / missed / untouched.
     const prog = h("section.card", null, [h("h2", null, "Progress")]);
-    for (const tier of [1, 2, 3]) {
+    for (const tier of TIER_LIST) {
       const list = questions.filter((q) => q.tier === tier);
       if (!list.length) continue;
       const c = counts(list);
-      const bar = h("div.pbar", { role: "img", "aria-label": `Tier ${tier}: ${c.got} got it, ${c.shaky} shaky, ${c.missed} missed, ${c.none} untouched` });
+      const bar = h("div.pbar", { role: "img", "aria-label": `${tierName(tier)}: ${c.got} got it, ${c.shaky} shaky, ${c.missed} missed, ${c.none} untouched` });
       for (const k of ["got", "shaky", "missed", "none"]) {
         if (!c[k]) continue;
         const seg = h("i." + k);
@@ -444,7 +474,8 @@
         bar.appendChild(seg);
       }
       prog.appendChild(h("div.tier-prog", null, [
-        h("p.tier-head", null, [h("b", null, "Tier " + tier), " · " + TIERS[tier], h("span.muted", null, " " + c.got + " of " + c.total)]),
+        // Foundations reads "Foundations 3 of 15"; the interview tiers keep "Tier 1 · Must-know 3 of 27".
+        h("p.tier-head", null, [h("b", null, tierName(tier)), tier === 0 ? "" : " · " + TIERS[tier], h("span.muted", null, " " + c.got + " of " + c.total)]),
         bar,
         h("p.legend", null, [
           h("span", null, [dot("got"), " " + c.got + " got"]),
@@ -469,7 +500,7 @@
   // 6. Learn: the list
   // ===================================================================================================
   function pageLearn(view) {
-    view.appendChild(h("header.top", null, [h("h1", null, "Learn"), h("p.lede", null, "Tier 1 first. Each page ends with the answer to say out loud.")]));
+    view.appendChild(h("header.top", null, [h("h1", null, "Learn"), h("p.lede", null, "Foundations first, then Tier 1. Each question page ends with the answer to say out loud.")]));
     const pick = S.learn.topic && (S.learn.topic === "all" || topicById[S.learn.topic]) ? S.learn.topic : "all";
     view.appendChild(chips(topicOptions(), pick, (id) => { S.learn.topic = id; persist(true); refresh(); }, "Filter by topic"));
 
@@ -477,20 +508,26 @@
       view.appendChild(h("p.empty", null, "No questions have loaded yet."));
       return;
     }
-    for (const tier of [1, 2, 3]) {
+    for (const tier of TIER_LIST) {
       const list = questions.filter((q) => q.tier === tier && (pick === "all" || q.topic === pick));
       if (!list.length) continue;
       const c = counts(list);
-      const sec = h("section.tier", null, [h("h2.tier-title", null, ["Tier " + tier + " · " + TIERS[tier], h("span.muted", null, " " + c.got + "/" + c.total)])]);
+      const sec = h("section.tier", null, [h("h2.tier-title", null, [tierTag(tier), h("span.muted", null, " " + c.got + "/" + c.total)])]);
+      // Foundations is its own section at the top, with one line on what it is for. It has a single
+      // topic (fnd), so the topic subheading would only repeat the section name and is left out.
+      if (tier === 0) sec.appendChild(h("p.tier-desc", null, "The ideas the interview questions take for granted, built from scratch. Ideas, not interview questions: start here if the accounting feels like memorizing."));
       for (const t of topics) {
         const inTopic = list.filter((q) => q.topic === t.id);
         if (!inTopic.length) continue;
-        if (pick === "all") sec.appendChild(h("h3.topic-title", null, t.title));
+        if (pick === "all" && tier !== 0) sec.appendChild(h("h3.topic-title", null, t.title));
         const ul = h("ul.qlist");
         for (const q of inTopic) {
           const r = ratingOf(q.id);
           ul.appendChild(h("li", null, h("a.qrow", { href: "#/q/" + encodeURIComponent(q.id) }, [
-            dot(r), rich("span.qrow-ask", q.ask), h("span.qrow-state." + (r || "none"), null, r ? RATINGS[r] : ""),
+            dot(r),
+            // Foundations rows are numbered (1 to 15, by path order) and named by their title.
+            isFnd(q) ? h("span.qrow-num", { "aria-label": "Lesson " + fndNumber(q) }, String(fndNumber(q))) : null,
+            rich("span.qrow-ask", nameOf(q)), h("span.qrow-state." + (r || "none"), null, r ? RATINGS[r] : ""),
           ])));
         }
         sec.appendChild(ul);
@@ -513,37 +550,162 @@
     persist(true);
 
     view.appendChild(h("a.back", { href: "#/learn" }, "‹ Learn"));
-    view.appendChild(h("p.label", null, "Tier " + q.tier + " · " + TIERS[q.tier] + " · " + topicName(q.topic)));
-    view.appendChild(rich("h1.ask", q.ask));
+    if (isFnd(q)) {
+      // A Foundations lesson has one topic, so the label gives its place in the section instead.
+      const fnd = questions.filter(isFnd);
+      view.appendChild(h("p.label", null, "Foundations · Lesson " + (fnd.indexOf(q) + 1) + " of " + fnd.length));
+    } else {
+      view.appendChild(h("p.label", null, "Tier " + q.tier + " · " + TIERS[q.tier] + " · " + topicName(q.topic)));
+    }
+    // A Foundations page is headed by its title, with the plain question beneath it as the question.
+    if (isFnd(q)) {
+      view.appendChild(rich("h1.ask", nameOf(q)));
+      if (nameOf(q) !== q.ask) view.appendChild(rich("p.fnd-ask", q.ask));
+    } else view.appendChild(rich("h1.ask", q.ask));
     if (Array.isArray(q.alsoAsked) && q.alsoAsked.length) {
       view.appendChild(h("div.also", null, [h("p.label", null, "Also asked as"), h("ul", null, q.alsoAsked.map((a) => rich("li", a)))]));
     }
-    if (q.testing) view.appendChild(h("div.testing", null, [h("p.label", null, "What they're testing"), rich("p", q.testing)]));
+    if (q.testing) view.appendChild(h("div.testing", null, [h("p.label", null, isFnd(q) ? "Why this comes first" : "What they're testing"), rich("p", q.testing)]));
 
     // Prerequisites: links to the questions to do first, with their rating, or "coming" if not loaded.
     if (Array.isArray(q.prereq) && q.prereq.length) {
       view.appendChild(h("div.prereq", null, [
         h("p.label", null, "Do these first"),
         h("div.pre-links", null, q.prereq.map((pid) => qById[pid]
-          ? h("a.pre", { href: "#/q/" + encodeURIComponent(pid) }, [dot(ratingOf(pid)), rich("span", qById[pid].ask)])
+          ? h("a.pre", { href: "#/q/" + encodeURIComponent(pid) }, [dot(ratingOf(pid)), rich("span", nameOf(qById[pid]))])
           : h("span.pre.pending", null, [dot(null), h("span", null, pid + " (coming)")]))),
       ]));
     }
 
+    const blocks = Array.isArray(q.learn) ? q.learn : [];
     const learn = h("section.learn");
-    (q.learn || []).forEach((b, i) => {
+    view.appendChild(learn);
+
+    // The prediction gate (docs/FOUNDATIONS.md section 7). When the first block is a `predict`, nothing
+    // after it is even built until an option is chosen: not the lesson, not the answer to say, not the
+    // terms. Building it hidden would still let it be scrolled to or read aloud by the screen reader, and
+    // the point is to commit before being taught.
+    const gated = blocks.length > 0 && blocks[0] && blocks[0].type === "predict";
+    if (gated && predChoice(blocks[0], e, 0) == null) {
+      learn.appendChild(predictBlock(blocks[0], q, 0, { onChoose: () => refresh() }));
+      learn.appendChild(h("div.gate", { role: "note" }, [
+        h("p.gate-t", null, "Make your prediction to continue"),
+        h("p.gate-s", null, "The lesson opens once you have chosen. A wrong guess costs nothing: it is where the lesson starts."),
+      ]));
+      view.appendChild(prevNext(q));
+      return;
+    }
+
+    if (gated) fastPathLesson(learn, blocks, q, e);
+    else blocks.forEach((b, i) => {
       const el = renderBlock(b, q, i);
       if (el) learn.appendChild(el);
     });
-    view.appendChild(learn);
 
     view.appendChild(sayItSection(q, e));
     view.appendChild(rateSection(q));
+    const un = unlocksSection(q);
+    if (un) view.appendChild(un);
     view.appendChild(termsSection(q, e));
     view.appendChild(prevNext(q));
+    if (hasFndBlocks(q)) view.appendChild(h("div.row-actions.page-actions", null, resetPageButton(q)));
   }
 
-  // One teaching block. Only these seven types exist; anything else is skipped (test.js reports it).
+  // The blocks of a gated (Foundations) lesson after the prediction has been made. With a right
+  // prediction the reader may take the fast path: "Skip to the problem" folds everything between the
+  // prediction and the last `try` block into one "Show the full lesson" control and scrolls to the
+  // problem. Nothing is removed, only folded, so one tap brings the lesson back. Whether it is folded is
+  // saved (entry.open.skip), so the page reopens the way it was left. Folding is done by hiding a wrapper
+  // instead of redrawing the page, so the scroll to the problem is not undone by the redraw's own
+  // scroll restore.
+  function fastPathLesson(learn, blocks, q, e) {
+    const pred = blocks[0];
+    const right = isRightPick(pred, predChoice(pred, e, 0));
+    let tryAt = -1;
+    blocks.forEach((b, i) => { if (b && b.type === "try") tryAt = i; });
+    // The fast path needs a problem to jump to and something in between to fold.
+    const canSkip = right && tryAt > 1;
+    const middle = h("div.fnd-middle");
+    const folded = h("div.fnd-folded");
+    const showAll = h("button.btn.soft.wide", { type: "button" }, "Show the full lesson");
+    folded.append(h("p.sub", null, "You skipped " + plural(tryAt - 1, "part") + " of the lesson."), showAll);
+    let tryEl = null;
+
+    function setFolded(on, scroll) {
+      if (on) e.open.skip = 1;
+      else delete e.open.skip;
+      middle.hidden = on;
+      folded.hidden = !on;
+      if (scroll && on && tryEl) tryEl.scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    function toggle(on) {
+      setFolded(on, true);
+      touch(q.id);
+      persist();
+    }
+
+    learn.appendChild(predictBlock(pred, q, 0, canSkip ? { onSkip: () => toggle(true) } : null));
+    if (!canSkip) {
+      for (let i = 1; i < blocks.length; i++) { const el = renderBlock(blocks[i], q, i); if (el) learn.appendChild(el); }
+      return;
+    }
+    for (let i = 1; i < tryAt; i++) { const el = renderBlock(blocks[i], q, i); if (el) middle.appendChild(el); }
+    learn.append(folded, middle);
+    for (let i = tryAt; i < blocks.length; i++) {
+      const el = renderBlock(blocks[i], q, i);
+      if (!el) continue;
+      if (i === tryAt) tryEl = el;
+      learn.appendChild(el);
+    }
+    showAll.addEventListener("click", () => toggle(false));
+    setFolded(!!e.open.skip, false);
+  }
+
+  // Which option of a predict block was chosen, or null if none (or if the saved number no longer fits
+  // the options, because the lesson was rewritten since).
+  function predChoice(b, e, i) {
+    const k = e.pred[i];
+    const n = b && Array.isArray(b.options) ? b.options.length : 0;
+    return Number.isInteger(k) && k >= 0 && k < n ? k : null;
+  }
+  const isRightPick = (b, k) => k != null && !!(b.options[k] && b.options[k].right === true);
+
+  // Does this page hold any Foundations block state (prediction, problem, sorting)? Only those pages get
+  // the "Reset this page" action.
+  const hasFndBlocks = (q) => (q.learn || []).some((b) => b && (b.type === "predict" || b.type === "try" || b.type === "sort"));
+
+  // "Reset this page": clears the prediction (the only way to make it again), the problem reveals and
+  // hints, the sorting set, the fast-path fold, and the quiz answers and step positions of this page.
+  // The rating and its history are kept: they are the record of progress, not the page's state.
+  // `touch` makes this the newest version of the record, so a backup merge keeps the reset.
+  function resetPageButton(q) {
+    return confirmButton("Reset this page", "Clear your prediction and answers on this page?", "Reset", () => {
+      const e = entry(q.id);
+      e.pred = {};
+      e.sort = {};
+      e.quiz = {};
+      e.steps = {};
+      for (const k of Object.keys(e.open)) if (/^(try|hint)\d+$|^skip$/.test(k)) delete e.open[k];
+      touch(q.id);
+      persist();
+      window.scrollTo(0, 0);
+      refresh();
+    });
+  }
+
+  // "Where this shows up": links to the interview lessons this idea is needed for. Ids that have not
+  // loaded (the lesson is not written yet) are skipped silently; test.js warns about them instead.
+  function unlocksSection(q) {
+    const ids = Array.isArray(q.unlocks) ? q.unlocks.filter((x) => typeof x === "string" && qById[x] && x !== q.id) : [];
+    if (!ids.length) return null;
+    return h("div.prereq.unlocks", null, [
+      h("p.label", null, "Where this shows up"),
+      h("div.pre-links", null, ids.map((pid) => h("a.pre", { href: "#/q/" + encodeURIComponent(pid) }, [dot(ratingOf(pid)), rich("span", nameOf(qById[pid]))]))),
+    ]);
+  }
+
+  // One teaching block. Only these ten types exist (the last three, predict, try and sort, are for
+  // Foundations lessons); anything else is skipped (test.js reports it).
   function renderBlock(b, q, i) {
     if (!b || typeof b !== "object") return null;
     switch (b.type) {
@@ -554,6 +716,11 @@
       case "table": return tableBlock(b);
       case "quiz": return quizBlock(b, q, i);
       case "tool": return toolBlock(b, "q:" + q.id + ":" + i, b.preset);
+      // A predict block that is not the first block has no gate in front of the page; it still locks
+      // after the choice. (test.js only allows it first; this is the fallback for a mistake.)
+      case "predict": return predictBlock(b, q, i, null);
+      case "try": return tryBlock(b, q, i);
+      case "sort": return sortBlock(b, q, i);
       default:
         console.warn("IBP: unknown block type " + b.type + " in " + q.id);
         return null;
@@ -660,6 +827,195 @@
     return box;
   }
 
+  // The prediction (Foundations). He commits to one option before being taught. Like a quiz, but:
+  // the choice is final (no "Try again": a prediction that can be retaken is not a prediction; "Reset
+  // this page" at the bottom of the page is the deliberate way back), the feedback is the chosen
+  // option's own `because` (why that idea is tempting and where it goes wrong, or why it is right), and
+  // a right choice can offer "Skip to the problem" (hooks.onSkip, supplied by the page).
+  // hooks.onChoose lets the page redraw itself to lift the gate; without it the block redraws alone.
+  function predictBlock(b, q, i, hooks) {
+    const e = entry(q.id);
+    const options = Array.isArray(b.options) ? b.options : [];
+    const box = h("section.quiz.predict", null, [h("p.label", null, "Predict first"), rich("p.quiz-q", b.q)]);
+    const opts = h("div.quiz-opts", { role: "group", "aria-label": "Your prediction" });
+    const fb = h("div.quiz-fb", { "aria-live": "polite" });
+    box.append(opts, fb);
+    function draw() {
+      const picked = predChoice(b, e, i);
+      const answered = picked != null;
+      opts.textContent = "";
+      options.forEach((o, k) => {
+        const ok = !!(o && o.right === true);
+        let cls = "";
+        if (answered) cls = ok ? "right" : k === picked ? "wrong" : "dim";
+        opts.appendChild(h("button.opt", {
+          type: "button", class: cls, disabled: answered, onclick: () => choose(k),
+          "aria-label": answered && k === picked ? "Your prediction: " + plain(o && o.text) : null,
+        }, [rich("span", o && o.text), answered && k === picked ? h("span.opt-tag", null, "Your prediction") : null]));
+      });
+      fb.textContent = "";
+      if (!answered) return;
+      const right = isRightPick(b, picked);
+      const because = options[picked] && options[picked].because ? String(options[picked].because) : "";
+      // Some reasons already open with the verdict ("Right. ...", "Yes. ..."); the page's own "Right." /
+      // "Not quite." is then left out so it does not read "Right. Right." The coloured options still show
+      // which was right. ("Right number, but..." on a wrong option does not count: no stop after the word.)
+      const saysVerdict = right ? /^(right|yes|correct)[.!:]/i.test(plain(because).trim()) : /^(not quite|no|wrong)[.!:]/i.test(plain(because).trim());
+      add(fb, [
+        saysVerdict ? null : h("p." + (right ? "ok" : "no"), null, right ? "Right." : "Not quite."),
+        because ? rich("p.quiz-why" + (saysVerdict ? ".lead" : ""), because) : null,
+      ]); // add(), not append(): append() would print a skipped (null) part as the text "null"
+      if (right && hooks && hooks.onSkip) {
+        add(fb, [
+          h("button.btn.pri.wide", { type: "button", onclick: hooks.onSkip }, "Skip to the problem"),
+          h("p.sub.center", null, "Or read on: the whole lesson is below."),
+        ]);
+      }
+    }
+    function choose(k) {
+      if (predChoice(b, e, i) != null) return; // already made: a prediction is not changed
+      e.pred[i] = k;
+      touch(q.id);
+      persist();
+      if (hooks && hooks.onChoose) hooks.onChoose();
+      else draw();
+    }
+    draw();
+    return box;
+  }
+
+  // A problem he answers himself (Foundations, the last block). The prompt, an optional hint behind a
+  // tap, then "Show answer". Both reveals are saved in entry.open ("hint<n>", "try<n>") like every other
+  // reveal on the page, so they come back after closing the app and travel with the backup.
+  // The block has an id so the fast path can scroll to it.
+  function tryBlock(b, q, i) {
+    const e = entry(q.id);
+    const box = h("section.try", { id: "blk-" + i }, [h("p.label", null, "Your turn"), rich("p.try-q", b.prompt)]);
+    if (b.hint) {
+      const slot = h("div.try-hint");
+      const drawHint = () => {
+        slot.textContent = "";
+        if (e.open["hint" + i]) slot.appendChild(h("p", null, [h("b", null, "Hint: "), rich("span", b.hint)]));
+        else slot.appendChild(h("button.linkbtn", { type: "button", onclick: () => { e.open["hint" + i] = 1; touch(q.id); persist(); drawHint(); } }, "Show a hint"));
+      };
+      drawHint();
+      box.appendChild(slot);
+    }
+    box.appendChild(h("p.sub", null, "Say your answer out loud first."));
+    const paras = Array.isArray(b.answer) ? b.answer : [b.answer];
+    box.appendChild(reveal(q, "try" + i, "Show answer", "Hide answer", () =>
+      h("div.try-a", null, paras.map((p) => rich("p", p)))));
+    return box;
+  }
+
+  // Mixed sorting practice (Foundations). One item at a time, in a shuffled order; he taps a bin; the
+  // right bin and the item's `why` show at once; a running score; a summary of the misses at the end;
+  // "Go again" reshuffles and clears.
+  // Saved per block in entry.sort[n] = { order, at, picks }:
+  //   order: item numbers in the shuffled order. It is generated once and saved, so reopening the page
+  //          shows the same next item rather than a new shuffle (a reshuffle mid-set would repeat some
+  //          items and skip others).
+  //   at:    the position being shown (equal to the number of items when the set is finished)
+  //   picks: the bin id chosen at each position so far; picks[at] present means its feedback is showing.
+  // The score is always recounted from picks, never stored, so it cannot drift from the answers.
+  function sortBlock(b, q, i) {
+    const e = entry(q.id);
+    const items = Array.isArray(b.items) ? b.items : [];
+    const bins = Array.isArray(b.bins) ? b.bins.filter((x) => x && x.id != null) : [];
+    if (!items.length || !bins.length) return null;
+    const n = items.length;
+    const binLabel = (id) => { const x = bins.find((y) => y.id === id); return x ? plain(x.label || x.id) : String(id); };
+    const itemAt = (s, k) => items[s.order[k]] || {};
+    const box = h("section.sort", { "aria-label": plain(b.title) || "Sorting practice" });
+
+    // The saved set, or a new one if there is none or it no longer fits the items (the lesson changed).
+    // A new shuffle is saved quietly and without touch(): generating an order is not progress, and
+    // stamping the record as changed just for opening the page could make it win a backup merge over a
+    // real rating made on another device. The first tap on a bin stamps it.
+    function state() {
+      let s = e.sort[i];
+      const fits = s && typeof s === "object" && Array.isArray(s.order) && s.order.length === n &&
+        new Set(s.order).size === n && s.order.every((k) => Number.isInteger(k) && k >= 0 && k < n) &&
+        Array.isArray(s.picks) && s.picks.length <= n;
+      if (!fits) {
+        s = e.sort[i] = { order: shuffle(items.map((_, k) => k)), at: 0, picks: [] };
+        persist(true);
+      }
+      if (!Number.isInteger(s.at) || s.at < 0) s.at = 0;
+      if (s.at > n) s.at = n;
+      if (s.at > s.picks.length) s.at = s.picks.length; // never past an unanswered item
+      return s;
+    }
+    const isRight = (s, k) => s.picks[k] != null && s.picks[k] === itemAt(s, k).bin;
+    const rightCount = (s) => s.picks.reduce((t, _, k) => t + (isRight(s, k) ? 1 : 0), 0);
+    function save() { touch(q.id); persist(); draw(); }
+
+    function draw() {
+      const s = state();
+      box.textContent = "";
+      add(box, [h("p.label", null, "Sort them"), rich("h3.sort-title", b.title || "Which is it?")]);
+      if (b.intro) box.appendChild(rich("p.sub.sort-intro", b.intro));
+      const score = rightCount(s);
+
+      if (s.at >= n) {
+        // The summary: score, then every miss with the right bin and the reason.
+        const misses = s.order.map((_, k) => k).filter((k) => !isRight(s, k));
+        add(box, [
+          h("p.sort-score", null, [h("b", null, String(score)), " of " + n + " right"]),
+          misses.length ? h("p.label", null, "Look again at these") : h("p", null, "All of them right."),
+          misses.length ? h("ul.sort-misses", null, misses.map((k) => h("li", null, [
+            rich("p.sort-miss-t", itemAt(s, k).text),
+            h("p.sort-miss-b", null, [h("b", null, binLabel(itemAt(s, k).bin)), s.picks[k] != null ? " · you said " + binLabel(s.picks[k]) : ""]),
+            itemAt(s, k).why ? rich("p.sort-miss-why", itemAt(s, k).why) : null,
+          ]))) : null,
+          h("button.btn.soft.wide", { type: "button", onclick: () => {
+            e.sort[i] = { order: shuffle(items.map((_, k) => k)), at: 0, picks: [] };
+            save();
+          } }, "Go again"),
+        ]);
+        return;
+      }
+
+      const it = itemAt(s, s.at);
+      const picked = s.picks[s.at];
+      const answered = picked != null;
+      const done = s.picks.length; // answered so far, including this one once it is picked
+      add(box, [
+        h("p.sort-count", { "aria-live": "polite" }, "Item " + (s.at + 1) + " of " + n + " · Score " + score + " of " + done),
+        h("div.steps-dots", { "aria-hidden": "true" }, items.map((_, k) => h("i", { class: k < s.at || (k === s.at && answered) ? (isRight(s, k) ? "ok" : "bad") : k === s.at ? "on" : "" }))),
+        rich("p.sort-item", it.text),
+      ]);
+      const grid = h("div.sort-bins" + (bins.length === 2 ? ".two" : ""), { role: "group", "aria-label": "Choose where it goes" });
+      bins.forEach((bin) => {
+        let cls = "";
+        if (answered) cls = bin.id === it.bin ? "right" : bin.id === picked ? "wrong" : "dim";
+        grid.appendChild(h("button.sort-bin", { type: "button", class: cls, disabled: answered, onclick: () => {
+          if (s.picks[s.at] != null) return;
+          s.picks[s.at] = bin.id;
+          save();
+        } }, rich("span", bin.label || bin.id)));
+      });
+      box.appendChild(grid);
+      if (answered) {
+        const ok = picked === it.bin;
+        add(box, [
+          h("div.quiz-fb", { "aria-live": "polite" }, [
+            h("p." + (ok ? "ok" : "no"), null, ok ? "Right." : "Not quite: " + binLabel(it.bin) + "."),
+            it.why ? rich("p.quiz-why", it.why) : null,
+          ]),
+          h("button.btn.pri.wide", { type: "button", onclick: () => {
+            s.at += 1;
+            save();
+            // Keep the next item in view: the block may have been scrolled past while reading the reason.
+            if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ block: "start" });
+          } }, s.at + 1 >= n ? "See the score" : "Next item"),
+        ]);
+      }
+    }
+    draw();
+    return box;
+  }
+
   // Embed an interactive tool. If the tool is not registered (tools.js missing or still loading), only
   // the caption is shown, quietly, because every page must make sense without its tool.
   function toolBlock(b, key, preset) {
@@ -694,12 +1050,15 @@
   // "Now say it": the skeleton first, then the full answer on a tap, then follow-ups and traps.
   // Each reveal is saved, so the page reopens with the same layers open.
   function sayItSection(q, e) {
+    // A Foundations lesson ends with the idea in one breath (25 to 80 words), not an interview answer,
+    // so its labels say so; the mechanics (skeleton, then a saved reveal) are the same.
+    const fnd = isFnd(q);
     const sec = h("section.sayit", null, [h("h2", null, "Now say it")]);
     if (Array.isArray(q.skeleton) && q.skeleton.length) {
-      sec.appendChild(h("div.skeleton", null, [h("p.label", null, "The skeleton: say these beats"), h("ol", null, q.skeleton.map((s) => rich("li", s)))]));
+      sec.appendChild(h("div.skeleton", null, [h("p.label", null, fnd ? "The beats" : "The skeleton: say these beats"), h("ol", null, q.skeleton.map((s) => rich("li", s)))]));
     }
-    sec.appendChild(reveal(q, "say", "Show the full answer", "Hide the full answer", () =>
-      h("div.say", null, (q.say || []).map((p) => rich("p", p)))));
+    sec.appendChild(reveal(q, "say", fnd ? "Show the idea in one breath" : "Show the full answer", fnd ? "Hide it" : "Hide the full answer", () =>
+      h("div.say", null, (fnd ? [h("p.label", null, "The idea in one breath")] : []).concat((q.say || []).map((p) => rich("p", p))))));
 
     if (Array.isArray(q.followUps) && q.followUps.length) {
       sec.appendChild(h("h3", null, "Follow-ups"));
@@ -777,14 +1136,15 @@
     const k = list.indexOf(q);
     const prev = list[k - 1], next = list[k + 1];
     return h("nav.prevnext", { "aria-label": "Previous and next question" }, [
-      prev ? h("a.btn.soft.pn", { href: "#/q/" + encodeURIComponent(prev.id) }, [h("span.pn-dir", null, "‹ Previous"), rich("span.pn-ask", prev.ask)]) : h("span"),
-      next ? h("a.btn.soft.pn.next", { href: "#/q/" + encodeURIComponent(next.id) }, [h("span.pn-dir", null, "Next ›"), rich("span.pn-ask", next.ask)]) : h("a.btn.soft.pn.next", { href: "#/learn" }, [h("span.pn-dir", null, "End of Tier " + q.tier), h("span.pn-ask", null, "Back to the list")]),
+      prev ? h("a.btn.soft.pn", { href: "#/q/" + encodeURIComponent(prev.id) }, [h("span.pn-dir", null, "‹ Previous"), rich("span.pn-ask", nameOf(prev))]) : h("span"),
+      next ? h("a.btn.soft.pn.next", { href: "#/q/" + encodeURIComponent(next.id) }, [h("span.pn-dir", null, "Next ›"), rich("span.pn-ask", nameOf(next))]) : h("a.btn.soft.pn.next", { href: "#/learn" }, [h("span.pn-dir", null, "End of " + tierName(q.tier)), h("span.pn-ask", null, "Back to the list")]),
     ]);
   }
 
   // ===================================================================================================
-  // 8. Drill: flashcards. The queue puts Missed first, then Shaky, then untried Tier 1, 2, 3, then
-  //    Got it (oldest rating first). A "round" remembers which cards were already done, so rating a
+  // 8. Drill: flashcards. The queue puts Missed first, then Shaky, then untried Foundations, Tier 1, 2,
+  //    3, then Got it (oldest rating first). Inside Missed, Shaky and Got it, Foundations cards come
+  //    before the interview tiers, because the ideas they build are what the questions stand on. A "round" remembers which cards were already done, so rating a
   //    card Missed does not bring it straight back; when the round runs out a new one starts on request.
   // ===================================================================================================
   function drillPool() {
@@ -792,11 +1152,15 @@
     return questions.filter((q) => (d.tier === "all" || String(q.tier) === String(d.tier)) && (d.topic === "all" || q.topic === d.topic));
   }
   function drillQueue(pool) {
-    const byTime = (a, b) => (entry(a.id).t - entry(b.id).t) || a.order - b.order;
+    // Foundations (tier 0) first, then the oldest rating first, then path order. The tier test is only
+    // "Foundations or not", so the existing order among Tiers 1 to 3 is unchanged.
+    const fndFirst = (a, b) => (a.tier === 0 ? 0 : 1) - (b.tier === 0 ? 0 : 1);
+    const byTime = (a, b) => fndFirst(a, b) || (entry(a.id).t - entry(b.id).t) || a.order - b.order;
     const r = (q) => ratingOf(q.id);
     return [].concat(
       pool.filter((q) => r(q) === "missed").sort(byTime),
       pool.filter((q) => r(q) === "shaky").sort(byTime),
+      pool.filter((q) => !r(q) && q.tier === 0),
       pool.filter((q) => !r(q) && q.tier === 1),
       pool.filter((q) => !r(q) && q.tier === 2),
       pool.filter((q) => !r(q) && q.tier === 3),
@@ -809,7 +1173,7 @@
     const d = S.drill;
     view.appendChild(h("header.top", null, [h("h1", null, "Drill")]));
     const setFilter = (k, v) => { d[k] = v; d.cur = null; d.stage = 0; d.done = []; persist(true); refresh(); };
-    view.appendChild(chips([{ id: "all", label: "All tiers" }, { id: "1", label: "Tier 1" }, { id: "2", label: "Tier 2" }, { id: "3", label: "Tier 3" }], String(d.tier), (v) => setFilter("tier", v), "Filter by tier"));
+    view.appendChild(chips([{ id: "all", label: "All tiers" }, { id: "0", label: "Foundations" }, { id: "1", label: "Tier 1" }, { id: "2", label: "Tier 2" }, { id: "3", label: "Tier 3" }], String(d.tier), (v) => setFilter("tier", v), "Filter by tier"));
     view.appendChild(chips(topicOptions(), d.topic, (v) => setFilter("topic", v), "Filter by topic"));
 
     const pool = drillPool();
@@ -836,17 +1200,22 @@
     const q = qById[d.cur];
     const r = ratingOf(q.id);
     const card = h("section.card.flash");
-    card.appendChild(h("p.label", null, "Card " + (d.done.length + 1) + " of " + (d.done.length + queue.length) + " · Tier " + q.tier + " · " + topicShort(q.topic) + (r ? " · last: " + RATINGS[r] : "")));
+    const fnd = isFnd(q);
+    card.appendChild(h("p.label", null, "Card " + (d.done.length + 1) + " of " + (d.done.length + queue.length) + " · " + (fnd ? "Foundations " + fndNumber(q) : "Tier " + q.tier + " · " + topicShort(q.topic)) + (r ? " · last: " + RATINGS[r] : "")));
+    // A Foundations card names the lesson (its title) in a small label above the plain question.
+    if (fnd && nameOf(q) !== q.ask) card.appendChild(rich("p.flash-title", nameOf(q)));
     card.appendChild(rich("h2.ask", q.ask));
 
     if (d.stage === 0 && d.timer) card.appendChild(thinkBar(d.shownAt));
 
-    if (d.stage >= 1) card.appendChild(h("div.skeleton", null, [h("p.label", null, "Skeleton"), h("ol", null, (q.skeleton || []).map((s) => rich("li", s)))]));
-    if (d.stage >= 2) card.appendChild(h("div.say", null, [h("p.label", null, "Full answer")].concat((q.say || []).map((p) => rich("p", p)))));
+    // A Foundations card is the same three stages (ask, skeleton, say, then rate) with labels that fit
+    // an idea rather than an interview answer: the beats, then the idea in one breath.
+    if (d.stage >= 1) card.appendChild(h("div.skeleton", null, [h("p.label", null, fnd ? "The beats" : "Skeleton"), h("ol", null, (q.skeleton || []).map((s) => rich("li", s)))]));
+    if (d.stage >= 2) card.appendChild(h("div.say", null, [h("p.label", null, fnd ? "The idea in one breath" : "Full answer")].concat((q.say || []).map((p) => rich("p", p)))));
 
     const stageTo = (n) => { d.stage = n; persist(true); refresh(); };
-    if (d.stage === 0) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(1) }, "Show the skeleton"));
-    else if (d.stage === 1) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(2) }, "Show the full answer"));
+    if (d.stage === 0) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(1) }, fnd ? "Show the beats" : "Show the skeleton"));
+    else if (d.stage === 1) card.appendChild(h("button.btn.pri.wide", { type: "button", onclick: () => stageTo(2) }, fnd ? "Show the idea in one breath" : "Show the full answer"));
     else {
       card.appendChild(h("p.label.rate-label", null, "How did you do?"));
       card.appendChild(rateButtons(null, (rr) => {
@@ -894,17 +1263,24 @@
   //    question that never moves on by itself, reveal, rate, then a score. The mock in progress is saved
   //    after every step, so it survives closing the app.
   // ===================================================================================================
+  // A mock never draws a Foundations lesson (tier 0): those are ideas, not interview questions
+  // (docs/FOUNDATIONS.md section 7). The guard is on the pool itself, so no later change to the picking
+  // (the spare list, a fallback) can let one in. Only new mocks are affected: a mock in progress and the
+  // history keep their saved ids as they are.
+  const mockable = (q) => q && q.tier !== 0 && q.topic !== "fnd";
   function pickMock() {
-    const t1 = shuffle(questions.filter((q) => q.tier === 1));
-    const t2 = shuffle(questions.filter((q) => q.tier === 2));
-    const t3 = shuffle(questions.filter((q) => q.tier === 3));
+    const pool = questions.filter(mockable);
+    const t1 = shuffle(pool.filter((q) => q.tier === 1));
+    const t2 = shuffle(pool.filter((q) => q.tier === 2));
+    const t3 = shuffle(pool.filter((q) => q.tier === 3));
     let picked = t1.slice(0, 4).concat(t2.slice(0, 2));
     const spare = t1.slice(4).concat(t2.slice(2), t3);
     while (picked.length < 6 && spare.length) picked.push(spare.shift());
     // Keep the interview shape: the must-know questions first, then the harder ones.
     picked.sort((a, b) => a.tier - b.tier);
-    return picked.map((q) => q.id);
+    return picked.filter(mockable).map((q) => q.id);
   }
+  IBP._pickMock = pickMock; // for the phone checks (20 mocks, no Foundations id)
   const SCORE = { got: 1, shaky: 0.5, missed: 0 };
   function scoreOf(res) {
     return Object.keys(res).reduce((s, id) => s + (SCORE[res[id]] || 0), 0);
@@ -924,7 +1300,7 @@
         h("h2", null, "A timed technical round"),
         h("p", null, "Six questions, mostly Tier 1. Answer each one out loud before you reveal it; aim for under 60 seconds. The timer turns amber with 20 seconds left and red when time is up, but it never moves on for you."),
         h("button.btn.pri.wide", {
-          type: "button", disabled: !questions.length,
+          type: "button", disabled: !questions.some(mockable),
           onclick: () => { setCur({ ids: pickMock(), i: 0, stage: 0, at: Date.now(), secs: [], res: {}, t: Date.now(), saved: false }); refresh(); },
         }, "Start a mock"),
       ]));
@@ -1095,7 +1471,8 @@
   }
 
   // Every term from every question, merged by name (first definition by path order wins), with links
-  // back to each question that uses it.
+  // back to each question that uses it. Foundations lessons come first in path order, so where a word is
+  // built there and used again later, the Terms screen shows the Foundations definition (the plain one).
   function allTerms() {
     const map = {};
     for (const q of questions) {
@@ -1125,7 +1502,8 @@
         n++;
         list.append(rich("dt", t.term), h("dd", null, [
           rich("div", t.def),
-          h("div.term-links", null, t.qs.filter((id) => qById[id]).map((id) => h("a", { href: "#/q/" + encodeURIComponent(id) }, plain(qById[id].ask)))),
+          // Links in path order, so a Foundations lesson that builds the word is listed first, tagged as such.
+          h("div.term-links", null, t.qs.filter((id) => qById[id]).map((id) => h("a", { href: "#/q/" + encodeURIComponent(id) }, (isFnd(qById[id]) ? "Foundations: " : "") + plain(nameOf(qById[id]))))),
         ]));
       }
       count.textContent = terms.length ? n + " of " + terms.length + " terms" : "No terms yet.";
@@ -1144,7 +1522,7 @@
     const rated = Object.keys(S.q).filter((id) => S.q[id] && S.q[id].r).length;
     view.appendChild(h("section.card", null, [
       h("h2", null, "On this phone"),
-      h("p", null, "Progress is saved on this phone after every tap: ratings, open answers, steps, quiz answers, where you were on each page, the drill and any mock in progress."),
+      h("p", null, "Progress is saved on this phone after every tap: ratings, open answers, steps, quiz answers, predictions and sorting, where you were on each page, the drill and any mock in progress."),
       h("p.sub", null, plural(rated, "question") + " rated · " + plural(S.mock.history.length, "mock") + " done · build " + BUILD),
     ]));
 

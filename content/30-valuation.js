@@ -13,7 +13,7 @@ IBP.q({
     "A client sends you five years of projections. How would you value the business?"
   ],
   testing: "Whether you can name the three standard methods, say what question each one answers, and show that you would present a range from several methods rather than one number.",
-  prereq: ["ev-vs-equity"],
+  prereq: ["ev-vs-equity", "fnd-risk-return"],
   learn: [
     { type: "p", html: "Start with something you already know how to price: a house. If a friend asked what the house next door is worth, you would not invent a number. You would check it from a few angles and see where the answers meet." },
     { type: "steps", title: "Four ways to price a house", steps: [
@@ -62,12 +62,12 @@ IBP.q({
   ],
   terms: [
     { term: "Multiple", def: "Price divided by a measure of profit or size. It answers: how many dollars do buyers pay for each dollar of profit (or revenue)?" },
-    { term: "Enterprise value", def: "What it costs to buy the whole business: the shares plus the debt you take on, minus the cash you get." },
-    { term: "EBITDA", def: "Cash-like profit from operations before interest, tax, depreciation and amortization. Lets you compare companies however they are financed." },
+    { term: "Enterprise value", def: "What the whole operating business is worth to everyone who funds it, lenders and shareholders together: roughly what it costs to buy it, the shares plus the debt you take on, minus the cash you get." },
+    { term: "EBITDA", def: "Answers: how much profit do the operations make before interest, tax, and depreciation and amortization (the yearly charges that spread the cost of past purchases)? A rough measure of the cash the operations produce, used to compare companies however they are financed." },
     { term: "Comparable companies (comps)", def: "Valuing a company from the multiples that similar listed companies trade at today." },
     { term: "Precedent transactions", def: "Valuing a company from the multiples buyers paid in past takeovers of similar companies." },
     { term: "DCF (discounted cash flow)", def: "Valuing a company by forecasting the cash it will produce and converting that stream into today's dollars." },
-    { term: "LBO analysis", def: "What a private equity buyer, funding the purchase mostly with debt, could pay and still earn its target return. Usually a floor on value." },
+    { term: "LBO analysis", def: "What a private equity buyer (a fund that buys whole companies, mostly with borrowed money, to sell them a few years later) could pay and still earn the yearly return it aims for. Usually a floor on value." },
     { term: "Football field", def: "A chart with one horizontal bar per valuation method, each showing a range of value, so you can see where they overlap." }
   ],
   checks: [
@@ -118,8 +118,17 @@ IBP.q({
       { label: "Enterprise value", math: "12.25 × EBITDA 30", result: "367.5" },
       { label: "Less net debt", math: "367.5 − (debt 50 − cash 40)", result: "357.5" },
       { label: "Value per share", math: "357.5 ÷ 20M shares", result: "C$17.88" },
-      { label: "Middle half of peers (25th to 75th percentile)", math: "11.25x to 13.63x, same steps", result: "C$16.38 to C$19.94" }
+      { label: "Middle half of peers (25th to 75th percentile)", math: "11.25x to 13.63x (worked below), same steps", result: "C$16.38 to C$19.94" }
     ], note: "Northfield trades at C$15, a multiple of 310 ÷ 30 = 10.33x, below its peers. That might mean it is cheap, or that it grows more slowly or carries more risk. Your job is to say which. The percentiles use the standard (inclusive) spreadsheet PERCENTILE function over all six peers, which interpolates between neighbouring peers. We divide by the 20M basic shares to keep the arithmetic clean; a real model divides by diluted shares." },
+    { type: "example", title: "The middle half, step by step (inclusive spreadsheet percentile)", lines: [
+      { label: "Rank the six from 0 (lowest) to 5 (highest)", math: "9.5 → 0, 11.0 → 1, 12.0 → 2, 12.5 → 3, 14.0 → 4, 24.0 → 5", result: "" },
+      { label: "25th percentile: position", math: "(6 − 1) × 25%", result: "1.25" },
+      { label: "A quarter of the way from rank 1 to rank 2", math: "11.0 + 0.25 × (12.0 − 11.0)", result: "11.25x" },
+      { label: "75th percentile: position", math: "(6 − 1) × 75%", result: "3.75" },
+      { label: "Three quarters of the way from rank 3 to rank 4", math: "12.5 + 0.75 × (14.0 − 12.5)", result: "13.625x ≈ 13.63x" },
+      { label: "Low end per share", math: "(11.25 × 30 − 10) ÷ 20 = 327.5 ÷ 20", result: "C$16.38" },
+      { label: "High end per share", math: "(13.625 × 30 − 10) ÷ 20 = 398.75 ÷ 20", result: "C$19.94" }
+    ], note: "The position counts how many steps up the sorted list the cut-off sits; a fraction means it lies part of the way between two neighbouring peers. Other percentile methods can give slightly different cut-offs." },
     { type: "why", title: "Why the median, not the mean?", html: "The mean (simple average) of the six is 83 ÷ 6 = <span class=\"num\">13.83x</span>, dragged up by Foxridge alone. Applied to Northfield it gives C$20.25 a share instead of C$17.88. The median only cares about the order of the values, not how extreme the top one is, so one odd peer cannot move it much. Better still, ask whether Foxridge belongs at all: drop it and the median of the five is <span class=\"num\">12.0x</span>, or C$17.50 a share." },
     { type: "tool", id: "comps", caption: "Untick a peer to drop it. Watch the mean jump when Foxridge is in and the median barely move." },
     { type: "quiz", q: "Peers trade at 8x, 9x, 10x, 11x and 30x EBITDA. Which multiple would you apply?", options: ["13.6x, the mean", "10x, the median", "30x, the highest", "8x, to be safe"], a: 1, why: "The median is 10x. The 30x peer drags the mean up to 68 ÷ 5 = 13.6x, which would overvalue your company. Also ask why that peer is at 30x and whether it belongs." }
@@ -149,8 +158,8 @@ IBP.q({
   terms: [
     { term: "Comparable companies (comps)", def: "Valuing a company from the multiples similar listed companies trade at today." },
     { term: "Median", def: "The middle value once you sort the numbers (the average of the middle two if there is an even count). One extreme value barely moves it." },
-    { term: "Net debt", def: "Debt minus cash. Subtracted from enterprise value to get the value that belongs to shareholders." },
-    { term: "Equity value", def: "What the shareholders own: enterprise value minus net debt. Divide by shares for a value per share." },
+    { term: "Net debt", def: "Borrowings minus cash: what the company owes lenders, less the cash it could pay them with. Subtracted from enterprise value to get the value that belongs to shareholders." },
+    { term: "Equity value", def: "What the shareholders' slice of the company is worth: enterprise value minus net debt (and any other claims ahead of shareholders). For a listed company it also equals share price × diluted shares. Divide by shares for a value per share." },
     { term: "25th to 75th percentile", def: "The middle half of a set of values: drop the bottom quarter and the top quarter." }
   ],
   checks: [
@@ -170,7 +179,12 @@ IBP.q({
     { label: "Per share without outlier", expr: "(12*30-10)/20", expect: 17.50 },
     { label: "Quiz mean", expr: "(8+9+10+11+30)/5", expect: 13.6 },
     { label: "Quiz sum", expr: "8+9+10+11+30", expect: 68 },
-    { label: "House value: C$500 a sq ft x 2,000 sq ft", expr: "500*2000", expect: 1000000 }
+    { label: "House value: C$500 a sq ft x 2,000 sq ft", expr: "500*2000", expect: 1000000 },
+    { label: "25th percentile position", expr: "(6-1)*0.25", expect: 1.25 },
+    { label: "75th percentile position", expr: "(6-1)*0.75", expect: 3.75 },
+    { label: "75th percentile multiple, unrounded", expr: "12.5+0.75*(14-12.5)", expect: 13.625 },
+    { label: "Low end equity value", expr: "11.25*30-10", expect: 327.5 },
+    { label: "High end equity value", expr: "13.625*30-10", expect: 398.75 }
   ]
 });
 
@@ -185,7 +199,7 @@ IBP.q({
     "What are the weaknesses of precedent transactions?"
   ],
   testing: "Whether you know the mechanics are the same as comps but use takeover prices, and can explain the control premium and synergies behind the higher multiples.",
-  prereq: ["val-comps"],
+  prereq: ["val-comps", "fnd-number-check"],
   learn: [
     { type: "p", html: "Listings tell you what sellers hope for; completed sales tell you what buyers actually paid for the whole house, keys and all. Precedent transactions answers: <b>what have buyers paid to take over companies like this one?</b> The answer is a <b>multiple</b>, dollars paid per dollar of the target's profit." },
     { type: "steps", title: "Precedents in five steps", steps: [
@@ -307,8 +321,8 @@ IBP.q({
   terms: [
     { term: "Minority stake", def: "A small holding with no control over the company. Share prices on the stock market are prices for minority stakes." },
     { term: "Control premium", def: "The extra a buyer pays above the market price of a small stake, to get control of the whole company." },
-    { term: "Discount rate", def: "The yearly return investors demand for waiting and taking risk. A DCF divides future cash by it to get today's value." },
-    { term: "LBO analysis", def: "What a private equity buyer, funding the purchase mostly with debt, could pay and still earn its target return. Usually a floor." }
+    { term: "Discount rate", def: "The yearly return investors require for waiting and taking risk. A DCF divides each future amount by one plus this rate once for every year of waiting, which brings it back to today's value." },
+    { term: "LBO analysis", def: "What a private equity buyer (a fund that buys whole companies, mostly with borrowed money, to sell them a few years later) could pay and still earn the yearly return it aims for. Usually a floor on value." }
   ],
   checks: [
     { label: "Precedents per share", expr: "(15*30-10)/20", expect: 22.00 },
@@ -332,7 +346,7 @@ IBP.q({
     "Can you do a DCF on a company that loses money?"
   ],
   testing: "Whether you can find what actually drives value when earnings multiples break, and explain why a DCF is possible but fragile for an early-stage company.",
-  prereq: ["val-methods", "val-comps"],
+  prereq: ["val-methods", "val-comps", "fnd-risk-return", "fnd-number-check"],
   learn: [
     { type: "p", html: "A <b>multiple</b> answers: how many dollars do buyers pay for each dollar of profit? That only works if there is a profit to divide by. The income statement runs from revenue at the top down to profit at the bottom; when the bottom is negative, you <b>move up the statement</b> until you reach a line that is positive, or step off it to an industry measure. Many of a small dealer's clients are early-revenue or still building, so this is a question to know cold." },
     { type: "why", title: "Why does dividing by a loss not work?", html: "A company worth C$100M with EBITDA (cash-like operating profit) of minus C$5M has an EV/EBITDA of <span class=\"num\">−20x</span>: a meaningless number you cannot compare with a peer at 12x. With a tiny profit of C$0.5M it is <span class=\"num\">200x</span>, just as useless. You need a denominator that is positive and actually tracks value." },
@@ -353,7 +367,7 @@ IBP.q({
     { type: "why", title: "Why match forward to forward?", html: "The peers' 4x was computed on their forward revenue. Apply it to this company's trailing 8 and you get 32, a third lower, for no real reason. On trailing revenue the same company is at 48 ÷ 8 = <span class=\"num\">6.0x</span>. Neither number is wrong; mixing bases is. Forward revenue also reflects what an investor is actually buying: the business as it will be, not as it was." },
     { type: "p", html: "To cross-check a company with no revenue, value the thing it is building. Suppose a plant, once built and running, would be worth C$120M in today's dollars after paying for construction, and you judge a 30% chance it gets financed, permitted and built: the risk-adjusted value is 120 × 0.3 = <span class=\"num\">C$36M</span>. (Simplified: a full model weights each year's cash by the chance of reaching it.) For a mining or energy company with a mine plan or engineering study, <b>net asset value</b> (NAV) answers: what are the deposits worth, as a DCF of the mine plan, minus net debt (debt minus cash)? It is the standard yardstick for these companies: they are compared on price to NAV, and developers often trade below their NAV because of the financing and building risk still ahead." },
     { type: "p", html: "The <b>last financing round</b> is the most recent price a real investor paid, which makes it a strong data point. But it can be stale, and it may carry extras, such as warrants (rights to buy more shares later at a set price), that make the headline price look higher than it was. So compare it with <b>stage-matched comparables</b>: what similar companies raised at when they were at the same milestone." },
-    { type: "why", title: "Why is a DCF possible but fragile here?", html: "You can forecast years of losses followed by profits, but nearly all the value then sits in distant, uncertain years, and the discount rate for a risky young company is high. A single C$100M of cash in year 8 is worth <span class=\"num\">C$23.26M</span> today at a 20% discount rate and <span class=\"num\">C$16.78M</span> at 25%: about 28% less from one judgment call. So multiples and stage-matched comparables anchor the value, and the DCF cross-checks it. The exception is a resource company with a mine plan, where NAV, itself a DCF of the mine, is the standard yardstick. Some guides argue the reverse, that a DCF is the tool to use when multiples fail; the more common practitioner view is the one here." },
+    { type: "why", title: "Why is a DCF possible but fragile here?", html: "You can forecast years of losses followed by profits, but nearly all the value then sits in distant, uncertain years, and the discount rate (the yearly return investors require) for a risky young company is high. Discounting brings a future amount back to today by dividing it by one plus that rate once for each year of waiting. A single C$100M of cash in year 8 is worth <span class=\"num\">C$23.26M</span> today at a 20% discount rate (100 ÷ 1.20<sup>8</sup>) and <span class=\"num\">C$16.78M</span> at 25%: about 28% less from one judgment call. So multiples and stage-matched comparables anchor the value, and the DCF cross-checks it. The exception is a resource company with a mine plan, where NAV, itself a DCF of the mine, is the standard yardstick. Some guides argue the reverse, that a DCF is the tool to use when multiples fail; the more common practitioner view is the one here." },
     { type: "quiz", q: "A company with no revenue plans to build a processing plant. What is the best anchor for its value?", options: ["P/E against peers", "EV/EBITDA against peers", "The last round and same-stage peers, cross-checked with a risk-adjusted value of the plant", "Its book value"], a: 2, why: "There is no profit to put a P/E or EBITDA multiple on. Anchor on real prices paid for similar-stage companies, and test them against the plant's value weighted by the chance it is built." }
   ],
   skeleton: [

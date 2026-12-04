@@ -26,6 +26,13 @@ Modes:
 - **Terms**: glossary collected from all questions.
 - **Settings**: progress backup to its own branch of a GitHub repository (optional), export/import, reset.
 
+**Foundations** (added later): a first section before Tier 1 that builds the ideas the interview
+questions assume (what a company is, levels and flows, why the balance sheet balances, profit versus
+cash). Its lessons are tier 0 in topic `fnd`, open with a prediction that gates the page, end with a
+problem to answer out loud, appear in Learn and Drill, and never in Mock. Its schema (extra fields
+`title` and `unlocks`, block types `predict`, `try` and `sort`), writing rules and app behaviour are in
+`docs/FOUNDATIONS.md`, which wins over this file for Foundations lessons.
+
 Hard requirements:
 - **Continuous progress saving.** Every rating, every reveal, the position inside a question page and
   the last screen are written to localStorage at the moment they change. Closing the app mid-lesson and

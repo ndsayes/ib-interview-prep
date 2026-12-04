@@ -255,6 +255,71 @@ td .num, th .num { white-space: nowrap; }
 .no { color: var(--missed); }
 .quiz-why { color: var(--soft); margin: 4px 0 0; }
 
+/* ---------- Foundations lessons (docs/FOUNDATIONS.md): prediction, problem, sorting ----------
+   They reuse the quiz look (white card, hairline, 18 px corners; options as 11 px grey rows) so a
+   Foundations page reads as the same app. The only colours are the blue accent and the three rating
+   colours for right / wrong, as on the quiz. */
+.tier-desc { color: var(--soft); font-size: 15px; margin: 4px 0 12px; }
+/* Lesson numbers in the Learn list: a quiet tabular figure between the dot and the title. */
+.qrow-num { flex: none; min-width: 1.4em; font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+/* Under a Foundations title: the plain question, as the question (tagline size, not a second headline). */
+.fnd-ask { font-size: 21px; line-height: 1.24; letter-spacing: -0.01em; color: var(--soft); margin: -6px 0 14px; }
+/* A reason that opens with its own verdict stands in for the "Right." line, a little above the options. */
+.quiz-why.lead { margin-top: 12px; }
+/* A Foundations drill card names the lesson in a small label above the question. */
+.flash-title { font-size: 14px; font-weight: 600; color: var(--soft); margin: 2px 0 0; }
+.predict .opt { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.opt-tag { font-size: 13px; font-weight: 600; color: var(--muted); }
+.sub.center { text-align: center; margin: 8px 0 0; }
+/* The gate: what stands where the lesson will be until a prediction is made. */
+.gate { background: var(--panel2); border-radius: 11px; padding: 18px 20px; margin: 8px 0 18px; text-align: center; }
+.gate-t { font-weight: 600; margin: 0; }
+.gate-s { font-size: 15px; color: var(--muted); margin: 4px 0 0; }
+/* The fast path's fold: one control where the skipped middle of the lesson was. */
+.fnd-folded { margin: 8px 0 18px; text-align: center; }
+.fnd-folded .sub { margin: 0; }
+.fnd-folded .btn.wide { margin-top: 8px; }
+.try { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; scroll-margin-top: calc(env(safe-area-inset-top) + 12px); }
+.try-q { font-weight: 600; margin: 0 0 6px; }
+.try-hint p { color: var(--soft); margin: 4px 0; }
+.try-hint .linkbtn { padding-left: 0; }
+.try .sub { margin: 4px 0 0; }
+.try .reveal { margin-bottom: 0; }
+.try-a { padding-top: 4px; }
+.try-a p { margin: 0.5em 0; }
+.sort { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; }
+.sort-title { font-size: 17px; }
+.sort-intro { margin: 4px 0 0; }
+.sort-count { font-size: 14px; color: var(--muted); margin: 12px 0 8px; font-variant-numeric: tabular-nums; }
+.steps-dots i.ok { background: var(--got); }
+.steps-dots i.bad { background: var(--missed); }
+.sort-item { font-size: 21px; line-height: 1.24; font-weight: 600; letter-spacing: 0.011em; margin: 14px 0 16px; min-height: 2.5em; }
+/* Bins: big tap targets, one per row, or two side by side when there are only two. */
+.sort-bins { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.sort-bins.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sort-bin {
+  appearance: none; min-height: 64px; padding: 10px 14px; border-radius: 11px;
+  border: 1.5px solid var(--rule); background: var(--panel2); cursor: pointer;
+  font-size: 17px; font-weight: 600; line-height: 1.24; text-align: center; transition: transform 0.12s;
+}
+.sort-bin:active { transform: scale(0.95); }
+.sort-bin:disabled { cursor: default; color: var(--ink); transform: none; }
+.sort-bin.right { border-color: var(--got); background: color-mix(in srgb, var(--got) 14%, var(--panel)); }
+.sort-bin.wrong { border-color: var(--missed); background: color-mix(in srgb, var(--missed) 12%, var(--panel)); }
+.sort-bin.dim { opacity: 0.6; }
+.sort .quiz-fb { margin-bottom: 4px; }
+.sort-score { font-size: 21px; margin: 12px 0 8px; }
+.sort-score b { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.011em; }
+.sort-misses { list-style: none; margin: 4px 0 0; padding: 0; }
+.sort-misses li { padding: 10px 0; border-top: 1px solid var(--rule); }
+.sort-misses li:first-child { border-top: 0; }
+.sort-miss-t { font-weight: 600; margin: 0; }
+.sort-miss-b { font-size: 15px; color: var(--muted); margin: 2px 0 0; }
+.sort-miss-b b { color: var(--got); }
+.sort-miss-why { color: var(--soft); margin: 4px 0 0; }
+.unlocks { margin: 20px 0; }
+.page-actions { margin-top: 12px; }
+
 .toolbox { margin: 18px 0; }
 .tool-cap { font-size: 15px; color: var(--muted); margin: 0 0 8px; }
 .tool-cap.alone { font-style: italic; margin: 14px 0; }

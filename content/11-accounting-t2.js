@@ -13,8 +13,8 @@ IBP.q({
   testing: "Whether you know inventory is expensed only when sold, and can keep the balance sheet balanced across two steps.",
   prereq: ["acct-dep-10", "acct-working-capital"],
   learn: [
-    { type: "p", html: "<b>Inventory</b> is goods bought to resell. Buying it is a swap: cash becomes stock on the shelf, and nobody is poorer yet. Its cost becomes an expense, <b>cost of goods sold</b>, only in the period it is sold, next to the revenue it earns." },
-    { type: "why", title: "Why not expense inventory when you buy it?", html: "Because profit is meant to match each sale with what that sale cost. Expensing stock on purchase would show a loss in the month you stock up and an inflated profit in the month you sell. The cash, though, really does leave on purchase, so the cash flow statement records it then." },
+    { type: "p", html: "<b>Inventory</b> is goods bought to resell. Buying it is a swap: cash becomes goods on the shelf, and nobody is poorer yet. Its cost becomes an expense, <b>cost of goods sold</b>, only in the period it is sold, next to the revenue it earns." },
+    { type: "why", title: "Why not expense inventory when you buy it?", html: "Because profit is meant to match each sale with what that sale cost. Expensing inventory on purchase would show a loss in the month you stock up and an inflated profit in the month you sell. The cash, though, really does leave on purchase, so the cash flow statement records it then." },
     { type: "example", title: "Step 1: buy $100 of inventory with cash", lines: [
       { label: "Income statement", math: "nothing sold yet", result: "0" },
       { label: "Cash flow: increase in inventory (operations)", math: "asset up, cash down", result: "−100" },
@@ -127,8 +127,8 @@ IBP.q({
   terms: [
     { term: "Capital spending (capex)", def: "Answers: how much cash went into long-lived assets? An investing outflow that adds to PP&E." },
     { term: "Financing cash flow", def: "Cash to and from lenders and owners: borrowing, repaying, issuing shares, dividends." },
-    { term: "Interest", def: "The price of borrowing: an expense on the income statement, unlike the repayment of the loan itself." },
-    { term: "Straight-line depreciation", def: "Charging the same amount every year: cost divided by useful life." }
+    { term: "Interest", def: "The price of borrowing: a cost charged against profit on the income statement, unlike the repayment of the loan itself." },
+    { term: "Straight-line depreciation", def: "Charging the same amount every year: the asset's cost divided by the number of years it is expected to be used." }
   ],
   checks: [
     { label: "Day 0 cash", expr: "-100+100", expect: 0 },
@@ -156,7 +156,7 @@ IBP.q({
   ask: "What is deferred revenue and why is it a liability?",
   alsoAsked: ["What's the difference between deferred revenue and accounts receivable?", "A customer prepays for a year. Walk me through the statements."],
   testing: "Whether you understand revenue is recorded when earned, not when cash arrives, and why unearned cash is owed.",
-  prereq: ["acct-working-capital"],
+  prereq: ["acct-working-capital", "fnd-timing"],
   learn: [
     { type: "p", html: "A customer pays $120 today for a 12-month software subscription. The cash is in the bank, but the company has not delivered anything yet. Until it does, it owes the customer the service, or a refund. That obligation is <b>deferred revenue</b>: cash collected for work not yet done." },
     { type: "why", title: "Why is it a liability and not revenue?", html: "Revenue counts when it is earned. On day one nothing is earned, and if the company shut down tomorrow it would owe the money back. Something the company owes is a liability. Each month of service turns one-twelfth of it into revenue." },
@@ -214,7 +214,7 @@ IBP.q({
   ask: "When do you capitalize a cost instead of expensing it, and why does it matter?",
   alsoAsked: ["How does capital spending appear on the three statements?", "What happens if a company capitalizes R&D instead of expensing it?"],
   testing: "Whether you know the rule (benefit beyond a year), and that the choice moves profit and EBITDA but not the cash spent.",
-  prereq: ["acct-dep-10", "acct-ebitda"],
+  prereq: ["acct-dep-10", "acct-ebitda", "fnd-lasting"],
   learn: [
     { type: "p", html: "To <b>capitalize</b> a cost is to record it as an asset and expense it over its useful life; to <b>expense</b> it is to charge it all to this year's profit. The rule: if the spending benefits more than one year (a machine, a building, software you will use for years), capitalize it. If it is used up now (salaries, rent, materials sold), expense it." },
     { type: "why", title: "Why spread the cost?", html: "So each year's profit carries the cost of what it used. A machine bought for 100 that lasts 5 years helps earn revenue in all 5; charging it all in year 1 would make year 1 look terrible and years 2 to 5 look too good." },
@@ -268,7 +268,7 @@ IBP.q({
   ask: "Walk me through a $100 asset write-down.",
   alsoAsked: ["What happens when goodwill is impaired by $100?", "An asset is written down by $100. Effect on the statements?"],
   testing: "Whether you treat a write-down as a non-cash, usually tax-deductible charge and state your tax assumption.",
-  prereq: ["acct-dep-10"],
+  prereq: ["acct-dep-10", "fnd-lasting"],
   learn: [
     { type: "p", html: "A <b>write-down</b> (also called an impairment) answers: is this asset still worth what the books say? If a factory, a licence or inventory has lost value, its book value is cut to what it can now earn or fetch, and the loss is charged to profit. No cash moves. The walk has the same shape as depreciation, ten times bigger." },
     { type: "example", title: "$100 write-down, 25% tax, assumed deductible", lines: [
@@ -307,8 +307,8 @@ IBP.q({
     "Not stating the tax-deductibility assumption."
   ],
   terms: [
-    { term: "Write-down (impairment)", def: "Answers: is this asset still worth what the books say? A non-cash charge cutting the asset's book value to what it can now earn or fetch." },
-    { term: "Goodwill", def: "The part of an acquisition price above the fair value of the identifiable assets bought. Under IFRS it is never amortized, only written down." },
+    { term: "Write-down (impairment)", def: "Answers: is this asset still worth the amount the balance sheet shows for it (its book value)? A one-off non-cash charge cutting that amount to what the asset can now earn or fetch. Unlike depreciation, which spreads a cost on a set schedule, it happens only when value falls." },
+    { term: "Goodwill", def: "When one company buys another, the part of the price above what the target's separately identifiable assets, less what it owes, are worth today. Under IFRS it is never amortized, only written down." },
     { term: "Deferred tax asset", def: "A tax saving the company expects to get in future, for example from a loss it can deduct later." }
   ],
   checks: [
@@ -339,8 +339,8 @@ IBP.q({
       { label: "Cash flow: net income + non-cash expense", math: "−7.50 + 10", result: "+2.50" },
       { label: "Balance sheet assets: cash", math: "from the cash flow statement", result: "+2.50" },
       { label: "Equity: share capital or contributed surplus, retained earnings", math: "+10 − 7.50", result: "+2.50: balances" }
-    ], note: "The 10 of value given to staff is credited to equity in full (in Canada usually as contributed surplus, the part of equity that records value received for shares or options, until the shares are issued), while retained earnings fall by the 7.50 drop in net income." },
-    { type: "why", title: "Why does equity go up, not down?", html: "Two things hit equity at once. Profit fell, so retained earnings fall 7.50. But the company 'sold' 10 of ownership to its staff in exchange for their work, so equity is credited 10, exactly as if they had bought shares. Net: up 2.50, matching the 2.50 of tax saved in cash." },
+    ], note: "The 10 of value given to staff is added to equity in full (in Canada usually as contributed surplus, the part of equity that records value received for shares or options, until the shares are issued), while retained earnings fall by the 7.50 drop in net income." },
+    { type: "why", title: "Why does equity go up, not down?", html: "Two things hit equity at once. Profit fell, so retained earnings fall 7.50. But the company 'sold' 10 of ownership to its staff in exchange for their work, so equity goes up 10, exactly as if they had bought shares. Net: up 2.50, matching the 2.50 of tax saved in cash." },
     { type: "p", html: "Nuance, only if asked: in Canada, options settled by issuing new shares are generally not deductible for the company (the Income Tax Act deems its income not reduced by the employee's benefit), so tax and cash do not change, net income falls the full 10, and equity is flat (−10 + 10)." },
     { type: "why", title: "Why is it a real cost even though no cash leaves?", html: "Paying staff in shares is the same as selling those shares for cash and paying salaries with it. Either way, existing owners now own a smaller slice of the company: that is <b>dilution</b>. Adding it back to EBITDA and ignoring the extra shares counts the benefit and skips the cost." },
     { type: "quiz", q: "A company adds back stock-based pay in its adjusted EBITDA. What should you check?", options: ["That the new shares are in the diluted share count", "Nothing, it is non-cash", "That it was tax-deductible"], a: 0, why: "Adjusted EBITDA is EBITDA with one-off or non-cash items removed. If the expense is added back there, the cost has to show up somewhere else: in the diluted share count (today's shares plus those that options and grants will create), and so a lower value per share." }
@@ -353,7 +353,7 @@ IBP.q({
   ],
   say: [
     "Stock-based compensation is paying employees in shares or options instead of cash. Assuming 25% tax and that it's deductible:",
-    "On the income statement, pre-tax income falls 10, tax falls 2.50, so net income falls 7.50. On the cash flow statement, I add back the 10 because no cash left, so cash is up 2.50, the tax saved. On the balance sheet, cash is up 2.50. Equity is credited 10 for the shares granted and retained earnings fall 7.50, so equity is up 2.50 and it balances.",
+    "On the income statement, pre-tax income falls 10, tax falls 2.50, so net income falls 7.50. On the cash flow statement, I add back the 10 because no cash left, so cash is up 2.50, the tax saved. On the balance sheet, cash is up 2.50. Equity goes up 10 for the shares granted and retained earnings fall 7.50, so equity is up 2.50 and it balances.",
     "Is it a real cost? Yes. It's economically the same as issuing shares for cash and paying salaries, and existing shareholders get diluted. So if you add it back to EBITDA, you need to count the extra shares."
   ],
   followUps: [
@@ -362,12 +362,12 @@ IBP.q({
   ],
   traps: [
     "Calling it free because it is non-cash.",
-    "Forgetting that equity is credited 10 for the shares, so equity rises 2.50 instead of falling with net income."
+    "Forgetting that equity goes up 10 for the shares, so equity rises 2.50 instead of falling with net income."
   ],
   terms: [
     { term: "Stock-based compensation", def: "Answers: how much did we pay staff in shares or options? An expense with no cash outflow, paid in ownership." },
     { term: "Dilution", def: "Existing owners' share of the company shrinking because new shares are created." },
-    { term: "Contributed surplus", def: "The part of equity that records value received for shares or options, such as staff pay in options, beyond share capital." }
+    { term: "Contributed surplus", def: "A part of equity, kept separate from the money paid in for shares, that records other value received for shares or options, such as staff work paid for in options." }
   ],
   checks: [
     { label: "Deductible: tax", expr: "-10*0.25", expect: -2.5 },
