@@ -3,6 +3,7 @@
    namespaced under .ibp-tool so nothing here can restyle the app shell, and
    nothing in the shell's generic selectors should need to reach in.
 
+   Look: Apple (see DESIGN.md): one blue for anything you can tap, no shadows.
    Colours come from the shell's variables when it defines them (both the
    SPEC names --fg/--card/--line and the shell's --ink/--panel/--rule), with
    fallbacks so the tools also look right on a bare page. Light by default,
@@ -12,24 +13,27 @@
      rose = enterprise value or "what just changed".
    ========================================================================== */
 .ibp-tool {
-  --ibp-fg: var(--fg, var(--ink, #23142a));
-  --ibp-soft: var(--soft, #4a3a52);
-  --ibp-muted: var(--muted, #6e5d77);
+  --ibp-fg: var(--fg, var(--ink, #1d1d1f));
+  --ibp-soft: var(--soft, #333333);
+  --ibp-muted: var(--muted, #6e6e73);
   --ibp-card: var(--card, var(--panel, #ffffff));
-  --ibp-sub: var(--panel2, #f1e9f3);
-  --ibp-line: var(--line, var(--rule, #e2d6e6));
-  --ibp-accent: var(--accent, #c2304f);
+  --ibp-sub: var(--panel2, rgba(118, 118, 128, 0.12));
+  --ibp-line: var(--line, var(--rule, #e0e0e0));
+  --ibp-accent: var(--accent, #0066cc);
+  --ibp-accent-bg: var(--accent-bg, var(--ibp-accent));
   --ibp-accent-ink: var(--accent-ink, #ffffff);
-  --ibp-why: var(--why-bg, #fbeef1);
-  --ibp-why-line: var(--why-rule, #f0c9d2);
+  --ibp-why: var(--why-bg, #ffffff);
+  --ibp-why-line: var(--why-rule, #e0e0e0);
+  --ibp-seg: var(--ibp-card);   /* the selected segment of a segmented control */
   --ibp-is: #c4501f;  --ibp-is-t: #a8441a;
   --ibp-cf: #16865f;  --ibp-cf-t: #12704f;
   --ibp-bs: #2f73c9;  --ibp-bs-t: #1f5fae;
   --ibp-ev: #d0466a;  --ibp-ev-t: #b23256;
-  --ibp-mutbar: #a99bb3;
-  --ibp-good: var(--got, #19865f);
-  --ibp-bad: var(--missed, #c93545);
+  --ibp-mutbar: #a1a1a6;
+  --ibp-good: var(--got, #1d7c3a);
+  --ibp-bad: var(--missed, #d70015);
   --ibp-ch: rgba(208, 70, 106, 0.09);
+  --ibp-hot: var(--ibp-ev-t);   /* rose: "what just changed", the offer line */
   position: relative;
   color: var(--ibp-fg);
   font-size: 16px;
@@ -39,23 +43,25 @@
 }
 @media (prefers-color-scheme: dark) {
   .ibp-tool {
-    --ibp-fg: var(--fg, var(--ink, #f6f0f8));
-    --ibp-soft: var(--soft, #d7cbdc);
-    --ibp-muted: var(--muted, #ad9db6);
-    --ibp-card: var(--card, var(--panel, #241629));
-    --ibp-sub: var(--panel2, #2d1c33);
-    --ibp-line: var(--line, var(--rule, #3d2b45));
-    --ibp-accent: var(--accent, #ff8fa3);
-    --ibp-accent-ink: var(--accent-ink, #2a0f18);
-    --ibp-why: var(--why-bg, #2f1d36);
-    --ibp-why-line: var(--why-rule, #4a3355);
+    --ibp-fg: var(--fg, var(--ink, #f5f5f7));
+    --ibp-soft: var(--soft, #d2d2d7);
+    --ibp-muted: var(--muted, #8e8e93);
+    --ibp-card: var(--card, var(--panel, #1c1c1e));
+    --ibp-sub: var(--panel2, rgba(118, 118, 128, 0.24));
+    --ibp-line: var(--line, var(--rule, #38383a));
+    --ibp-accent: var(--accent, #2997ff);
+    --ibp-accent-bg: var(--accent-bg, #0071e3);
+    --ibp-accent-ink: var(--accent-ink, #ffffff);
+    --ibp-why: var(--why-bg, #1c1c1e);
+    --ibp-why-line: var(--why-rule, #38383a);
+    --ibp-seg: #3a3a3c;
     --ibp-is: #d95926;  --ibp-is-t: #f39a70;
     --ibp-cf: #199e70;  --ibp-cf-t: #45cf9e;
     --ibp-bs: #3987e5;  --ibp-bs-t: #7fb2f2;
     --ibp-ev: #ff8fa3;  --ibp-ev-t: #ff8fa3;
-    --ibp-mutbar: #6d5a78;
-    --ibp-good: var(--got, #45cf9e);
-    --ibp-bad: var(--missed, #ff7b8a);
+    --ibp-mutbar: #636366;
+    --ibp-good: var(--got, #30d158);
+    --ibp-bad: var(--missed, #ff453a);
     --ibp-ch: rgba(255, 143, 163, 0.10);
   }
 }
@@ -87,11 +93,10 @@
 .ibp-tool .ibp-pop {
   position: absolute; left: 6px; right: 6px; z-index: 30;
   background: var(--ibp-card); color: var(--ibp-fg);
-  border: 1px solid var(--ibp-accent); border-radius: 12px;
-  padding: 12px 44px 12px 14px; font-size: 15px; line-height: 1.5;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--ibp-line); border-radius: 18px;
+  padding: 12px 44px 12px 16px; font-size: 15px; line-height: 1.5;
 }
-.ibp-tool .ibp-pop b { color: var(--ibp-accent); }
+.ibp-tool .ibp-pop b { color: var(--ibp-fg); }
 .ibp-tool .ibp-pop-x {
   position: absolute; top: 2px; right: 2px; width: 40px; height: 40px;
   border: 0; background: none; color: var(--ibp-muted); font-size: 24px; line-height: 1; cursor: pointer;
@@ -100,25 +105,26 @@
 /* ---------- Buttons, chips, tabs, select ---------- */
 .ibp-tool .ibp-btn {
   appearance: none; -webkit-appearance: none; font: inherit; font-size: 16px;
-  min-height: 44px; padding: 8px 18px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--ibp-line); background: var(--ibp-sub); color: var(--ibp-fg);
-  margin: 8px 0; touch-action: manipulation;
+  min-height: 44px; padding: 8px 20px; border-radius: 9999px; cursor: pointer;
+  border: 1px solid var(--ibp-accent); background: transparent; color: var(--ibp-accent);
+  margin: 8px 0; touch-action: manipulation; transition: transform 0.12s;
 }
-.ibp-tool .ibp-btn.ibp-pri { background: var(--ibp-accent); border-color: var(--ibp-accent); color: var(--ibp-accent-ink); font-weight: 600; }
-.ibp-tool .ibp-btn:disabled { opacity: 0.35; cursor: default; }
+.ibp-tool .ibp-btn.ibp-pri { background: var(--ibp-accent-bg); border-color: var(--ibp-accent-bg); color: var(--ibp-accent-ink); }
+.ibp-tool .ibp-btn:active, .ibp-tool .ibp-chip:active { transform: scale(0.95); }
+.ibp-tool .ibp-btn:disabled { opacity: 0.35; cursor: default; transform: none; }
 .ibp-tool .ibp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
 .ibp-tool .ibp-chip {
   appearance: none; -webkit-appearance: none; font: inherit; font-size: 15px; text-align: left;
-  min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--ibp-line); background: var(--ibp-card); color: var(--ibp-fg); touch-action: manipulation;
+  min-height: 44px; padding: 8px 16px; border-radius: 9999px; cursor: pointer;
+  border: 1px solid var(--ibp-line); background: var(--ibp-card); color: var(--ibp-fg); touch-action: manipulation; transition: transform 0.12s;
 }
-.ibp-tool .ibp-chip.ibp-on { background: var(--ibp-accent); border-color: var(--ibp-accent); color: var(--ibp-accent-ink); font-weight: 600; }
-.ibp-tool .ibp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 12px 0 8px; background: var(--ibp-sub); border-radius: 12px; padding: 4px; }
+.ibp-tool .ibp-chip.ibp-on { border-color: var(--ibp-accent); box-shadow: inset 0 0 0 1px var(--ibp-accent); color: var(--ibp-accent); }
+.ibp-tool .ibp-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 12px 0 8px; background: var(--ibp-sub); border-radius: 11px; padding: 3px; }
 .ibp-tool .ibp-tab {
-  appearance: none; font: inherit; font-size: 15px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 9px;
+  appearance: none; font: inherit; font-size: 15px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: 8px;
   background: transparent; color: var(--ibp-soft); cursor: pointer; line-height: 1.2;
 }
-.ibp-tool .ibp-tab.ibp-on { background: var(--ibp-card); color: var(--ibp-fg); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.ibp-tool .ibp-tab.ibp-on { background: var(--ibp-seg); color: var(--ibp-fg); font-weight: 600; }
 .ibp-tool .ibp-tab:disabled { opacity: 0.4; cursor: default; }
 .ibp-tool .ibp-tab-is.ibp-on { color: var(--ibp-is-t); }
 .ibp-tool .ibp-tab-cf.ibp-on { color: var(--ibp-cf-t); }
@@ -127,7 +133,7 @@
 .ibp-tool .ibp-field > span { display: block; font-size: 15px; color: var(--ibp-muted); margin-bottom: 4px; }
 /* 16px+ on the select stops iOS Safari zooming the page when it is tapped. */
 .ibp-tool .ibp-sel {
-  width: 100%; min-height: 48px; font: inherit; font-size: 16px; padding: 8px 12px; border-radius: 12px;
+  width: 100%; min-height: 48px; font: inherit; font-size: 16px; padding: 8px 14px; border-radius: 11px;
   border: 1px solid var(--ibp-line); background: var(--ibp-card); color: var(--ibp-fg);
 }
 
@@ -143,7 +149,7 @@
 .ibp-tool input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--ibp-line); }
 .ibp-tool input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%;
-  background: var(--ibp-accent); border: 3px solid var(--ibp-card); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: var(--ibp-accent); border: 3px solid var(--ibp-card);
 }
 .ibp-tool input[type="range"]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--ibp-accent); border: 3px solid var(--ibp-card); }
 .ibp-tool input[type="range"]:focus-visible { outline: 2px solid var(--ibp-accent); outline-offset: 2px; }
@@ -158,24 +164,24 @@
    "Pre-tax" and the % in "Tax at 25%" with some system fonts. */
 .ibp-tool .ibp-tbl td:first-child { font-variant-numeric: normal; }
 .ibp-tool .ibp-tbl th:first-child, .ibp-tool .ibp-tbl td:first-child { text-align: left; white-space: normal; padding-left: 0; }
-.ibp-tool .ibp-tbl th { color: var(--ibp-muted); font-weight: 500; }
+.ibp-tool .ibp-tbl th { color: var(--ibp-muted); font-weight: 400; }
 .ibp-tool .ibp-tbl tr.ibp-tot td { font-weight: 600; border-top: 1px solid var(--ibp-muted); }
 .ibp-tool .ibp-tbl tr.ibp-sub td:first-child { padding-left: 14px; }
 .ibp-tool .ibp-tbl tr.ibp-ch td { background: var(--ibp-ch); }
-.ibp-tool .ibp-tbl tr.ibp-ch td:last-child { color: var(--ibp-accent); font-weight: 600; }
+.ibp-tool .ibp-tbl tr.ibp-ch td:last-child { color: var(--ibp-hot); font-weight: 600; }
 .ibp-tool .ibp-sens td { text-align: center; background: rgba(208, 70, 106, var(--ibp-heat, 0.1)); }
 .ibp-tool .ibp-sens th { text-align: center; }
 .ibp-tool .ibp-sens td:first-child { background: none; }
-.ibp-tool .ibp-sens td.ibp-cur { outline: 2px solid var(--ibp-fg); outline-offset: -2px; font-weight: 700; }
+.ibp-tool .ibp-sens td.ibp-cur { outline: 2px solid var(--ibp-fg); outline-offset: -2px; font-weight: 600; }
 .ibp-tool .ibp-check { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 4px 0; cursor: pointer; }
 .ibp-tool .ibp-check input { flex: none; width: 24px; height: 24px; margin: 2px 0 0; accent-color: var(--ibp-accent); }
 
 /* ---------- Statement cards (sim, links) ---------- */
-.ibp-tool .ibp-st { border: 1px solid var(--ibp-line); border-left-width: 4px; border-radius: 12px; padding: 4px 12px 6px; margin: 10px 0; background: var(--ibp-card); }
+.ibp-tool .ibp-st { border: 1px solid var(--ibp-line); border-left-width: 4px; border-radius: 11px; padding: 4px 12px 6px; margin: 10px 0; background: var(--ibp-card); }
 .ibp-tool .ibp-st-is { border-left-color: var(--ibp-is); }
 .ibp-tool .ibp-st-cf { border-left-color: var(--ibp-cf); }
 .ibp-tool .ibp-st-bs { border-left-color: var(--ibp-bs); }
-.ibp-tool .ibp-st.ibp-live { box-shadow: 0 0 0 1px var(--ibp-accent) inset; }
+.ibp-tool .ibp-st.ibp-live { box-shadow: 0 0 0 1px var(--ibp-hot) inset; }
 .ibp-tool .ibp-st .ibp-tbl { margin: 0; }
 .ibp-tool .ibp-st .ibp-tbl tr:last-child td { border-bottom: 0; }
 .ibp-tool .ibp-st-h {
@@ -186,14 +192,14 @@
 .ibp-tool .ibp-st-cf .ibp-st-h > span:first-child { color: var(--ibp-cf-t); }
 .ibp-tool .ibp-st-bs .ibp-st-h > span:first-child { color: var(--ibp-bs-t); }
 .ibp-tool .ibp-st-tag { font-weight: 400; font-size: 15px; color: var(--ibp-muted); white-space: nowrap; }
-.ibp-tool .ibp-live .ibp-st-tag { color: var(--ibp-accent); font-weight: 600; }
+.ibp-tool .ibp-live .ibp-st-tag { color: var(--ibp-hot); font-weight: 600; }
 
 /* ---------- Predict-first, Why boxes, step-through ---------- */
-.ibp-tool .ibp-predict { background: var(--ibp-sub); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
+.ibp-tool .ibp-predict { background: var(--ibp-sub); border-radius: 11px; padding: 12px 14px; margin: 12px 0; }
 .ibp-tool .ibp-predict > p { margin: 0 0 4px; font-weight: 600; }
 .ibp-tool .ibp-ans { margin-top: 6px; color: var(--ibp-soft); }
-.ibp-tool .ibp-why { background: var(--ibp-why); border: 1px solid var(--ibp-why-line); border-radius: 12px; padding: 12px 14px; margin: 12px 0; color: var(--ibp-soft); }
-.ibp-tool .ibp-why > b:first-child { color: var(--ibp-accent); margin-right: 2px; }
+.ibp-tool .ibp-why { background: var(--ibp-why); border: 1px solid var(--ibp-why-line); border-radius: 18px; padding: 12px 14px; margin: 12px 0; color: var(--ibp-soft); }
+.ibp-tool .ibp-why > b:first-child { color: var(--ibp-fg); margin-right: 2px; }
 .ibp-tool .ibp-step-f { font-size: 18px; font-weight: 600; line-height: 1.35; margin: 4px 0; }
 .ibp-tool .ibp-step-s { color: var(--ibp-soft); }
 .ibp-tool .ibp-pic { margin: 10px 0; }
@@ -227,7 +233,7 @@
 
 /* ---------- Key figures ---------- */
 .ibp-tool .ibp-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-.ibp-tool .ibp-kpi { background: var(--ibp-sub); border-radius: 12px; padding: 10px 12px; }
+.ibp-tool .ibp-kpi { background: var(--ibp-sub); border-radius: 11px; padding: 10px 12px; }
 .ibp-tool .ibp-kpi b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ibp-tool .ibp-kpi span { font-size: 15px; color: var(--ibp-muted); line-height: 1.3; display: block; }
 .ibp-tool .ibp-big { font-size: 30px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -259,9 +265,9 @@
 .ibp-tool svg .ibp-f-ev { fill: var(--ibp-ev); }
 .ibp-tool svg .ibp-f-mut { fill: var(--ibp-mutbar); }
 .ibp-tool svg .ibp-price-line { stroke: var(--ibp-fg); stroke-width: 2; stroke-dasharray: 5 5; }
-.ibp-tool svg .ibp-offer-line { stroke: var(--ibp-accent); stroke-width: 2.5; }
+.ibp-tool svg .ibp-offer-line { stroke: var(--ibp-hot); stroke-width: 2.5; }
 .ibp-tool svg .ibp-price-t { fill: var(--ibp-fg); font-weight: 600; }
-.ibp-tool svg .ibp-offer-t { fill: var(--ibp-accent); font-weight: 600; }
+.ibp-tool svg .ibp-offer-t { fill: var(--ibp-hot); font-weight: 600; }
 
 @media (prefers-reduced-motion: reduce) {
   .ibp-tool .ibp-fill { transition: none; }
