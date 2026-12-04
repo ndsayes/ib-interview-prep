@@ -36,6 +36,8 @@ All companies and numbers in the examples are fictional.
   token. The app saves everything as `progress.json` on that branch a few seconds after each change;
   each save is a commit, so GitHub keeps the history. With no signal, the change waits on the phone and
   goes out when the connection is back. A new phone gets its progress back the first time it connects.
+  Every device also fetches the latest copy when the app opens and whenever it comes back to the front,
+  so the phone and a computer browser stay in step.
   When both sides have changed, the more recent record of each question wins, so nothing newer is
   overwritten.
 - **Export / Import** in Settings: copy your progress as text, or paste it back in (merged the same way).
@@ -60,11 +62,25 @@ that every save will rebuild the site.
 If the repository is public, anyone can read `progress.json`: which questions were rated, and when.
 Nothing else is in it. Settings shows a notice saying so.
 
+Commits made by the app are signed "IB Technicals" with the owner's GitHub no-reply address
+(`AUTHOR` in `app.js`), so no personal email address appears in the repository's history.
+
 The token is stored only on the phone, is sent only to `api.github.com`, and is never included in an
 export or in `progress.json`. The page's security policy allows no other outside address. A token that
 can write to the repository that hosts the app could also change the app's files, so keep it on the
 phone and revoke it on GitHub if the phone is lost. If the token expires, Settings shows a warning;
 make a new one and use **Replace token**.
+
+### Another device (a computer, or a new phone)
+
+No install is needed on a computer: open https://ndsayes.github.io/ib-interview-prep/ in any browser.
+
+1. On a device that is already backing up: More, Settings, **Copy setup code**.
+2. Get the code to the new device privately (a note or email to yourself), since it contains the token.
+3. On the new device: More, Settings, Backup to GitHub, paste the code into the token box, **Connect**.
+   Its progress arrives at once. Delete the code from wherever you sent it.
+
+On an iPhone, connect from inside the home-screen app: it keeps its own storage, separate from Safari.
 
 ## Install on an iPhone
 

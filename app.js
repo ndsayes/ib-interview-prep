@@ -1220,6 +1220,10 @@
   const FILE = "progress.json";
   const DEFAULT_BRANCH = "progress";
   const DELAY = 4000;
+  // Name on every progress commit. Without it GitHub signs API commits with the account's own email, which
+  // put the owner's personal address on each save in this public repository.
+  // shortcut: the owner's GitHub no-reply address is fixed here (one-person app); another owner would change it.
+  const AUTHOR = { name: "IB Technicals", email: "332296386+ndsayes@users.noreply.github.com" };
   // Saved settings: { repo, branch, token, isPublic, defaultBranch }. isPublic and defaultBranch are what
   // GitHub said on the last connect; they only decide which notices Settings shows.
   let gh = load(GH_KEY, null);
@@ -1245,6 +1249,20 @@
   function normaliseRepo(s) {
     return String(s || "").trim().replace(/^https?:\/\/(www\.)?github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
   }
+  // A setup code ("Copy setup code" in Settings) carries repository, branch and token to another device,
+  // so connecting there is one paste. It is the token in other clothes: Settings says to treat it as a password.
+  const setupCode = (c) => "ibp1:" + b64encode(JSON.stringify({ repo: c.repo, branch: c.branch, token: c.token }));
+  function readSetupCode(s) {
+    const m = /^ibp1:([A-Za-z0-9+/=]+)$/.exec(String(s || "").trim());
+    if (!m) return null;
+    try {
+      const c = JSON.parse(b64decode(m[1]));
+      return c && typeof c.token === "string" ? { repo: normaliseRepo(c.repo), branch: String(c.branch || DEFAULT_BRANCH), token: c.token.trim() } : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  IBP._setup = { make: setupCode, read: readSetupCode }; // for the checks
   function headers(token) {
     return { Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
   }
@@ -1350,10 +1368,12 @@
     bk.timer = setTimeout(backupNow, DELAY);
   }
 
-  function backupNow() {
+  // `readOnly`: only fetch and merge what other devices saved (on open and when the app comes back to the
+  // front); it still sends if this device has changes waiting.
+  function backupNow(readOnly) {
     if (!gh) return Promise.resolve();
     clearTimeout(bk.timer);
-    if (bk.busy) { bk.again = true; return Promise.resolve(); }
+    if (bk.busy) { if (!readOnly) bk.again = true; return Promise.resolve(); }
     bk.busy = true;
     showBackup();
     const url = API + "/repos/" + gh.repo + "/contents/" + FILE;
@@ -1385,13 +1405,14 @@
       }
       const text = JSON.stringify(S);
       if (file && text === there) return true;
+      if (readOnly && !wipe && !isDirty()) return true; // nothing of this device's is waiting to go out
       return fetch(url, {
         method: "PUT",
         headers: Object.assign({ "Content-Type": "application/json" }, hdr),
         // `branch` sends the commit to the progress branch; without it GitHub would write to the default
         // branch (main), which would rebuild the site. `sha` is the copy just read: if someone else saved
         // in between, GitHub answers 409/422 and the whole read-merge-write is done again.
-        body: JSON.stringify({ message: "Progress: " + Object.keys(S.q).filter((id) => S.q[id].r).length + " rated", content: b64encode(text), branch: branch, sha: file ? file.sha : undefined }),
+        body: JSON.stringify({ message: "Progress: " + Object.keys(S.q).filter((id) => S.q[id].r).length + " rated", content: b64encode(text), branch: branch, sha: file ? file.sha : undefined, author: AUTHOR, committer: AUTHOR }),
       }).then((r) => {
         if (r.status === 409 || r.status === 422) return false; // changed under us: read it again
         if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token");
@@ -1428,7 +1449,7 @@
     if (document.visibilityState === "hidden") {
       rememberScroll();
       if (gh && isDirty()) backupNow();
-    }
+    } else if (gh) backupNow(true); // back in front: pick up what another device saved meanwhile
   });
   window.addEventListener("pagehide", rememberScroll);
 
@@ -1499,6 +1520,15 @@
               }, (e) => (msg.textContent = e.message));
             } }, "Save token"));
           } }, "Replace token"),
+          h("button.btn.soft", { type: "button", onclick: () => {
+            const code = setupCode(gh);
+            tokenBox.textContent = "";
+            const shown = h("input.field.wide", { type: "text", readonly: true, value: code, autocomplete: "off", spellcheck: "false", "aria-label": "Setup code" });
+            tokenBox.append(shown, h("p.sub", null, "On the other device: More, Settings, Backup to GitHub, paste this code into the token box, then Connect. The code contains your GitHub token, so treat it like a password: send it only to yourself and delete it afterwards."));
+            shown.select();
+            msg.textContent = "";
+            if (navigator.clipboard) navigator.clipboard.writeText(code).then(() => (msg.textContent = "Setup code copied."), () => {});
+          } }, "Copy setup code"),
         ]),
         tokenBox,
         msg,
@@ -1512,7 +1542,7 @@
       return card;
     }
     const repo = h("input.field.wide", { id: "gh-repo", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "owner/name" });
-    const token = h("input.field.wide", { id: "gh-token", type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_…" });
+    const token = h("input.field.wide", { id: "gh-token", type: "password", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: "github_pat_… or a setup code" });
     // The branch defaults to `progress` so saves stay off the branch the site is published from (section 12).
     const branch = h("input.field.wide", { id: "gh-branch", type: "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", placeholder: DEFAULT_BRANCH, value: DEFAULT_BRANCH });
     card.append(
@@ -1524,10 +1554,12 @@
       h("p.sub", null, "Progress is saved on its own branch, so saving never touches the branch a site is built from. The branch is created if it does not exist."),
       h("label", { for: "gh-token" }, "GitHub access token"),
       token,
+      h("p.sub", null, "Already backing up on another device? There, tap Copy setup code in Settings; here, paste the code into this box and tap Connect. The other boxes can stay as they are."),
       h("p.sub", null, "A fine-grained token that can only touch that one repository, with Contents set to Read and write. It is stored on this phone and sent only to GitHub. A token that can write to the repository that hosts this app could also change the app's files, so keep it on this phone and revoke it on GitHub if the phone is lost."),
       h("button.btn.pri", { type: "button", onclick: (ev) => {
         const btn = ev.currentTarget;
-        const conf = { repo: normaliseRepo(repo.value), branch: branch.value.trim() || DEFAULT_BRANCH, token: token.value.trim() };
+        const conf = readSetupCode(token.value) || readSetupCode(repo.value) ||
+          { repo: normaliseRepo(repo.value), branch: branch.value.trim() || DEFAULT_BRANCH, token: token.value.trim() };
         btn.disabled = true;
         msg.textContent = "Connecting…";
         testConnection(conf.repo, conf.branch, conf.token).then((info) => {
@@ -1575,7 +1607,7 @@
     }
 
     // With backup on: send anything that was waiting, and pick up changes made on another device.
-    if (gh) setTimeout(backupNow, 1500);
+    if (gh) setTimeout(() => backupNow(true), 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else setTimeout(boot, 0);
