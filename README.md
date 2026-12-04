@@ -25,6 +25,11 @@ All companies and numbers in the examples are fictional.
   back to their pages, and a history of past mocks.
 - **More**: Tools (interactive calculators, also embedded in question pages), Terms (every term from
   every question, searchable) and Settings.
+- **Focus timer** on question pages: a thin line above the tab bar counts down 25 minutes, with a
+  pause button. It pauses when you leave the lessons or the app and carries on in the next lesson.
+  When it runs out, a full-screen card opens and a 5-minute break counts down (also while you are
+  away). Kept on the device only, not in the backup.
+- **Screen stays on** while the app is open (where the browser supports it).
 
 ## How progress is saved
 

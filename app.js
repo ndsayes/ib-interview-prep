@@ -335,6 +335,8 @@
       if (t.dataset.tab === tab) t.setAttribute("aria-current", "page");
       else t.removeAttribute("aria-current");
     });
+    onLesson = r.name === "q"; // the focus timer runs on question pages only (section 12b)
+    syncTimer();
 
     // Put the page back where it was: same screen redrawn keeps its place; otherwise use the saved spot.
     const target = keepScroll && sameScreen ? y : S.scroll[hash] || 0;
@@ -1573,6 +1575,123 @@
     );
     return card;
   }
+
+  // ===================================================================================================
+  // 12b. Focus timer on question pages, and keeping the screen awake.
+  //   25 minutes of focus count down only while a question page is open and the app is in front: leaving
+  //   for another screen or another app pauses it, coming back to any question page resumes it, so it
+  //   carries on from one lesson to the next. The pause button holds it until tapped again. When focus
+  //   runs out, a full-screen card opens and a 5-minute break starts; the break keeps counting while you
+  //   are away (that is the point of it). After the break the next 25 minutes wait for a question page.
+  //   Kept on this device only (its own key), never in the progress backup.
+  // ===================================================================================================
+  const TIMER_KEY = "ibp.timer";
+  const FOCUS = 25 * 60000, BREAK = 5 * 60000;
+  // { phase: "focus" | "break", left: ms to go while stopped, end: when it runs out while running (else 0),
+  //   held: paused by the button, seen: last tick (so a closed app's stale `end` is not counted as focus) }
+  let T = load(TIMER_KEY, null);
+  if (!T || (T.phase !== "focus" && T.phase !== "break") || !(T.left >= 0)) T = { phase: "focus", left: FOCUS, end: 0, held: false, seen: 0 };
+  if (T.end && T.phase === "focus") { T.left = Math.max(0, T.end - (T.seen || Date.now())); T.end = 0; } // the app was closed mid-focus
+  const timerLeft = () => Math.max(0, T.end ? T.end - Date.now() : T.left);
+  const saveTimer = () => { T.seen = Date.now(); store(TIMER_KEY, T); };
+  let onLesson = false;
+  let tbar = null, burst = null, tickId = 0;
+
+  function mmss(ms) {
+    const s = Math.ceil(ms / 1000);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  // Start or stop to match the rules above. Called on every screen change, app switch and button tap.
+  function syncTimer() {
+    const shouldRun = !T.held && (T.phase === "break" || (onLesson && document.visibilityState === "visible"));
+    if (shouldRun && !T.end) T.end = Date.now() + T.left;
+    if (!shouldRun && T.end) { T.left = timerLeft(); T.end = 0; }
+    saveTimer();
+    clearInterval(tickId);
+    if (T.end) tickId = setInterval(tickTimer, 1000);
+    drawTimer();
+  }
+  function tickTimer() {
+    if (T.end && timerLeft() <= 0) {
+      if (T.phase === "focus") {
+        T = { phase: "break", left: BREAK, end: 0, held: false, seen: 0 };
+        showBurst();
+      } else {
+        T = { phase: "focus", left: FOCUS, end: 0, held: false, seen: 0 };
+        hideBurst();
+        if (document.visibilityState === "visible") toast("Break over. The next 25 minutes start in a lesson.");
+      }
+      return syncTimer();
+    }
+    saveTimer();
+    drawTimer();
+  }
+
+  const ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.2"/></svg>';
+  const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10-6.4c.6-.4.6-1.3 0-1.7l-10-6.4c-.7-.5-1.6 0-1.6.8z"/></svg>';
+  function drawTimer() {
+    if (!tbar) {
+      tbar = h("div.focusbar", { hidden: true }, [
+        h("div.focus-track", { "aria-hidden": "true" }, h("i")),
+        h("span.focus-time"),
+        h("button.focus-btn", { type: "button", onclick: () => { T.held = !T.held; syncTimer(); } }),
+      ]);
+      document.body.appendChild(tbar);
+    }
+    const left = timerLeft(), total = T.phase === "focus" ? FOCUS : BREAK;
+    if (burst) burst.querySelector(".burst-time").textContent = mmss(left);
+    tbar.hidden = !onLesson;
+    if (!onLesson) return;
+    const running = !!T.end;
+    tbar.classList.toggle("is-break", T.phase === "break");
+    tbar.classList.toggle("is-held", !running);
+    // Focus fills the line as it goes; the break drains it.
+    const frac = T.phase === "focus" ? 1 - left / total : left / total;
+    tbar.querySelector(".focus-track i").style.transform = "scaleX(" + Math.min(1, Math.max(0, frac)).toFixed(4) + ")";
+    tbar.querySelector(".focus-time").textContent = (T.phase === "break" ? "Break " : "") + mmss(left);
+    const btn = tbar.querySelector(".focus-btn");
+    const what = T.phase === "focus" ? "focus timer" : "break";
+    btn.innerHTML = running ? ICON_PAUSE : ICON_PLAY;
+    btn.setAttribute("aria-label", (running ? "Pause " : "Resume ") + what + ", " + Math.ceil(left / 60000) + " min left");
+  }
+
+  // The full-screen card when focus runs out: a green wash rising from the timer line, rings and sparks
+  // bursting out, a ring drawing itself, then the break counting down inside it.
+  function showBurst() {
+    hideBurst();
+    const R = 92, C = 2 * Math.PI * R;
+    const sparks = [];
+    for (let i = 0; i < 18; i++) sparks.push(h("b.spark", { "aria-hidden": "true", style: "--a:" + (i * 20) + "deg;--d:" + (110 + (i % 3) * 38) + "px;--w:" + (i % 2 ? 1 : 0.6) }));
+    const ring = h("div.burst-ring");
+    ring.innerHTML = '<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="' + R + '" class="burst-ring-bg"/><circle cx="100" cy="100" r="' + R + '" class="burst-ring-fg" style="stroke-dasharray:' + C.toFixed(1) + ';--c:' + C.toFixed(1) + '"/></svg>';
+    burst = h("div.burst", { role: "dialog", "aria-modal": "true", "aria-label": "Focus done. Break time." }, [
+      h("p.burst-kicker", null, "25 minutes done"),
+      h("h2.burst-title", null, "Take five."),
+      h("div.burst-dial", null, [ring, h("i"), h("i"), h("i"), ...sparks, h("span.burst-time", null, mmss(BREAK))]),
+      h("p.burst-sub", null, "Stand up, look away from the screen. The break keeps counting if you leave the app."),
+      h("button.btn.burst-btn", { type: "button", onclick: hideBurst }, "Back to the lesson"),
+    ]);
+    document.body.appendChild(burst);
+    burst.querySelector(".burst-btn").focus({ preventScroll: true });
+  }
+  function hideBurst() {
+    if (burst) burst.remove();
+    burst = null;
+  }
+
+  // Keep the screen on while the app is in front. The browser drops the lock whenever the app is hidden,
+  // so it is asked for again on return; some browsers only grant it after a tap.
+  let wake = null;
+  function keepAwake() {
+    if (wake || !("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+    navigator.wakeLock.request("screen").then((w) => {
+      wake = w;
+      w.addEventListener("release", () => (wake = null));
+    }, () => {});
+  }
+  document.addEventListener("visibilitychange", () => { keepAwake(); syncTimer(); });
+  document.addEventListener("pointerdown", keepAwake);
+  IBP._timer = { get: () => Object.assign({ leftNow: timerLeft() }, T), set: (x) => { Object.assign(T, x); syncTimer(); }, tick: () => tickTimer() }; // for the checks
 
   // ===================================================================================================
   // 13. Start-up: wait until every content and tool file has run, then open the last screen.
