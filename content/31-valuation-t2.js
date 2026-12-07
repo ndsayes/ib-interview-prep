@@ -19,12 +19,12 @@ IBP.q({
       { label: "Precedents: middle half of deals, 14.5x to 16.0x", math: "(14.5 × 30 − 10) ÷ 20 to (16.0 × 30 − 10) ÷ 20", result: "21.25 to 23.50" },
       { label: "DCF: discount rate 9% to 10%, long-run growth 1.5% to 2.5%", math: "lowest and highest of the grid", result: "12.39 to 15.89" },
       { label: "An offer at C$20 versus today's C$15", math: "20 ÷ 15 − 1", result: "33% premium" }
-    ], note: "The DCF's discount rate is the yearly return investors demand; the long-run growth is the rate the cash flows are assumed to grow forever after the forecast." },
+    ], note: "The DCF's discount rate is the yearly return investors demand; the long-run growth is the rate the cash flows are assumed to grow forever after the forecast.", refs: ["nf.mk.shares", "nf.mk.nd", "nf.mk.ebitda"], hi: ["nf.mk.ebitda"] },
     { type: "why", title: "Why ranges, not one number?", html: "Every method rests on judgment calls: which peers count, which deals are relevant, what growth and return to assume. A range shows that honest uncertainty, and a wide bar tells you that method is less sure. Putting the bars side by side shows where independent approaches agree, and that overlap is where you can be most confident." },
     { type: "steps", title: "How a banker reads it", steps: [
       { title: "1. Pick the bars that fit the question", html: "Selling the whole company: precedents and the DCF matter most, because a buyer pays for control. Is the stock cheap? Comps and the DCF." },
-      { title: "2. Find the overlap", html: "No single zone fits every bar here. Comps overlap the top of the trading range at C$16.38 to C$17.80; the DCF overlaps its bottom at C$12.40 to C$15.89. The DCF and comps never meet, which says the market is pricing in more than our base-case forecast. Precedents sit above everything, as the control premium predicts." },
-      { title: "3. Place the line", html: "An offer of C$20 is above the year's trading range and just above the top of comps, but below every precedent. The seller's banker would argue for more; the buyer's would point to the trading range and the DCF." }
+      { title: "2. Find the overlap", html: "The bars: trading range C$12.40 to C$17.80, comps C$16.38 to C$19.94, DCF C$12.39 to C$15.89, precedents C$21.25 to C$23.50. No single zone fits every bar here. Comps overlap the top of the trading range at C$16.38 to C$17.80; the DCF overlaps its bottom at C$12.40 to C$15.89. The DCF and comps never meet, which says the market is pricing in more than our base-case forecast. Precedents sit above everything, as the control premium predicts.", lines: ["nf.mk.price", "nf.mk.dcfps"], hi: ["nf.mk.price", "nf.mk.dcfps"] },
+      { title: "3. Place the line", html: "The bars: trading range C$12.40 to C$17.80, comps C$16.38 to C$19.94, precedents C$21.25 to C$23.50. An offer of C$20 is above the year's trading range and just above the top of comps, but below every precedent. The seller's banker would argue for more; the buyer's would point to the trading range and the DCF." }
     ] },
     { type: "tool", id: "football", caption: "Northfield's football field. Compare each bar with the share price line." },
     { type: "quiz", q: "You advise a board selling the whole company. Which bars carry the most weight?", options: ["The 52-week trading range", "Precedents and the DCF", "Comps alone", "None: use the midpoint of all bars"], a: 1, why: "A sale transfers control, so what buyers have paid for control (precedents) and what the cash is worth (DCF) matter most." }
@@ -65,7 +65,9 @@ IBP.q({
     { label: "Precedents 25th percentile (five deals, second value)", expr: "14.5", expect: 14.5 },
     { label: "Precedents 75th percentile (five deals, fourth value)", expr: "16", expect: 16.0 },
     { label: "Overlap of comps and trading range: low end", expr: "Math.max((11.25*30-10)/20,12.40)", expect: 16.38 },
-    { label: "Overlap of DCF and trading range: high end", expr: "Math.min(15.89,17.80)", expect: 15.89 }
+    { label: "Overlap of DCF and trading range: high end", expr: "Math.min(15.89,17.80)", expect: 15.89 },
+    { label: "52-week range low (given)", expr: "12.40", expect: 12.40 },
+    { label: "52-week range high (given)", expr: "17.80", expect: 17.80 }
   ]
 });
 
@@ -87,7 +89,7 @@ IBP.q({
       { label: "Minus same period a year earlier (Q1 2025)", math: "38.0 − 7.5", result: "30.5 LTM" },
       { label: "LTM multiple, enterprise value 310", math: "310 ÷ 30.5", result: "10.16x" },
       { label: "Forward multiple on 2026 forecast (30% × revenue 106)", math: "310 ÷ 31.8", result: "9.75x" }
-    ], note: "The quarterly figures are illustrative. LTM is the last full year, plus the new quarters, minus the same quarters a year earlier, so you count exactly twelve months." },
+    ], note: "The quarterly figures are illustrative. LTM is the last full year, plus the new quarters, minus the same quarters a year earlier, so you count exactly twelve months.", refs: ["nf.is.ebitda", "nf.fc.margin", "nf.fc.rev1", "nf.fc.ebitda1"], hi: ["nf.is.ebitda", "nf.fc.ebitda1"] },
     { type: "why", title: "Why is the forward multiple lower for a growing company?", html: "The price is the same either way; only the profit you divide by changes. A growing company's next-year EBITDA is bigger than its last-year EBITDA, so the same price divided by a bigger number gives a smaller multiple. That's why you must compare forward with forward and trailing with trailing." },
     { type: "p", html: "Use both. LTM is real, reported data, and it is the standard for precedent deals because that is what the buyer saw. Forward reflects where the business is going, which matters most for fast growers, but it rests on estimates that can be wrong." },
     { type: "quiz", q: "Peers trade at 9x forward EBITDA. Your company's trailing EBITDA is 20 and forward is 24. Which product is right?", options: ["9 × 20 = 180", "9 × 24 = 216", "Average of the two", "Either is fine"], a: 1, why: "A forward multiple goes with forward EBITDA: 9 × 24 = 216. Using 20 mixes bases and undervalues the company." }

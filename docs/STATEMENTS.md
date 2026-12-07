@@ -1,0 +1,147 @@
+# Statements in view: the lines a lesson talks about, shown where it talks about them
+
+Added 7 December 2026. Binding spec for the "statements in view" feature.
+
+## 1. The problem
+
+The learner studies on a phone and reported: "A lot of the app is assuming that I have unlimited context.
+It's talking about lines and fours and threes and 40s moving around, but I don't have the income statement
+and the balance sheet in memory... if it's talking about the income statement, said income statement
+should be right above or below or some other innovative way."
+
+Measured on 7 December: 49 of 85 lessons lean on an example company's numbers (Northfield 38, BikeCo 11),
+and about 41 of them never show the statement those numbers come from.
+
+## 2. The fix, in three parts
+
+1. **One source of truth.** `content/00-statements.js` holds each example company's statements and facts,
+   every line named. Nothing else in the app states these numbers independently for display in a strip or
+   panel.
+2. **A strip of lines beside the text.** Any block (or step) that talks about named lines carries a
+   `lines` list. The app draws a compact strip directly above that block's text showing just those lines,
+   grouped by statement, always visible, no tap.
+3. **The full statements one tap away.** A lesson that uses a company shows a pinned button
+   ("Northfield's statements" / "BikeCo's statements"). It opens a panel that slides up over the lesson,
+   with one tab per statement. Lines used by the strip nearest the reader's position are highlighted.
+   Closing it returns the reader to exactly where they were.
+
+## 3. The source file
+
+```js
+// content/00-statements.js
+IBP.company({
+  id: "nf",                        // short id used in references
+  name: "Northfield",
+  unit: "C$ millions",             // shown once in every strip and panel heading
+  views: [                         // a view = one statement for one date or period
+    { id: "is", kind: "income", title: "Income statement", when: "2025",
+      lines: [
+        { id: "rev",  label: "Revenue", value: 100 },
+        { id: "cogs", label: "Cost of goods sold", value: -30 },
+        { id: "gp",   label: "Gross profit", value: 70, total: true },
+        ...
+      ] },
+    { id: "bs",  kind: "balance", title: "Balance sheet", when: "31 Dec 2025", lines: [ ... ] },
+    { id: "bs0", kind: "balance", title: "Balance sheet", when: "31 Dec 2024", lines: [ ... ] },
+    { id: "cf",  kind: "cash",    title: "Cash flow statement", when: "2025", lines: [ ... ] },
+    { id: "mk",  kind: "facts",   title: "Market and valuation facts", when: "end of 2025", lines: [ ... ] }
+  ]
+});
+```
+
+Rules for the file:
+
+- A **reference** is `company.view.line`, for example `nf.bs.cash`. Ids are short, lowercase, letters and
+  digits only, and never change once lessons use them.
+- `value` is a number in the company's unit. A cost or outflow that the statement shows as a deduction is
+  negative. `total: true` marks a subtotal or total (drawn with a rule above it). Optional `indent: 1` for
+  a line that is part of a group. Optional `show` (a string) overrides how the value is printed when a
+  plain number would mislead (for example a percentage: `value: 0.0951, show: "9.51%"`, or a per-share
+  price: `show: "C$15.00"`). Optional `note` (at most 8 words) appears in the panel only.
+- A line may carry `sum: ["rev", "cogs"]`: the ids, in the same view, whose values add up to it. The
+  self-check recomputes every `sum`. A balance sheet view must have its totals tie (assets = liabilities +
+  equity), checked by the self-check through `sum` lines.
+- **Every number comes from the specs**: Northfield from `docs/SPEC.md` section 5 and the verified lessons;
+  BikeCo from `docs/FOUNDATIONS.md` section 6. Nothing is invented. Labels use the names the lessons use
+  (the Foundations names for BikeCo: "Payable", "Loan", "Share capital", "Retained earnings"; the SPEC
+  names for Northfield).
+- **Northfield views:** the 2025 income statement (down to net income, with EBITDA available as a line or
+  derivable: see `mk`), the balance sheets at the end of 2025 and 2024, the 2025 cash flow statement, and
+  `mk`: the market and valuation facts lessons keep citing (share price, number of shares, equity value,
+  debt, cash, net debt, enterprise value, EBITDA, EBIT, net income, tax rate, the cost of debt and equity
+  and WACC, the multiples, the DCF base-case value and value per share). If SPEC section 5 fixes forecast
+  figures that several DCF lessons cite, add a `fc` view for them.
+- **BikeCo views:** the year's income statement `is`, the year-end balance sheet `bs`, the year's cash
+  flow statement `cf` (the profit-to-cash walk and the three groups), and one view per moment during the
+  year: `e1` … `e15`, "The two lists after event N", each holding BikeCo's full two lists at that moment
+  (what it has; who has a claim). These are generated by replaying the fifteen events in order.
+- The file ends with the line `// FILE-COMPLETE`.
+
+## 4. Lesson schema additions
+
+Any `learn` block may carry:
+
+```js
+lines: ["nf.cf.open", "nf.cf.change", "nf.cf.close", "nf.bs.cash"],   // what this block talks about
+hi:    ["nf.cf.close", "nf.bs.cash"]                                    // optional: the ones to emphasise
+```
+
+An `example` block already uses the key `lines` for its rows (label / math / result), so on an `example`
+block the references go under `refs` instead (with `hi` as usual): `refs: ["nf.bs0.inv", "nf.bs.inv"]`.
+`refs` is accepted on any block as a synonym for `lines`; on an `example` block it is the only form. The
+self-check reports an `example` whose `lines` holds strings instead of row objects. Tag an example only
+for figures it leans on but does not print with a label in its own rows or note.
+
+In a `steps` block each step object may carry its own `lines` / `hi` (the strip changes as the reader
+moves through the steps). A `try`, `predict` or `quiz` block may carry `lines` when the question relies on
+the company's figures (they then count as given, and need not be restated in `facts`).
+
+Rules for tagging:
+
+1. Tag a block when its text uses a figure or a named line from the company's statements or facts and the
+   reader would otherwise have to remember it. Do not tag a block whose own table or example already
+   shows those lines.
+2. List only the lines the block actually talks about, in the order the statement lists them. Two to six
+   is normal. If a block needs more than eight, it is doing too much: tag the eight that carry the
+   argument.
+3. `hi` marks the one to three lines the sentence is about (the number that "moves").
+4. Lines from different views are allowed in one strip (that is the point of a "link"): the strip groups
+   them by view.
+5. For BikeCo mid-year lessons use the right moment: a block about the position after event 5 uses `bk.e5.*`.
+6. Tagging adds `lines` / `hi` fields only. It does not change any lesson text, number or check. If a
+   block cites a figure that is not in the source file, or that disagrees with it, report it; do not tag
+   around it.
+7. A figure created by the lesson's own scenario ("depreciation goes up by 10") is not a statement line.
+   Tag the base lines the scenario starts from, not the scenario's results.
+
+## 5. What the app draws
+
+- **Strip:** above the block's text (for a step, inside the step card above its text). A small heading per
+  view ("Balance sheet · 31 Dec 2025"), then label and value in two columns, values right-aligned with
+  tabular figures, negatives with a minus sign, totals with a rule above. The company's unit is shown once
+  in the strip's first heading. Highlighted lines are bold with the accent colour on the value. Compact:
+  the strip for four lines should take no more height than about five lines of body text. Tapping the
+  strip opens the panel at that view.
+- **Pinned button:** on any lesson with at least one `lines` reference, above the tab bar, small, does not
+  cover text when scrolled to the end of the page. Label: "{Company}'s statements". A lesson that uses two
+  companies shows the one used by the block nearest the top of the screen.
+- **Panel:** slides up over the lesson (leaving the top edge of the lesson visible), one tab per view kind
+  (income statement, balance sheet, cash flow statement, facts); where a company has several views of one
+  kind (two balance sheet dates; BikeCo's fifteen moments) the tab has a small switch or stepper. Shows the
+  full view. The lines in the strip nearest the reader's position are highlighted and scrolled into view.
+  Closes by swipe down, a close button, the back gesture, or tapping outside, and returns to the same
+  scroll position. Nothing about the panel is saved in progress state.
+- **Drill and Mock:** no strips and no button (those screens test recall).
+- Works offline, in light and dark, at 390 px wide with no sideways scrolling.
+
+## 6. What the self-check enforces (test.js)
+
+Errors:
+- the source file is malformed, an id repeats, a `sum` does not add up, or a balance sheet does not tie;
+- a `lines` or `hi` entry does not resolve to a line in the source file; `hi` has an entry not in `lines`.
+
+Warnings:
+- a block in a lesson that uses a company cites two or more of that company's statement figures in its
+  text and has no `lines` and no table or example of its own (the "assumes memory" lint);
+- a block has more than eight `lines`;
+- a number that a tagged block prints next to a line's own label disagrees with the source file.

@@ -151,6 +151,42 @@ It links the finished files in `index.html`, adds them to the offline file list 
 new build version (shown in Settings and at the bottom of every screen). The new version is what tells
 installed phones to fetch the new files.
 
+## Statements in view
+
+Lessons keep citing the example companies' figures (Northfield in the interview lessons, BikeCo in
+Foundations). So that the reader never has to remember them, the figures live in one file and are shown
+where the text talks about them. The full spec is `docs/STATEMENTS.md`.
+
+- **The source file**, `content/00-statements.js`: each company registered with `IBP.company({...})`,
+  its statements as views (`is`, `bs`, `cf`, facts, BikeCo's moments `e1` to `e15`), every line named.
+  It loads right after `content/00-core.js` (`tools/sync-content.js` puts it there and saves it for
+  offline use once its last line is `// FILE-COMPLETE`).
+- **Tagging a block**: `lines: ["nf.cf.open", "nf.cf.change", "nf.cf.close", "nf.bs.cash"]` lists the lines
+  the block talks about (`company.view.line`), and `hi: [...]` the one to three it is about. `refs` is a
+  synonym for `lines`, and the only form on an `example` block (whose `lines` are its rows). A step of a
+  `steps` block may carry its own `lines` / `hi`. `noStrip: "reason"` marks a block that was reviewed and
+  needs no strip (it only quiets the self-check).
+- **The strip**: drawn above the block's text (below its title or label; inside a step, below the step's
+  title). The lines are grouped by view in the order their first reference appears, each group headed
+  "Balance sheet · 31 Dec 2025" (a moment's heading adds its note: "after event 5: supplier paid 60");
+  within a group they keep the statement's own order. The company and unit appear once, on the first
+  heading. Values are right-aligned in tabular figures: `show` when given, otherwise whole numbers as
+  they are and other numbers with two decimals, negatives with a real minus sign. Totals have a hairline
+  above them; `hi` lines are bold with a blue value. Every reference that resolves is shown, however
+  many (the self-check warns above eight); one that does not resolve is left out, and a block with none
+  that resolve is drawn exactly as before. The whole strip is a button that opens the panel.
+- **The pinned button**, "Northfield's statements", in a slim bar above the tab bar and the focus timer
+  on any lesson whose built blocks carry references (never on Drill or Mock). With two companies on one
+  page it names the one whose tagged block is nearest the reader.
+- **The panel** slides up over the lesson: one tab per kind (income, balance, cash flow, facts), a
+  two-way date toggle where a kind has two views, and a stepper at the foot through BikeCo's moments
+  (year-end last, with a jump to it). The lines of the strip that opened it (or, from the pinned button,
+  of the strip nearest the reader) are tinted and scrolled into view. It closes with the close button, a
+  swipe down, Escape, the Back gesture or a tap on the dimmed lesson, which is then exactly where it was.
+  In a Foundations lesson it offers only the views the built blocks point at (and the moments before
+  the latest one), so it never shows an answer or a statement the lesson has not taught yet. Nothing
+  about the strip or the panel is saved.
+
 ## Self-check
 
 ```bash
@@ -163,7 +199,11 @@ the Foundations rules (tier 0 only in the Foundations topic, a title, a predicti
 option, a problem last, sorting items that name a real bin, a 25 to 80 word idea), that prerequisites
 and Foundations "Where this shows up" links exist (missing ones are listed as pending), and that `index.html` and `sw.js` include
 every finished file. It also recomputes every number listed in a question's `checks`, and runs
-`test-engine.js` for the calculators. It names the question and field for each problem and exits with an
+`test-engine.js` for the calculators. For the statements it checks the source file (ids, every `sum`,
+every balance view tying), that every `lines` / `refs` / `hi` reference resolves, and prints the
+"assumes memory" list: blocks that cite two or more of a company's figures with no references and no
+`noStrip`, grouped by lesson. `node test.js --lint-figures` adds a stricter, noisier check: a number
+printed straight after a tagged line's own label that differs from the file. It names the question and field for each problem and exits with an
 error if anything is wrong.
 
 ## Run it locally
@@ -180,6 +220,6 @@ then open `http://localhost:4173/`.
 
 `index.html` (page shell), `app.css` (styles), `app.js` (screens, progress, drill, mock, backup),
 `engine.js` (the finance maths behind the tools), `tools.js` and `tools.css` (the calculators),
-`content/` (questions), `sw.js` (offline support), `manifest.webmanifest` and the icons (home screen),
+`content/` (questions; `00-statements.js` holds the example companies' statements), `sw.js` (offline support), `manifest.webmanifest` and the icons (home screen),
 `tools/sync-content.js` (release step), `test.js` and `test-engine.js` (self-checks),
 `docs/SPEC.md` and `docs/FOUNDATIONS.md` (the build spec). Plain files, no build step, no outside libraries or fonts.

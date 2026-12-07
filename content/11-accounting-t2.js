@@ -396,11 +396,11 @@ IBP.q({
       { label: "Net income (income statement)", math: "", result: "15.75" },
       { label: "Depreciation (income statement)", math: "", result: "+5" },
       { label: "Receivables 13 → 15", math: "asset up", result: "−2" },
-      { label: "Capex from PP&E", math: "30 − 31 + 5", result: "−4" },
+      { label: "Capex from PP&E", math: "30 closing PP&E − 31 opening + 5 depreciation", result: "−4" },
       { label: "Debt 50 → 50; equity rose only by net income", math: "no financing", result: "0" },
-      { label: "Change in cash", math: "15.75 + 5 − 2 − 4", result: "14.75 = 40 − 25.25" }
-    ] },
-    { type: "why", title: "Why do you need the income statement for the rebuild?", html: "PP&E fell by 1, but that hides two flows: 4 bought and 5 depreciated. Only the income statement tells you the depreciation, which lets you back out the capital spending." },
+      { label: "Change in cash", math: "15.75 net income + 5 depreciation − 2 receivables − 4 capex", result: "14.75 = 40 − 25.25" }
+    ], refs: ["nf.bs0.cash", "nf.bs.cash"] },
+    { type: "why", title: "Why do you need the income statement for the rebuild?", html: "PP&E fell by 1, but that hides two flows: 4 bought and 5 depreciated. Only the income statement tells you the depreciation, which lets you back out the capital spending.", lines: ["nf.bs0.ppe", "nf.bs.ppe", "nf.is.da"], hi: ["nf.is.da"] },
     { type: "quiz", q: "Why not the cash flow statement plus the balance sheet?", options: ["You cannot rebuild revenue, costs and margins from them", "They don't balance", "The cash flow statement has no net income"], a: 0, why: "The cash flow statement starts from net income but does not show how it was earned." }
   ],
   skeleton: [

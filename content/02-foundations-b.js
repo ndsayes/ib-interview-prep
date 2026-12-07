@@ -27,7 +27,8 @@ IBP.q({
           because: "Tempting, because the bikes were bought earlier. But buying them was a swap: a promise to pay became bikes on the shelf, an asset, and nobody was poorer. The bikes leave the shelf only now, so their cost comes off now, at the same moment the 40 comes in." },
         { text: "Cash rises 40 and bikes fall 20. The 20 is BikeCo's own, so nobody has a claim on it.", right: false,
           because: "Half right: the company is its own person and owns the cash. But everything it has is matched by a claim, a lender's or the owners'. The lenders' claim is fixed, so the extra 20 lands in the owners' claim. That is why the two lists stay equal." }
-      ] },
+      ],
+      lines: ["bk.e5.cash", "bk.e5.inv", "bk.e5.equip", "bk.e5.pay", "bk.e5.loan", "bk.e5.shcap"] },
     { type: "why", title: "Why is the profit 20 and not 40?", html: "In everyday speech \"revenue\" and \"profit\" both sound like money coming in. In accounts they measure something else: how much better off the owners are because of what the business did. The sale brought in 40 but used up bikes that cost 20, so the owners' claim rose by 20. How much cash came in is a separate question, with its own statement." },
     { type: "table", caption: "BikeCo's two lists, before and after the sale (C$ thousands)", head: ["Line", "Before", "After", "Change"], rows: [
       ["Cash", "40", "80", "+40"],
@@ -44,7 +45,9 @@ IBP.q({
       { title: "1. Revenue: 40", html: "<b>Revenue</b> (also sales) is the increase in what the owners have that comes from the business's own selling. It always arrives as an asset going up or a liability going down. Here the asset is cash. On a credit sale, it is a customer's promise to pay. A liability goes down when BikeCo services bikes a customer has already paid for: what it owes that customer falls." },
       { title: "2. Expense: 20", html: "An <b>expense</b> is the matching decrease: an asset going down or a liability going up. Usually it is because the business used something up to earn revenue. Here the bikes left the shelf. This expense has its own name, <b>cost of goods sold</b> (also <b>cost of sales</b>): what the goods sold cost BikeCo." },
       { title: "3. Profit: 40 − 20 = 20", html: "<b>Profit</b> is revenue minus expenses: the net increase in the owners' claim from running the business. Once every cost of the period is taken off, interest and tax included, you reach the last line. It is called <b>net income</b> (also net profit). It belongs to the owners, because the lenders are owed a fixed amount whatever the profit." },
-      { title: "4. Retained earnings: +20", html: "Equity now has two parts. <b>Share capital</b> is what owners put in by buying shares (100). <b>Retained earnings</b> is profit kept in the business (20 so far). A dividend is paid out of retained earnings. It lowers equity, but it is a payout to owners, not an expense, so profit never sees it." }
+      { title: "4. Retained earnings: +20", html: "Equity now has two parts. <b>Share capital</b> is what owners put in by buying shares (100). <b>Retained earnings</b> is profit kept in the business (20 so far). A dividend is paid out of retained earnings. It lowers equity, but it is a payout to owners, not an expense, so profit never sees it.",
+        lines: ["bk.e6.shcap", "bk.e6.re"],
+        hi: ["bk.e6.re"] }
     ] },
     { type: "why", title: "Why have an income statement at all, then?", html: "Because it explains the change. Equity changes for only two kinds of reason. One is owners putting money in or taking it out (new shares, dividends). The other is the business itself (every sale, every cost). The <b>income statement</b> (IFRS name: statement of profit or loss) lists the second kind for a period. Some items are the exception: they are reported separately, below net income. IFRS calls every increase of this second kind <b>income</b>. Revenue is the income from ordinary selling." },
     { type: "example", title: "BikeCo's equity over the whole year (C$ thousands)", lines: [
@@ -261,13 +264,17 @@ IBP.q({
     { type: "example", title: "BikeCo's equipment, year by year (C$ thousands)", lines: [
       { label: "Depreciation each year (nothing left of it at the end)", math: "40 cost ÷ 4 years", result: "10" },
       { label: "Year 1: opening + bought − depreciation", math: "0 + 40 − 10", result: "30 at year-end" },
-      { label: "Year 2", math: "30 + 0 − 10", result: "20" },
+      { label: "Year 2", math: "30 opening + 0 bought − 10 depreciation", result: "20" },
       { label: "Year 3", math: "20 − 10", result: "10" },
       { label: "Year 4", math: "10 − 10", result: "0: fully used up" },
       { label: "Total charged over the life", math: "4 × 10", result: "40, the cash paid on day one" }
     ], note: "Stop and explain: the equipment line rose by 30 in year one. Why is that two separate flows, not one? The first flow is 40 bought, with cash out on purchase day. The second is 10 depreciated, an expense with no cash." },
-    { type: "p", html: "Depreciation is a <b>non-cash charge</b>: it lowers profit, but no cash leaves when it is charged. On the balance sheet, the equipment sits at what it cost less all the depreciation charged so far. The depreciation charged so far is called <b>accumulated depreciation</b>. After year one, that gives 40 − 10 = 30. That leftover is its <b>book value</b>. Equipment, buildings and vehicles are grouped as <b>property, plant and equipment</b> (PP&E). PP&E is one main kind of <b>long-lived</b> asset: useful for more than a year. Long-lived is also called non-current or long-term." },
-    { type: "why", title: "Why is book value not what the asset would sell for?", html: "Because nobody asked a buyer. A dealer might pay 15 or 35 for BikeCo's equipment. The accounts say 30 either way. Long-lived assets are carried <i>mostly</i> at cost less depreciation. That is because accounts assume the business carries on using them, not selling them off. Two cases differ from this, and later lessons cover both. A few kinds are carried at current value. And an asset that clearly cannot earn back its book value is written down. Book value and sale price part ways for the whole company too. BikeCo's book equity, 107, is the owners' claim on what the books record. It is not what someone would pay for BikeCo." },
+    { type: "p", html: "Depreciation is a <b>non-cash charge</b>: it lowers profit, but no cash leaves when it is charged. On the balance sheet, the equipment sits at what it cost less all the depreciation charged so far. The depreciation charged so far is called <b>accumulated depreciation</b>. After year one, that gives 40 − 10 = 30. That leftover is its <b>book value</b>. Equipment, buildings and vehicles are grouped as <b>property, plant and equipment</b> (PP&E). PP&E is one main kind of <b>long-lived</b> asset: useful for more than a year. Long-lived is also called non-current or long-term.",
+      lines: ["bk.is.dep", "bk.bs.equip"],
+      hi: ["bk.bs.equip"] },
+    { type: "why", title: "Why is book value not what the asset would sell for?", html: "Because nobody asked a buyer. A dealer might pay 15 or 35 for BikeCo's equipment. The accounts say 30 either way. Long-lived assets are carried <i>mostly</i> at cost less depreciation. That is because accounts assume the business carries on using them, not selling them off. Two cases differ from this, and later lessons cover both. A few kinds are carried at current value. And an asset that clearly cannot earn back its book value is written down. Book value and sale price part ways for the whole company too. BikeCo's book equity, 107, is the owners' claim on what the books record. It is not what someone would pay for BikeCo.",
+      lines: ["bk.bs.equip", "bk.bs.te"],
+      hi: ["bk.bs.equip", "bk.bs.te"] },
     { type: "try",
       prompt: ["It is BikeCo's second year, and it adds a second machine to its workshop."],
       facts: ["The first machine cost 40, spread evenly over its four-year life.",
@@ -372,7 +379,9 @@ IBP.q({
       { label: "Net income", math: "6 − 1.50", result: "4.50 (was 12)" },
       { label: "Cost to the owners", math: "12 − 4.50 = 10 × (1 − 25%)", result: "7.50" }
     ], note: "So \"times one minus the tax rate\" is shorthand. A deductible cost of x costs the owners x minus the tax it saves: x − 25% of x. Here, as in most interview questions, the tax office's profit is taken to equal the accounts' profit. A later lesson covers when they differ." },
-    { type: "p", html: "One more name you will meet at once: <b>EBITDA</b> is operating profit before depreciation and amortization, 20 + 10 = 30 for BikeCo. It is a rough stand-in for the cash the operations produce, not cash flow. The EBITDA lesson builds it and explains why bankers use it." },
+    { type: "p", html: "One more name you will meet at once: <b>EBITDA</b> is operating profit before depreciation and amortization, 20 + 10 = 30 for BikeCo. It is a rough stand-in for the cash the operations produce, not cash flow. The EBITDA lesson builds it and explains why bankers use it.",
+      lines: ["bk.is.dep", "bk.is.ebit"],
+      hi: ["bk.is.dep", "bk.is.ebit"] },
     { type: "try",
       prompt: ["It is BikeCo's second year. Two of its costs go up."],
       facts: ["Last year: gross profit 50, operating profit 20, interest 4.",
@@ -471,7 +480,9 @@ IBP.q({
         { text: "The cash rose 101, so the profit was really 101. The 12 is just an accounting figure.", right: false,
           because: "Most of the 101 never had anything to do with profit: 100 came from owners buying shares and 40 from the bank. Borrowing or selling shares brings cash in but makes nobody better off, because a claim rises with it." }
       ] },
-    { type: "why", title: "Why isn't retained earnings cash?", html: "Because the two lists answer different questions. The \"has\" list says what BikeCo holds at year-end: cash 101, receivable 10, bikes 30, equipment 30, total 171. The claims list says whose it is. Others are owed 64: the bank 30, the supplier 20, the power company 2 and the prepaying customer 12. The owners' claim is 107, of which 7 is profit kept. No line on the claims list is a pile of cash. The owners' 107 is a claim on everything BikeCo has, after what it owes." },
+    { type: "why", title: "Why isn't retained earnings cash?", html: "Because the two lists answer different questions. The \"has\" list says what BikeCo holds at year-end: cash 101, receivable 10, bikes 30, equipment 30, total 171. The claims list says whose it is. Others are owed 64: the bank 30, the supplier 20, the power company 2 and the prepaying customer 12. The owners' claim is 107, of which 7 is profit kept. No line on the claims list is a pile of cash. The owners' 107 is a claim on everything BikeCo has, after what it owes.",
+      lines: ["bk.bs.cash", "bk.bs.rec", "bk.bs.inv", "bk.bs.equip", "bk.bs.ta", "bk.bs.tl", "bk.bs.re", "bk.bs.te"],
+      hi: ["bk.bs.cash", "bk.bs.re"] },
     { type: "example", title: "From profit to cash from running the business (C$ thousands)", lines: [
       { label: "Net income", math: "from the ladder", result: "12" },
       { label: "Put back depreciation: charged, no cash left this year", math: "", result: "+10" },
@@ -482,7 +493,8 @@ IBP.q({
       { label: "Plus deferred revenue: cash in, not yet earned", math: "0 to 12", result: "+12" },
       { label: "Cash from running the business", math: "12 + 10 − 10 − 30 + 20 + 2 + 12", result: "16" }
     ], note: "Counted directly, customers paid 40 + 50 + 12 = 102. BikeCo paid out 60 to the supplier, 18 of wages and rent, 4 of interest and 4 of tax: 86 in all. That leaves 102 − 86 = 16. Same answer." },
-    { type: "why", title: "Why does each correction have that sign?", html: "Start from profit and ask of each line: did cash move by the same amount? Depreciation lowered profit but moved no cash, so it goes back. Receivables are revenue not yet collected, so they come off. Bikes on the shelf took cash or credit without touching profit, so they come off. The part still owed to the supplier was not paid, so it goes back on. The electricity was expensed but not paid, and the prepaid 12 came in before it was revenue. Both go on.<br>Here is the rule, and it holds only if nothing else changed. <b>An asset rising used cash. A liability rising kept or brought cash in.</b>" },
+    { type: "why", title: "Why does each correction have that sign?", html: "Start from profit and ask of each line: did cash move by the same amount? Depreciation lowered profit but moved no cash, so it goes back. Receivables are revenue not yet collected, so they come off. Bikes on the shelf took cash or credit without touching profit, so they come off. The part still owed to the supplier was not paid, so it goes back on. The electricity was expensed but not paid, and the prepaid 12 came in before it was revenue. Both go on.<br>Here is the rule, and it holds only if nothing else changed. <b>An asset rising used cash. A liability rising kept or brought cash in.</b>",
+      lines: ["bk.cf.ni", "bk.cf.dep", "bk.cf.rec", "bk.cf.inv", "bk.cf.pay", "bk.cf.accr", "bk.cf.defrev"] },
     { type: "table", caption: "Every cash movement of the year, in three groups", head: ["Group", "What is in it", "BikeCo"], rows: [
       ["Running the business (operating)", "Profit corrected as above", "+16"],
       ["Long-lived assets (investing)", "Equipment bought", "−40"],

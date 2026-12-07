@@ -514,6 +514,150 @@ body:has(.focusbar:not([hidden])) .toast { bottom: calc(env(safe-area-inset-bott
 .burst .burst-btn { border-color: #fff; color: #fff; background: transparent; animation: rise .6s 1.1s both; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
+/* ---------- statements in view (docs/STATEMENTS.md) ----------
+   The strip: the few statement lines a block talks about, right above its text. A small hairline box
+   (the page's 11 px utility radius) in 14 px caption type with 12 px headings, so four lines take about
+   the height of five lines of body text. Values right-aligned in tabular figures; a total has a hairline
+   above it; the lines the sentence is about (hi) have a bold label and an accent value. The whole strip
+   is a button that opens the panel, so it presses like the app's other cards. */
+.stmt {
+  appearance: none; display: block; width: 100%; margin: 4px 0 10px; padding: 6px 12px 7px;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 11px;
+  font-size: 14px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 400; text-align: left; color: var(--ink);
+  cursor: pointer; transition: transform 0.12s;
+}
+.stmt:active { transform: scale(0.98); background: var(--panel2); }
+.stmt-body, .stmt-g, .stmt-r { display: block; }
+.stmt-g + .stmt-g { margin-top: 5px; }
+/* Group heading: "Balance sheet · 31 Dec 2025" on the left; the company and unit, once, on the right
+   (it drops under the heading when the two do not fit on one line). */
+.stmt-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; margin-bottom: 1px; font-size: 12px; line-height: 1.35; letter-spacing: 0; color: var(--muted); }
+.stmt-vt { font-weight: 600; }
+.stmt-co { margin-left: auto; }
+/* One line: the label takes what is left and wraps; the value never wraps or moves off the box. */
+.stmt-r { display: flex; align-items: baseline; gap: 12px; padding: 1px 0; }
+.stmt-l { flex: 1 1 auto; overflow-wrap: anywhere; color: var(--soft); }
+.stmt-v { flex: none; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+.stmt-r.ind .stmt-l { padding-left: 12px; }
+.stmt-r.tot { border-top: 1px solid var(--rule); margin-top: 2px; padding-top: 2px; }
+.stmt-r.hi .stmt-l { font-weight: 600; color: var(--ink); }
+.stmt-r.hi .stmt-v { font-weight: 600; color: var(--accent); }
+/* Where it sits: under a block's title or label, above its text. A paragraph has no box, so it shares a
+   plain wrapper with its strip. */
+.b-lines { margin: 14px 0; }
+.b-lines > .stmt { margin: 0 0 8px; }
+.b-lines > .b-p { margin: 0; }
+.why .stmt { margin: 6px 0 8px; }
+.steps-head + .stmt { margin: 8px 0 4px; }
+.steps-body .stmt { margin: 2px 0 8px; }
+.tbl figcaption + .stmt { margin-top: 0; }
+.ex-title + .stmt { margin: 2px 0 8px; }
+
+/* The pinned button: a slim frosted bar above the tab bar (and above the focus timer's line when that
+   shows), with one small blue text button. The page gets the bar's height as extra bottom padding, so
+   the last lines can always be scrolled clear of it. */
+.stmtbar {
+  position: fixed; left: 0; right: 0; z-index: 29;
+  bottom: calc(env(safe-area-inset-bottom) + var(--tab-h));
+  height: 38px; display: flex; align-items: center;
+  padding: 0 calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px);
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid var(--rule);
+}
+body:has(.focusbar:not([hidden])) .stmtbar { bottom: calc(env(safe-area-inset-bottom) + var(--tab-h) + 30px); }
+.stmtbar-btn {
+  appearance: none; display: inline-flex; align-items: center; gap: 6px; height: 38px; max-width: 100%;
+  padding: 0 8px; border: 0; background: none; color: var(--accent); font-size: 15px; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform 0.12s;
+}
+.stmtbar-btn:active { transform: scale(0.95); }
+.stmtbar-i { display: inline-flex; flex: none; }
+.stmtbar-i svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.stmtbar-t { overflow: hidden; text-overflow: ellipsis; }
+.view.screen-q.has-stmtbar { padding-bottom: calc(env(safe-area-inset-bottom) + var(--tab-h) + 30px + 38px + 28px); }
+body:has(.stmtbar) .toast { bottom: calc(env(safe-area-inset-bottom) + var(--tab-h) + 30px + 38px + 12px); }
+
+/* The panel: a sheet that slides up over the lesson, leaving its top edge in sight above a dimmed page.
+   Same typography as the strip but roomier (15 px lines), so the full statement reads as a statement.
+   Lines from the strip are tinted; its hi lines are also bold with an accent value. */
+html.sp-locked { overflow: hidden; }
+.sp { position: fixed; inset: 0; z-index: 55; }
+.sp-dim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.32); opacity: 0; transition: opacity 0.3s; }
+.sp.open .sp-dim { opacity: 1; }
+.sp-sheet {
+  position: absolute; left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 52px);
+  max-width: 640px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--rule); border-bottom: 0; border-radius: 18px 18px 0 0;
+  transform: translateY(100%); transition: transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  outline: none; overflow: hidden;
+}
+.sp.open .sp-sheet { transform: none; }
+.sp-sheet.dragging, .sp-dim.dragging { transition: none; }
+.sp-grab { flex: none; width: 36px; height: 5px; border-radius: 3px; background: var(--none); margin: 6px auto 0; }
+.sp-head { flex: none; display: flex; align-items: flex-start; gap: 12px; padding: 8px 12px 10px 20px; }
+.sp-titles { flex: 1; }
+.sp-title { font-size: 21px; line-height: 1.19; }
+.sp-unit { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.sp-close {
+  appearance: none; position: relative; flex: none; width: 30px; height: 30px; margin-top: 2px; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; background: var(--panel2); color: var(--muted); cursor: pointer;
+}
+.sp-close::after { content: ""; position: absolute; inset: -7px; } /* 44px touch target */
+.sp-close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+/* Tabs and the two-way date toggle: one segmented control each, equal segments, never wider than the sheet. */
+.sp-tabs, .sp-switch { flex: none; display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 2px; margin: 0 16px 8px; padding: 2px; border-radius: 9px; background: var(--panel2); }
+.sp-tab, .sp-sw {
+  appearance: none; position: relative; min-height: 32px; padding: 4px 2px; border: 1px solid transparent; border-radius: 7px;
+  background: none; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.2; cursor: pointer;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sp-sw { font-weight: 400; }
+.sp-tab.on, .sp-sw.on { background: var(--panel); border-color: var(--rule); }
+.sp-dot { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; background: var(--accent); vertical-align: 2px; }
+/* On a tab the dot sits in the corner, so it never pushes the label onto a second line. */
+.sp-tab .sp-dot { position: absolute; top: 4px; right: 4px; margin: 0; }
+.sp-body { position: relative; flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 4px 20px 20px; }
+.sp-vh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 6px 0 6px; }
+.sp-vt { font-size: 17px; }
+.sp-when { font-size: 14px; color: var(--muted); }
+.sp-vnote { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.sp-rows { font-size: 15px; line-height: 1.35; }
+.sp-r { display: flex; align-items: baseline; gap: 14px; padding: 6px 8px; margin: 0 -8px; }
+.sp-l { flex: 1 1 auto; overflow-wrap: anywhere; color: var(--soft); }
+.sp-note { display: block; font-size: 13px; color: var(--muted); }
+.sp-v { flex: none; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.sp-r.ind .sp-l { padding-left: 14px; }
+.sp-r.tot { border-top: 1px solid var(--rule); }
+.sp-r.tot .sp-l, .sp-r.tot .sp-v { font-weight: 600; color: var(--ink); }
+/* Tinted lines next to each other form one band, rounded only at its two ends. */
+.sp-r.on { background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 8px; }
+.sp-r.on + .sp-r.on { border-top-left-radius: 0; border-top-right-radius: 0; }
+.sp-r.on:has(+ .sp-r.on) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.sp-r.on .sp-v { color: var(--accent); }
+.sp-r.hi .sp-l { font-weight: 600; color: var(--ink); }
+.sp-r.hi .sp-v { font-weight: 600; }
+/* The stepper through many views of one kind, at the foot of the sheet, in thumb reach. */
+.sp-step {
+  flex: none; display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 8px;
+  padding: 6px 12px calc(env(safe-area-inset-bottom) + 8px); border-top: 1px solid var(--rule); background: var(--panel);
+}
+.sp-arrow {
+  appearance: none; width: 44px; height: 44px; padding: 0 0 3px; border: 1px solid var(--accent); border-radius: 50%;
+  background: none; color: var(--accent); font-size: 26px; line-height: 1; cursor: pointer; transition: transform 0.12s;
+}
+.sp-arrow:active { transform: scale(0.95); }
+.sp-arrow[disabled] { opacity: 0.35; cursor: default; transform: none; }
+.sp-step-mid { display: flex; flex-direction: column; align-items: center; text-align: center; min-height: 44px; justify-content: center; }
+.sp-step-when { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.sp-step-note { font-size: 13px; color: var(--soft); line-height: 1.3; }
+.sp-step-n { display: flex; align-items: baseline; gap: 10px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 1px; }
+/* "Year-end": the jump to the main view, a small text button with a 44 px touch target. */
+.sp-jump { appearance: none; position: relative; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; cursor: pointer; }
+.sp-jump::after { content: ""; position: absolute; inset: -14px -10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sp-dim { background: rgba(0, 0, 0, 0.55); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .think-track i { animation: none; }

@@ -4,7 +4,9 @@
 // What it does, and why:
 // 1. Finds the content files that are ready. A file in content/ counts only when its last non-empty line
 //    is exactly "// FILE-COMPLETE" (content/00-core.js, the topic list, always counts). This lets writers
-//    save half-finished files without them reaching the phone.
+//    save half-finished files without them reaching the phone. The statements file,
+//    content/00-statements.js, is a content file like the others: linked right after 00-core.js and
+//    saved for offline use in sw.js once it is complete.
 // 2. Rewrites the <script> tags between <!-- content:start --> and <!-- content:end --> in index.html:
 //    engine.js and tools.js first (only if they exist), then the ready content files in filename order.
 //    tools.css is linked between <!-- styles:start --> and <!-- styles:end --> the same way. A file that
@@ -27,11 +29,16 @@ function isComplete(file) {
 }
 
 // Filename order is load order, and the two-digit prefixes are the path: 00-core.js (the topics) first,
-// then the Foundations files 01-foundations-a/b/c.js, then 10-accounting.js and the interview topics.
+// then 00-statements.js (the example companies' statements, docs/STATEMENTS.md), then the Foundations
+// files 01-foundations-a/b/c.js, then 10-accounting.js and the interview topics.
 // Plain sort() compares character by character, so "00-" < "01-" < "02-" < "03-" < "10-" holds.
-// 00-core.js is still put first explicitly: every other file's questions need its topics registered.
+// The first two are still put first explicitly: every other file's questions need the topics
+// registered, and their `lines` point into the statements. Like any content file, 00-statements.js is
+// linked only once its last line is "// FILE-COMPLETE".
+const FIRST = ["00-core.js", "00-statements.js"];
+const rank = (f) => (FIRST.indexOf(f) < 0 ? FIRST.length : FIRST.indexOf(f));
 const all = fs.readdirSync(path.join(ROOT, "content")).filter((f) => f.endsWith(".js")).sort()
-  .sort((a, b) => (b === "00-core.js") - (a === "00-core.js"));
+  .sort((a, b) => rank(a) - rank(b));
 const ready = [];
 const waiting = [];
 for (const f of all) {

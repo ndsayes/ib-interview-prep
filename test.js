@@ -23,7 +23,17 @@
 //     warning, because the question it points at may simply not be written yet), never as an error
 //   - arithmetic: every `checks` expression is recomputed and must match `expect` within 0.006 (or `tol`);
 //     a page that shows worked numbers must have at least one check
-//   - integration: index.html links every finished content file (otherwise run tools/sync-content.js)
+//   - statements (docs/STATEMENTS.md section 6): content/00-statements.js is well formed (ids unique and
+//     lowercase, kinds known, every value a number), every `sum` adds up within 0.006, and every balance
+//     view ties through its `sum` lines; every `lines` / `hi` reference in a lesson resolves, and `hi` is
+//     part of `lines` and `refs` (`refs`: a synonym, and the only form on an `example`, whose `lines` are
+//     its rows); `noStrip`, if given, is a non-empty reason. Warnings: more than eight references on one
+//     block; and the "assumes memory" lint, printed in its own section grouped by lesson (a block in a
+//     lesson that uses a company whose text cites two or more of that company's figures, with no
+//     references, no `noStrip`, and not itself a table or example). With --lint-figures, also a number
+//     printed right after a tagged line's own label that disagrees with the file (opt-in: noisy).
+//   - integration: index.html links every finished content file (otherwise run tools/sync-content.js),
+//     with the statements file straight after content/00-core.js
 //   - the finance engine: if engine.js exports functions and test-engine.js exists, its checks run too
 // Messages name the question and the field. Exit code 1 on any error.
 "use strict";
@@ -47,6 +57,7 @@ const isComplete = (text) => {
 
 const topics = [];
 const qs = []; // { def, file }
+const companies = []; // { def, file }: what content/00-statements.js registers
 const loaded = [];
 const skipped = [];
 for (const f of files) {
@@ -61,6 +72,7 @@ for (const f of files) {
   const IBP = {
     topic: (x) => topics.push({ def: x, file: rel }),
     q: (x) => qs.push({ def: x, file: rel }),
+    company: (x) => companies.push({ def: x, file: rel }),
     tools: {},
   };
   try {
@@ -131,12 +143,16 @@ function checkHtml(where, s) {
   // Belt and braces: an event handler or style inside any tag, or a javascript: address anywhere.
   if (/<[^>]*\b(on\w+|style)\s*=/i.test(s) || /javascript:/i.test(s)) err(where, "event handler, style or script text found");
 }
-// Every string anywhere inside a value (for the HTML check and the number scan).
+// Every string anywhere inside a value (for the HTML check and the number scan). Statement references
+// (`lines` as a list of "company.view.line" strings, `refs`, and `hi`) are ids, not text, so they are left out,
+// and so is `noStrip` (a reviewer's note, never shown);
+// an example block's `lines` (a list of objects: its own rows) is text and stays in.
+const isRefList = (k, x) => ((k === "hi" || k === "refs") && isArr(x)) || (k === "lines" && isArr(x) && x.every((r) => typeof r === "string")) || k === "noStrip";
 function strings(v, out) {
   out = out || [];
   if (typeof v === "string") out.push(v);
   else if (isArr(v)) v.forEach((x) => strings(x, out));
-  else if (v && typeof v === "object") Object.keys(v).forEach((k) => strings(v[k], out));
+  else if (v && typeof v === "object") Object.keys(v).forEach((k) => { if (!isRefList(k, v[k])) strings(v[k], out); });
   return out;
 }
 function wordCount(arr) {
@@ -336,6 +352,9 @@ for (const { def: q, file } of qs) {
         hasExample = true;
         if (!isStr(b.title)) err(w2, "needs a title");
         if (!isArr(b.lines) || !b.lines.length) err(w2, "needs lines");
+        // An example's `lines` are its own rows; statement references go on the block before it
+        // (docs/STATEMENTS.md section 4).
+        else if (b.lines.some((l) => typeof l === "string")) err(w2, "references on an example block replace its rows (an example's lines are { label, math, result } rows; tag the block before it instead)");
         else b.lines.forEach((l, k) => {
           if (!l || typeof l !== "object") err(`${w2} line ${k + 1}`, "must be an object");
           else if (!isStr(l.label) && !isStr(l.math)) err(`${w2} line ${k + 1}`, "needs a label or math");
@@ -438,10 +457,251 @@ for (const { def: q, file } of qs) {
   for (const u of q.unlocks) if (isStr(u) && u !== q.id && !ids[u]) warn(`${file} ${q.id}`, `unlocks ${u}, which does not exist (yet); the page leaves it out`);
 }
 
+// ---------- statements (docs/STATEMENTS.md sections 3 and 6) ----------
+// content/00-statements.js registers each example company with IBP.company(). Checked here: the shape
+// (ids short lowercase letters and digits, unique per company / view; a known kind; a number for every
+// value), that every `sum` adds up within 0.006, and that every balance view ties: its top-level totals
+// (sum lines not inside another sum; in this file "ta" and "tle") must have one equal to the rest added
+// together, i.e. what the company has = the claims on it.
+const STMT_KINDS = ["income", "balance", "cash", "facts"];
+const STMT_ID = /^[a-z0-9]+$/;
+const LINE_KEYS = new Set(["id", "label", "value", "total", "indent", "show", "note", "sum"]);
+const co = {}; // company id -> { def, file, views: { view id -> { view, lines: { line id -> line } } } }
+for (const { def, file } of companies) {
+  const w = `${file} company ${def && def.id}`;
+  if (!def || typeof def !== "object") { err(file, "IBP.company() called without an object"); continue; }
+  if (!isStr(def.id) || !STMT_ID.test(def.id)) { err(w, "id must be short lowercase letters and digits"); continue; }
+  if (co[def.id]) { err(w, "company id is used twice"); continue; }
+  if (!isStr(def.name)) err(w, "needs a name");
+  if (!isStr(def.unit)) err(w, "needs a unit");
+  const c = (co[def.id] = { def, file, views: {} });
+  if (!isArr(def.views) || !def.views.length) { err(w, "needs a non-empty views list"); continue; }
+  def.views.forEach((v, k) => {
+    const wv = `${w} view ${v && v.id ? v.id : "#" + (k + 1)}`;
+    if (!v || typeof v !== "object") { err(wv, "must be an object"); return; }
+    if (!isStr(v.id) || !STMT_ID.test(v.id)) { err(wv, "id must be lowercase letters and digits"); return; }
+    if (c.views[v.id]) { err(wv, "view id is used twice"); return; }
+    if (!STMT_KINDS.includes(v.kind)) err(wv, `kind "${v.kind}" is not one of ${STMT_KINDS.join(", ")}`);
+    if (!isStr(v.title)) err(wv, "needs a title");
+    if (!isStr(v.when)) err(wv, "needs when");
+    if (v.note != null && !isStr(v.note)) err(wv, "note, if given, must be a non-empty string");
+    const lines = {};
+    c.views[v.id] = { view: v, lines };
+    if (!isArr(v.lines) || !v.lines.length) { err(wv, "needs a non-empty lines list"); return; }
+    v.lines.forEach((l, j) => {
+      const wl = `${wv} line ${l && l.id ? l.id : "#" + (j + 1)}`;
+      if (!l || typeof l !== "object") { err(wl, "must be an object"); return; }
+      if (!isStr(l.id) || !STMT_ID.test(l.id)) { err(wl, "id must be lowercase letters and digits"); return; }
+      if (lines[l.id]) { err(wl, "line id is used twice in this view"); return; }
+      lines[l.id] = l;
+      for (const key of Object.keys(l)) if (!LINE_KEYS.has(key)) err(wl, `unknown field "${key}"`);
+      if (!isStr(l.label)) err(wl, "needs a label");
+      if (typeof l.value !== "number" || !isFinite(l.value)) err(wl, "value must be a number");
+      if (l.total != null && typeof l.total !== "boolean") err(wl, "total must be true or false");
+      if (l.indent != null && l.indent !== 0 && l.indent !== 1) err(wl, "indent must be 0 or 1");
+      if (l.show != null && !isStr(l.show)) err(wl, "show, if given, must be a non-empty string");
+      if (l.note != null && !isStr(l.note)) err(wl, "note, if given, must be a non-empty string");
+      else if (l.note != null && words(l.note) > 8) warn(wl, `note has ${words(l.note)} words (at most 8)`);
+      if (l.sum != null && !(isArr(l.sum) && l.sum.length && l.sum.every(isStr))) err(wl, "sum must be a non-empty list of line ids");
+    });
+    // Every sum, recomputed.
+    for (const l of Object.values(lines)) {
+      if (!isArr(l.sum) || typeof l.value !== "number") continue;
+      let t = 0, ok = true;
+      for (const id of l.sum) {
+        const x = lines[id];
+        if (!x || x === l) { err(`${wv} line ${l.id}`, `sum names "${id}", which is not another line of this view`); ok = false; }
+        else if (typeof x.value === "number") t += x.value;
+      }
+      if (ok && Math.abs(t - l.value) > 0.006) err(`${wv} line ${l.id}`, `sum ${l.sum.join(" + ")} = ${+t.toFixed(6)}, but value is ${l.value}`);
+    }
+    if (v.kind === "balance") checkTie(wv, lines);
+  });
+}
+function checkTie(w, lines) {
+  const all = Object.values(lines);
+  const sums = all.filter((l) => isArr(l.sum));
+  const inside = new Set();
+  sums.forEach((l) => l.sum.forEach((id) => inside.add(id)));
+  const top = sums.filter((l) => !inside.has(l.id));
+  if (top.length < 2) { err(w, "a balance view needs a total for each side, with `sum` (ta and tle), so the tie can be checked"); return; }
+  const total = top.reduce((t, l) => t + (typeof l.value === "number" ? l.value : NaN), 0);
+  if (!top.some((l) => Math.abs(2 * l.value - total) <= 0.006)) err(w, `does not balance: its totals ${top.map((l) => l.id + " " + l.value).join(", ")} do not tie`);
+  for (const l of all) if (!isArr(l.sum) && !inside.has(l.id)) warn(w, `line ${l.id} is in no total, so the balance check does not cover it`);
+}
+// A reference "company.view.line" to { c, v, l }, or a reason it does not resolve.
+function resolveStmt(ref) {
+  if (typeof ref !== "string") return { why: "is not a string" };
+  const p = ref.split(".");
+  if (p.length !== 3) return { why: "must be company.view.line" };
+  if (!companies.length) return { why: "no statements file is loaded (content/00-statements.js missing or not complete)" };
+  const c = co[p[0]];
+  if (!c) return { why: `no company "${p[0]}"` };
+  const v = c.views[p[1]];
+  if (!v) return { why: `company ${p[0]} has no view "${p[1]}"` };
+  const l = v.lines[p[2]];
+  if (!l) return { why: `view ${p[0]}.${p[1]} has no line "${p[2]}"` };
+  return { c, v, l, cid: p[0] };
+}
+// The references of one block or step: `lines`, plus `refs` (a synonym, merged after `lines`). On an
+// `example` block `lines` are its rows, so only `refs` counts there (docs/STATEMENTS.md section 4).
+const refsOf = (b, isExample) => (isExample || !isArr(b.lines) ? [] : b.lines).concat(isArr(b.refs) ? b.refs : []);
+// `lines` / `refs` / `hi` on one block or step: each list, when given, is a non-empty list; every entry
+// resolves; no repeats; `hi` is part of `lines` and `refs`; at most eight references (a warning: the
+// block is doing too much). Returns the resolved references.
+function checkRefs(w, holder, isExample) {
+  const out = [];
+  if (!isExample && holder.lines != null && (!isArr(holder.lines) || !holder.lines.length)) { err(w, "lines must be a non-empty list of references (company.view.line)"); return out; }
+  if (holder.refs != null && (!isArr(holder.refs) || !holder.refs.length)) { err(w, "refs, if given, must be a non-empty list of references (company.view.line)"); return out; }
+  if (holder.hi != null && (!isArr(holder.hi) || !holder.hi.length)) err(w, "hi, if given, must be a non-empty list of references");
+  const list = refsOf(holder, isExample);
+  if (holder.hi != null && !list.length) { err(w, isExample ? "has hi but no refs" : "has hi but no lines"); return out; }
+  if (!list.length) return out;
+  const seen = new Set();
+  list.forEach((ref) => {
+    const r = resolveStmt(ref);
+    if (r.why) err(w, `reference ${JSON.stringify(ref)} does not resolve: ${r.why}`);
+    else out.push(Object.assign({ key: ref }, r));
+    if (seen.has(ref)) warn(w, `lists ${ref} twice`);
+    seen.add(ref);
+  });
+  if (list.length > 8) warn(w, `has ${list.length} lines (more than eight: tag the ones that carry the argument)`);
+  if (isArr(holder.hi)) holder.hi.forEach((ref) => {
+    const r = resolveStmt(ref);
+    if (r.why) err(w, `hi entry ${JSON.stringify(ref)} does not resolve: ${r.why}`);
+    else if (!seen.has(ref)) err(w, `hi entry ${ref} is not in ${isExample ? "refs" : "lines"}`);
+  });
+  return out;
+}
+
+// Numbers in a piece of text, for the two number checks below: [{ n, pct }] in order. A number is
+// digits with an optional thousands comma group and decimals, not glued to a letter or digit before it
+// (so "Q3", "e5" and ids do not count); pct when a % follows. Tags are removed and entities spelled out.
+function numbersIn(s) {
+  const t = plainText(String(s)).replace(/&minus;/g, "−");
+  const out = [];
+  const re = /(^|[^A-Za-z0-9.])(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(\s*%|x\b)?/g;
+  let m;
+  // pct is the number's kind: "%" for a percentage, "x" for a multiple ("10.33x"), "" for a plain number.
+  while ((m = re.exec(t))) out.push({ n: Number(m[2].replace(/,/g, "") + (m[3] || "")), pct: m[4] ? m[4].trim() : "", dec: !!m[3], at: m.index + m[1].length, end: re.lastIndex });
+  return out;
+}
+// The figures a line stands for: its value (as a plain number, or as a percentage when its `show` is
+// one) and any number written in its `show` ("C$15.00" -> 15, "20 million" -> 20, "9.51%" -> 9.51 %).
+function lineFigures(l) {
+  const out = [];
+  const show = typeof l.show === "string" ? l.show : "";
+  const kind = /%/.test(show) ? "%" : /\dx\b/.test(show) ? "x" : "";
+  if (typeof l.value === "number") out.push({ n: Math.abs(l.value), pct: kind });
+  numbersIn(show).forEach((x) => out.push({ n: x.n, pct: x.pct }));
+  return out;
+}
+const sameNum = (a, b) => Math.abs(a - b) < 1e-9;
+
+// Opt-in (node test.js --lint-figures), because on real lessons it also catches what-ifs and sums
+// ("Diluted shares = 20 + 0.333", "PP&E −10" in a scenario):
+// Warning: a tagged block prints a number right after one of its lines' own labels ("cash 25.25",
+// "net income of 15.75") that is not that line's figure. Only the number straight after the label
+// counts (optionally after "of", "is", "was", "at", ":", "=", "C$", on the same line of text: the
+// strings of a block are joined with line breaks), to stay quiet about anything else.
+const LINT_FIGURES = process.argv.includes("--lint-figures");
+function checkLabelNumbers(w, text, refs) {
+  if (!LINT_FIGURES) return;
+  const t = plainText(text).replace(/&minus;/g, "−");
+  const byLabel = {};
+  refs.forEach((r) => { const k = String(r.l.label).toLowerCase(); (byLabel[k] = byLabel[k] || []).push(r); });
+  for (const label of Object.keys(byLabel)) {
+    const esc = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("(^|[^a-z])" + esc + "[ \u00a0]*(?:(?:of|is|was|at)[ \u00a0]+|[:=][ \u00a0]*)?(?:C\\$)?([−-])?(\\d[\\d,]*(?:\\.\\d+)?)(\\s*%|x\\b)?", "gi");
+    let m;
+    while ((m = re.exec(t))) {
+      const n = Number(m[3].replace(/,/g, "")), pct = m[4] ? m[4].trim() : "";
+      if (/^(19|20)\d\d$/.test(m[3])) continue; // "revenue 2026": a year, not a figure
+      const ok = byLabel[label].some((r) => lineFigures(r.l).some((f) => f.pct === pct && sameNum(f.n, n)));
+      if (!ok) warn(w, `prints "${m[0].replace(/^[^A-Za-z]/, "").trim()}" but ${byLabel[label].map((r) => r.key + " is " + (r.l.show || r.l.value)).join(", ")}`);
+    }
+  }
+}
+
+// The "assumes memory" lint (docs/STATEMENTS.md section 6): a block in a lesson that uses a company
+// (its references point at it, or its text names it), whose own text cites two or more of that
+// company's figures, with no `lines`, and that is not a table or example (which show their figures
+// themselves). Steps are judged one by one unless the block itself has `lines`.
+// Kept conservative: 0, 1 and 2 and years (1900 to 2099) are ignored; a number matches a figure exactly
+// (25.25 is not 25.2 or 25); a percentage matches only a percentage line; a try block's own `facts`
+// (figures it states as given) are not scanned.
+const lint = []; // { lesson, file, company, where, nums }
+const companyFigures = {};
+for (const id of Object.keys(co)) {
+  const figs = [];
+  for (const v of Object.values(co[id].views)) for (const l of Object.values(v.lines)) lineFigures(l).forEach((f) => figs.push(f));
+  companyFigures[id] = figs;
+}
+function citedFigures(text, cid) {
+  const found = [];
+  for (const x of numbersIn(text)) {
+    if (!x.pct && !x.dec && (x.n <= 2 || (x.n >= 1900 && x.n <= 2099))) continue;
+    if (companyFigures[cid].some((f) => f.pct === x.pct && sameNum(f.n, x.n)) && !found.some((y) => y.pct === x.pct && sameNum(y.n, x.n))) found.push(x);
+  }
+  return found;
+}
+// A block's text for the number checks, without its references, tool settings, steps (judged one by
+// one) or a try's facts; a list number opening a string ("4. Capital spending") is not a figure.
+const noEnum = (list) => list.map((x) => x.replace(/^\s*\d{1,2}[.)]\s+/, "")).join("\n");
+const blockText = (b) => {
+  const { type: _t, lines: _l, refs: _r, hi: _h, noStrip: _n, id: _i, preset: _p, facts: _f, steps: _s, ...rest } = b;
+  return noEnum(strings(rest).concat(b.type === "example" ? strings(b.lines) : [])); // an example's rows are text
+};
+
+for (const { def: q, file } of qs) {
+  if (!q || !isArr(q.learn)) continue;
+  const where = `${file} ${q.id}`;
+  const used = new Set();
+  // references: resolve them all (errors), and note the companies they point at
+  q.learn.forEach((b, i) => {
+    if (!b || typeof b !== "object") return;
+    const w = `${where} learn[${i}] (${b.type})`;
+    if (b.noStrip != null && !isStr(b.noStrip)) err(w, "noStrip, if given, must be a short non-empty reason why the block needs no strip");
+    const refs = checkRefs(w, b, b.type === "example");
+    refs.forEach((r) => used.add(r.cid));
+    if (refs.length) checkLabelNumbers(w, blockText(b), refs);
+    if (b.type === "steps" && isArr(b.steps)) b.steps.forEach((s, k) => {
+      if (!s || typeof s !== "object") return;
+      if (s.noStrip != null && !isStr(s.noStrip)) err(`${w} step ${k + 1}`, "noStrip, if given, must be a short non-empty reason");
+      const sr = checkRefs(`${w} step ${k + 1}`, s, false);
+      sr.forEach((r) => used.add(r.cid));
+      const all = sr.concat(refs);
+      if (all.length) checkLabelNumbers(`${w} step ${k + 1}`, noEnum(strings([s.title, s.html])), all);
+    });
+  });
+  // the lint
+  const text = strings(q.learn).join(" ");
+  for (const cid of Object.keys(co)) {
+    const named = new RegExp("\\b" + String(co[cid].def.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(plainText(text));
+    if (!used.has(cid) && !named) continue;
+    q.learn.forEach((b, i) => {
+      // Tables and examples show their figures themselves (an example tagged with refs is tagged too).
+      // A block marked `noStrip: "reason"` has been looked at and needs none (it restates its figures,
+      // or they are its own made-up numbers): reviewed, so quiet.
+      if (!b || typeof b !== "object" || b.type === "table" || b.type === "example" || refsOf(b, false).length || isStr(b.noStrip)) return;
+      const flag = (sub, s) => { const nums = citedFigures(s, cid); if (nums.length >= 2) lint.push({ lesson: q.id, file, company: co[cid].def.name, where: `learn[${i}] ${b.type}${sub}`, nums: nums.map((x) => x.n + x.pct) }); };
+      if (b.type === "steps" && isArr(b.steps)) b.steps.forEach((s, k) => { if (s && !refsOf(s, false).length && !isStr(s.noStrip)) flag(` step ${k + 1}`, noEnum(strings([s.title, s.html]))); });
+      else flag("", blockText(b));
+    });
+  }
+}
+
 // ---------- integration: index.html links every finished file ----------
 try {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   for (const f of loaded) if (html.indexOf(`src="${f}`) < 0) err("index.html", `does not load ${f}: run node tools/sync-content.js`);
+  // The statements must be registered before any lesson draws a strip: straight after 00-core.js.
+  const STMT = "content/00-statements.js";
+  if (loaded.includes(STMT) && html.indexOf(`src="${STMT}`) >= 0) {
+    const at = html.indexOf(`src="${STMT}`);
+    const late = loaded.filter((f) => f !== STMT && f !== "content/00-core.js" && html.indexOf(`src="${f}`) >= 0 && html.indexOf(`src="${f}`) < at);
+    if (html.indexOf('src="content/00-core.js') > at || late.length) err("index.html", `${STMT} must load right after content/00-core.js, before the lessons: run node tools/sync-content.js`);
+  }
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
   for (const f of loaded) if (sw.indexOf(`'${f}'`) < 0) err("sw.js", `does not save ${f} for offline: run node tools/sync-content.js`);
 } catch (e) {
@@ -485,6 +745,25 @@ for (const k of Object.keys(positions)) {
   list.forEach((x) => (c[x.pos] = (c[x.pos] || 0) + 1));
   if (list.length) console.log(`Right answer shown at, ${k} (${list.length}): ` + Object.keys(c).sort().map((p) => `position ${p}: ${c[p]}`).join(", "));
 }
+// Statements: what loaded, and how much of the lessons points at it.
+{
+  const refCount = qs.reduce((n, { def: q }) => n + ((q && q.learn) || []).reduce((m, b) => m + (b && refsOf(b, b.type === "example").length ? 1 : 0) + (b && isArr(b.steps) ? b.steps.filter((s) => s && refsOf(s, false).length).length : 0), 0), 0);
+  console.log(companies.length
+    ? `Statements: ${Object.keys(co).map((id) => `${co[id].def.name} (${id}, ${Object.keys(co[id].views).length} views)`).join(", ")}; ${refCount} block(s) or step(s) carry references`
+    : "Statements: no statements file loaded (content/00-statements.js missing or not complete)");
+}
+// The "assumes memory" lint, grouped by lesson so a tagger can work through one lesson at a time.
+if (!companies.length) console.log("Assumes-memory lint: skipped (no statements file)");
+else if (lint.length) {
+  const by = {};
+  lint.forEach((x) => (by[x.lesson] = by[x.lesson] || []).push(x));
+  console.log(`\nAssumes memory (warning): blocks that cite 2+ statement figures with no references and no noStrip, by lesson:`);
+  for (const id of Object.keys(by)) {
+    console.log(`  ${by[id][0].file} ${id}: ${by[id].length}`);
+    by[id].forEach((x) => console.log(`      ${x.where} (${x.company}: ${x.nums.join(", ")})`));
+  }
+  console.log(`Assumes memory: ${lint.length} block(s) or step(s) in ${Object.keys(by).length} lesson(s)`);
+} else console.log("Assumes memory: none");
 if (warnings.length) {
   console.log(`\n${warnings.length} warning(s):`);
   warnings.forEach((w) => console.log("  - " + w));

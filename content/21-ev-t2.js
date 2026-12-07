@@ -82,7 +82,7 @@ IBP.q({
       { label: "EV / EBITDA, wrong", math: "350 ÷ 35", result: "10.0x" },
       { label: "+ Non-controlling interest", math: "0.2 × 50", result: "10" },
       { label: "EV / EBITDA, right", math: "360 ÷ 35", result: "10.29x" }
-    ], note: "Check: Northfield's own business (310) plus the whole subsidiary (50) is 360. Without the outsiders' 10 the multiple is understated." },
+    ], note: "Check: Northfield's own business (310) plus the whole subsidiary (50) is 360. Without the outsiders' 10 the multiple is understated.", refs: ["nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev", "nf.mk.ebitda"], hi: ["nf.mk.ev", "nf.mk.ebitda"] },
     { type: "why", title: "Why add non-controlling interest?", html: "Consistency. The bottom of EV/EBITDA includes 100% of the subsidiary's profit, but the share price only reflects the 80% the company owns. To match, the top must include the outsiders' 20% too. In practice it is often taken at its balance-sheet value, because the outsiders' stake rarely has a market price." },
     { type: "why", title: "Why add preferred shares?", html: "<b>Preferred shares</b> are paid before ordinary shareholders, usually with a fixed dividend, and are often redeemed at a set amount. That is how debt behaves. Their dividends are paid out of the same profits EBITDA measures, so preferred holders share in it, and a buyer of the whole company has to pay them out. So they are added, like debt." },
     { type: "p", html: "The mirror image: a stake in a company you <b>don't</b> control (an <b>associate</b>, often 20% to 50% owned) is <b>subtracted</b>. It is accounted for with the <b>equity method</b>: you report only your share of its profit, as one line that usually sits below EBITDA. So its value is in your share price, but its EBITDA is not in yours." },
@@ -146,13 +146,13 @@ IBP.q({
       { label: "Debt", math: "added in the bridge", result: "+100" },
       { label: "Cash", math: "subtracted in the bridge", result: "+100" },
       { label: "Enterprise value", math: "0 + 100 − 100", result: "+0" }
-    ], note: "Northfield borrowing C$20M: 300 + 70 − 60 = 310, unchanged." },
+    ], note: "Northfield borrowing C$20M: debt 50 + 20 = 70 and cash 40 + 20 = 60, so 300 + 70 − 60 = 310, unchanged.", refs: ["nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev"], hi: ["nf.mk.debt", "nf.mk.cash"] },
     { type: "example", title: "Case 2: sell $100 of new shares at the market price", lines: [
       { label: "Equity value", math: "more shares at the same price", result: "+100" },
       { label: "Debt", math: "unchanged", result: "+0" },
       { label: "Cash", math: "subtracted in the bridge", result: "+100" },
       { label: "Enterprise value", math: "100 + 0 − 100", result: "+0" }
-    ], note: "Northfield selling 2M shares at C$15: equity value 22 × 15 = 330; 330 + 50 − 70 = 310, unchanged." },
+    ], note: "Northfield selling 2M shares at C$15 raises C$30M, so cash goes from 40 to 70: equity value 22 × 15 = 330; 330 + 50 − 70 = 310, unchanged.", refs: ["nf.mk.price", "nf.mk.shares", "nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev"], hi: ["nf.mk.eqv", "nf.mk.cash"] },
     { type: "why", title: "Why doesn't enterprise value move?", html: "Enterprise value measures the operating business: what the operations can earn. Cash sitting in the bank doesn't change that. Raising money only changes <b>who</b> has a claim (lenders or new shareholders) and how much spare cash there is, and the new claim is exactly offset by the new cash. Interviews assume the market price doesn't react; in reality tax savings on interest or extra risk can move it a little." },
     { type: "tool", id: "evbridge", preset: "borrow", caption: "Northfield borrows and keeps the cash: debt and cash rise together, enterprise value stays put." },
     { type: "tool", id: "evbridge", preset: "raise", caption: "Northfield sells new shares: equity value and cash rise together, enterprise value stays put." },

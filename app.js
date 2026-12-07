@@ -19,6 +19,7 @@
   const topicById = {};
   let questions = [];           // every question, sorted by `order` once loading finishes
   const qById = {};
+  const companyById = Object.create(null); // example companies' statements, by id (IBP.company, section 7b)
 
   const IBP = (root.IBP = {
     // Register a topic (only content/00-core.js does this).
@@ -37,6 +38,25 @@
       }
       qById[def.id] = def;
       questions.push(def);
+    },
+    // Register an example company's statements (only content/00-statements.js does this; the format is
+    // docs/STATEMENTS.md section 3). Lessons point at its lines with references "company.view.line".
+    // It is indexed here once so a reference resolves with three lookups. A malformed view or line is
+    // skipped, never thrown on: a lesson page must draw even if the statements file is broken or absent
+    // (test.js reports what is wrong). A repeated company id replaces the earlier one, as for questions.
+    company(def) {
+      if (!def || typeof def.id !== "string" || !Array.isArray(def.views)) return;
+      // Plain maps with no prototype, so a reference such as "constructor.x.y" finds nothing.
+      const views = Object.create(null);
+      def.views.forEach((v) => {
+        if (!v || typeof v.id !== "string" || !Array.isArray(v.lines) || views[v.id]) return;
+        const lines = Object.create(null), pos = Object.create(null);
+        v.lines.forEach((l, k) => {
+          if (l && typeof l.id === "string" && !lines[l.id]) { lines[l.id] = l; pos[l.id] = k; }
+        });
+        views[v.id] = { view: v, lines, pos };
+      });
+      companyById[def.id] = { def, views };
     },
     // Interactive tools register here: IBP.tools[id] = { title, blurb, presets, mount(el, opts) }.
     tools: {},
@@ -352,6 +372,9 @@
     }
     const hash = "#/" + r.name + (r.arg ? "/" + encodeURIComponent(r.arg) : "");
     const sameScreen = hash === current;
+    // The statements panel belongs to the screen it was opened on: close it (at once, no animation)
+    // before anything is measured, so the page's real scroll position is read, not the locked one.
+    closeStatements(true);
     const y = window.scrollY;
     cleanups.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
     cleanups = [];
@@ -393,7 +416,8 @@
   // Remember the scroll position of each screen, a few times a second at most.
   let scrollTimer = null;
   function rememberScroll() {
-    if (!current) return;
+    // While the statements panel is open the page is pinned in place (scrollY reads 0): not a position.
+    if (!current || lockY != null) return;
     S.scroll[current] = Math.round(window.scrollY);
     persist(true);
   }
@@ -591,6 +615,11 @@
     const blocks = Array.isArray(q.learn) ? q.learn : [];
     const learn = h("section.learn");
     view.appendChild(learn);
+    // The pinned "{Company}'s statements" button, when the blocks built on this page point at lines
+    // of a company's statements (section 7b). Before a prediction is made, only the predict block is
+    // built (the gate below), so only its references count. Lessons without references get nothing new.
+    const shut = blocks.length > 0 && blocks[0] && blocks[0].type === "predict" && predChoice(blocks[0], e, 0) == null;
+    statementsBar(q, view, shut ? blocks.slice(0, 1) : blocks);
 
     // The prediction gate (docs/FOUNDATIONS.md section 7). When the first block is a `predict`, nothing
     // after it is even built until an option is chosen: not the lesson, not the answer to say, not the
@@ -717,11 +746,22 @@
 
   // One teaching block. Only these ten types exist (the last three, predict, try and sort, are for
   // Foundations lessons); anything else is skipped (test.js reports it).
+  // A block that carries `lines` or `refs` (references into the statements, section 7b) gets the strip of those
+  // lines above its text, below its title if it has one, and the class has-stmt on its outer element
+  // (the nearest-strip calculation measures that element). A block without `lines`, or whose
+  // references all fail to resolve, is drawn exactly as before: same elements, same classes.
   function renderBlock(b, q, i) {
     if (!b || typeof b !== "object") return null;
     switch (b.type) {
-      case "p": return rich("p.b-p", b.html);
-      case "why": return h("aside.why", null, [rich("p.why-t", b.title || "Why?"), rich("div.why-b", b.html)]);
+      case "p": {
+        const strip = blockStrip(b);
+        // A paragraph has no box of its own, so the strip and the paragraph share a plain wrapper.
+        return strip ? h("div.b-lines.has-stmt", null, [strip, rich("p.b-p", b.html)]) : rich("p.b-p", b.html);
+      }
+      case "why": {
+        const strip = blockStrip(b);
+        return h("aside.why", { class: strip ? "has-stmt" : null }, [rich("p.why-t", b.title || "Why?"), strip, rich("div.why-b", b.html)]);
+      }
       case "steps": return stepsBlock(b, q, i);
       case "example": return exampleBlock(b);
       case "table": return tableBlock(b);
@@ -740,28 +780,44 @@
 
   // A tap-through sequence. The current step is saved per question and block, so a half-finished
   // sequence reopens at the same step.
+  // Statements (section 7b): `lines` on the block itself draws one strip under the block's title, for
+  // every step; `lines` on a step draws that step's strip inside the step, under the step's title, and
+  // it changes as he moves between steps. When any strip is involved, moving to another step keeps the
+  // card's top edge exactly where it was on screen, so a strip that grows or shrinks never shifts the
+  // card under his eyes (only the part below the strip moves).
   function stepsBlock(b, q, i) {
     const steps = Array.isArray(b.steps) ? b.steps : [];
     const n = steps.length;
     const e = entry(q.id);
     let at = Math.min(Math.max(0, e.steps[i] | 0), Math.max(0, n - 1));
-    const box = h("section.steps", { "aria-label": plain(b.title) || "Steps" });
+    const topStrip = blockStrip(b);
+    const anyStrip = !!topStrip || steps.some((s) => s && resolveRefs(blockRefs(s)).length > 0);
+    const box = h("section.steps", { "aria-label": plain(b.title) || "Steps", class: anyStrip ? "has-stmt" : null });
     const head = h("div.steps-head", null, [rich("h3.steps-title", b.title || "")]);
     const count = h("p.steps-count", { "aria-live": "polite" });
     const dots = h("div.steps-dots", { "aria-hidden": "true" }, steps.map(() => h("i")));
     const body = h("div.steps-body");
     const back = h("button.btn.soft", { type: "button" }, "Back");
     const next = h("button.btn.pri", { type: "button" }, "Next");
-    box.append(head, count, dots, body, h("div.steps-ctl", null, [back, next]));
+    add(box, [head, topStrip, count, dots, body, h("div.steps-ctl", null, [back, next])]);
 
     function draw() {
       const s = steps[at] || {};
+      // Where the card's top is now (only measured when a strip can change the card's height).
+      const keep = anyStrip && box.isConnected ? box.getBoundingClientRect().top : null;
       body.textContent = "";
-      body.append(rich("p.step-title", s.title || ""), rich("div.step-html", s.html || ""));
+      add(body, [rich("p.step-title", s.title || ""), anyStrip ? stripFor(blockRefs(s), s.hi) : null, rich("div.step-html", s.html || "")]);
       count.textContent = "Step " + (at + 1) + " of " + n;
       Array.from(dots.children).forEach((d, k) => (d.className = k < at ? "done" : k === at ? "on" : ""));
       back.disabled = at === 0;
       next.textContent = at === n - 1 ? "Start over" : "Next";
+      if (keep != null) {
+        // Undo any movement of the card's top (the browser's own scroll anchoring may have moved the
+        // page when the old step was removed): scroll by exactly the difference.
+        const moved = box.getBoundingClientRect().top - keep;
+        if (Math.abs(moved) >= 0.5) window.scrollBy(0, moved);
+        stmtBarUpdate(); // the strip on screen changed, so the pinned button's company may have too
+      }
     }
     function goTo(k) {
       at = k;
@@ -777,9 +833,13 @@
   }
 
   // A worked example: one row of arithmetic per line, stacked so it never runs off a phone screen.
+  // Its statement references are under `refs` (its `lines` are the rows); their strip goes under the
+  // title, above the rows.
   function exampleBlock(b) {
-    return h("section.example", null, [
+    const strip = blockStrip(b);
+    return h("section.example", { class: strip ? "has-stmt" : null }, [
       b.title ? rich("h3.ex-title", b.title) : null,
+      strip,
       h("div.ex-lines", null, (b.lines || []).map((l) => h("div.ex-line", null, [
         rich("div.ex-label", l.label || ""),
         h("div.ex-calc", null, [l.math ? rich("span.ex-math", l.math) : null, l.result != null && l.result !== "" ? rich("span.ex-res", String(l.result)) : null]),
@@ -792,8 +852,10 @@
   // resort, so the page itself can never get wider than the screen.
   function tableBlock(b) {
     const head = Array.isArray(b.head) ? b.head : [];
-    return h("figure.tbl", null, [
+    const strip = blockStrip(b);
+    return h("figure.tbl", { class: strip ? "has-stmt" : null }, [
       b.caption ? rich("figcaption", b.caption) : null,
+      strip,
       h("div.tbl-wrap", null, h("table", null, [
         head.length ? h("thead", null, h("tr", null, head.map((c) => rich("th", c)))) : null,
         h("tbody", null, (b.rows || []).map((row) => h("tr", null, (row || []).map((c) => rich("td", c == null ? "" : String(c)))))),
@@ -868,7 +930,8 @@
   // A one-question check with immediate feedback. The chosen option is saved (as its file index).
   function quizBlock(b, q, i) {
     const e = entry(q.id);
-    const box = h("section.quiz", null, [h("p.label", null, "Quick check"), questionText(b.q)]);
+    const strip = blockStrip(b);
+    const box = h("section.quiz", { class: strip ? "has-stmt" : null }, [h("p.label", null, "Quick check"), strip, questionText(b.q)]);
     const opts = h("div.quiz-opts");
     const fb = h("div.quiz-fb", { "aria-live": "polite" });
     box.append(opts, fb);
@@ -913,7 +976,8 @@
   function predictBlock(b, q, i, hooks) {
     const e = entry(q.id);
     const options = Array.isArray(b.options) ? b.options : [];
-    const box = h("section.quiz.predict", null, [h("p.label", null, "Predict first"), questionText(b.q)]);
+    const strip = blockStrip(b);
+    const box = h("section.quiz.predict", { class: strip ? "has-stmt" : null }, [h("p.label", null, "Predict first"), strip, questionText(b.q)]);
     const opts = h("div.quiz-opts", { role: "group", "aria-label": "Your prediction" });
     const fb = h("div.quiz-fb", { "aria-live": "polite" });
     box.append(opts, fb);
@@ -988,7 +1052,8 @@
     let promptEls;
     if (!Array.isArray(b.prompt) && !asks.length) promptEls = rich("p.try-q", b.prompt); // the old look
     else promptEls = prompt.map((s, k) => rich(!asks.length && k === prompt.length - 1 ? "p.try-q" : "p.try-setup", s));
-    const box = h("section.try", { id: "blk-" + i }, [h("p.label", null, "Your turn"), promptEls]);
+    const strip = blockStrip(b);
+    const box = h("section.try", { id: "blk-" + i, class: strip ? "has-stmt" : null }, [h("p.label", null, "Your turn"), strip, promptEls]);
     if (facts.length) {
       box.appendChild(h("div.try-part", null, [
         h("p.label", null, b.factsLabel && String(b.factsLabel).trim() ? plain(b.factsLabel) : "What you know"),
@@ -1054,7 +1119,8 @@
     const n = items.length;
     const binLabel = (id) => { const x = bins.find((y) => y.id === id); return x ? plain(x.label || x.id) : String(id); };
     const itemAt = (s, k) => items[s.order[k]] || {};
-    const box = h("section.sort", { "aria-label": plain(b.title) || "Sorting practice" });
+    const hasStrip = resolveRefs(blockRefs(b)).length > 0;
+    const box = h("section.sort", { "aria-label": plain(b.title) || "Sorting practice", class: hasStrip ? "has-stmt" : null });
 
     // The saved set, or a new one if there is none or it no longer fits the items (the lesson changed).
     // A new shuffle is saved quietly and without touch(): generating an order is not progress, and
@@ -1081,7 +1147,8 @@
     function draw() {
       const s = state();
       box.textContent = "";
-      add(box, [h("p.label", null, "Sort them"), rich("h3.sort-title", b.title || "Which is it?")]);
+      // The strip is drawn afresh with the rest of the block on every redraw.
+      add(box, [h("p.label", null, "Sort them"), rich("h3.sort-title", b.title || "Which is it?"), hasStrip ? blockStrip(b) : null]);
       if (b.intro) box.appendChild(rich("p.sub.sort-intro", b.intro));
       const score = rightCount(s);
 
@@ -1148,11 +1215,13 @@
   // the caption is shown, quietly, because every page must make sense without its tool.
   function toolBlock(b, key, preset) {
     const tool = IBP.tools[b.id];
+    const strip = blockStrip(b); // statements strip (section 7b), above the caption
     if (!tool || typeof tool.mount !== "function") {
-      return b.caption ? rich("p.tool-cap.alone", b.caption) : null;
+      const cap = b.caption ? rich("p.tool-cap.alone", b.caption) : null;
+      return strip ? h("div.b-lines.has-stmt", null, [strip, cap]) : cap;
     }
     const mountEl = h("div.tool-mount");
-    const fig = h("figure.toolbox", null, [b.caption ? rich("figcaption.tool-cap", b.caption) : null, mountEl]);
+    const fig = h("figure.toolbox", { class: strip ? "has-stmt" : null }, [strip, b.caption ? rich("figcaption.tool-cap", b.caption) : null, mountEl]);
     mountTool(tool, mountEl, key, preset);
     return fig;
   }
@@ -1268,6 +1337,531 @@
       next ? h("a.btn.soft.pn.next", { href: "#/q/" + encodeURIComponent(next.id) }, [h("span.pn-dir", null, "Next ›"), rich("span.pn-ask", nameOf(next))]) : h("a.btn.soft.pn.next", { href: "#/learn" }, [h("span.pn-dir", null, "End of " + tierName(q.tier)), h("span.pn-ask", null, "Back to the list")]),
     ]);
   }
+
+  // ===================================================================================================
+  // 7b. Statements in view (docs/STATEMENTS.md). Lessons lean on the example companies' figures
+  //     ("25.25 + 14.75 = 40 is the balance sheet's cash"). content/00-statements.js holds each company's
+  //     statements, every line named; a block (or a step) lists the lines it talks about in `lines`
+  //     ("nf.bs.cash" = company nf, view bs, line cash) and may mark one to three of them in `hi`. Three
+  //     things are drawn from that:
+  //     - the strip: just those lines, directly above the block's text, always visible;
+  //     - the pinned button above the tab bar, "{Company}'s statements", on a lesson with any reference;
+  //     - the panel: every statement of the company, one tap away, sliding up over the lesson.
+  //     None of it is saved in progress: the panel always opens fresh and leaves no trace.
+  //     A reference that does not resolve (a typo, or the statements file missing) is skipped silently:
+  //     the strip is drawn without it, or not at all; test.js names it.
+  // ===================================================================================================
+  // The four kinds of view, in the order the panel's tabs show them: the short tab label and the full name.
+  const KIND_ORDER = ["income", "balance", "cash", "facts"];
+  const KINDS = {
+    income: { tab: "Income", name: "Income statement" },
+    balance: { tab: "Balance", name: "Balance sheet" },
+    cash: { tab: "Cash flow", name: "Cash flow statement" },
+    facts: { tab: "Facts", name: "Facts" },
+  };
+  const possessive = (name) => name + "'s";
+  const coName = (def) => String(def.name || def.id);
+  const upFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  // "Supplier paid 60" -> "supplier paid 60" after a colon; a name such as "BikeCo pays" keeps its capital.
+  const lowFirst = (t) => (/^[A-Z][a-z]*(\s|$)/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+
+  // One reference, "company.view.line", to { key, cid, vid, co, view, line, pos } (pos: the line's place
+  // in its view, which is the order the strip lists lines in), or null if any part is unknown.
+  function resolveRef(ref) {
+    if (typeof ref !== "string") return null;
+    const p = ref.split(".");
+    if (p.length !== 3) return null;
+    const co = companyById[p[0]];
+    const v = co && co.views[p[1]];
+    const line = v && v.lines[p[2]];
+    if (!line) return null;
+    return { key: ref, cid: p[0], vid: p[1], co: co, view: v.view, line: line, pos: v.pos[p[2]] };
+  }
+  // A `lines` or `hi` list to the references that resolve, each once, in the order written.
+  function resolveRefs(list) {
+    if (!Array.isArray(list)) return [];
+    const seen = {}, out = [];
+    for (const ref of list) {
+      const r = resolveRef(ref);
+      if (r && !seen[r.key]) { seen[r.key] = 1; out.push(r); }
+    }
+    return out;
+  }
+
+  // How a line's value is printed: its `show` text when it has one ("9.51%", "C$15.00"); otherwise a
+  // whole number as it is (106, 40, 0) and any other number with exactly two decimals (22.6 -> 22.60,
+  // 325.8 -> 325.80), the way the lessons print them; thousands grouped; and a true minus sign (U+2212,
+  // as wide as a plus) for a negative, which is how a deduction appears on a statement.
+  function fmtValue(l) {
+    if (typeof l.show === "string" && l.show.trim()) return l.show.trim().replace(/^-/, "\u2212");
+    const v = l.value;
+    if (typeof v !== "number" || !isFinite(v)) return "";
+    const parts = (Number.isInteger(v) ? String(Math.abs(v)) : Math.abs(v).toFixed(2)).split(".");
+    const neg = v < 0 && /[1-9]/.test(parts.join("")); // a value that rounds to 0.00 gets no minus sign
+    return (neg ? "\u2212" : "") + parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (parts[1] ? "." + parts[1] : "");
+  }
+  const viewName = (v) => String(v.title || "") + (v.when ? " · " + v.when : "");
+  const coMeta = (def) => coName(def) + (def.unit ? " · " + def.unit : "");
+
+  // A block's (or a step's) references. `lines` is the usual key; `refs` is accepted everywhere as a
+  // synonym (merged after `lines` when both are given). An `example` block's own `lines` are its rows
+  // (label / math / result), so on an example `refs` is the only source (docs/STATEMENTS.md section 4).
+  function blockRefs(b) {
+    if (!b || typeof b !== "object") return [];
+    const lines = b.type !== "example" && Array.isArray(b.lines) ? b.lines : [];
+    return Array.isArray(b.refs) ? lines.concat(b.refs) : lines;
+  }
+  // The strip for a block's references and `hi` (null when nothing resolves).
+  function blockStrip(b) {
+    return b ? stripFor(blockRefs(b), b.hi) : null;
+  }
+
+  // The strip itself. Rules (docs/STATEMENTS.md section 5; README "Statements in view"):
+  // - every reference that resolves is shown, once, however many there are (test.js warns above eight);
+  // - lines are grouped by view, the groups in the order their first reference appears in `lines`;
+  //   within a group the lines keep the statement's own order, whatever order `lines` lists them in;
+  // - each group has a small heading, "Balance sheet · 31 Dec 2025"; the first heading also carries the
+  //   company and its unit, "Northfield · C$ millions", once (again only if a later group is another
+  //   company's);
+  // - label left (wraps if long), value right in tabular figures; a total has a hairline above it
+  //   (unless it is the group's first row); `indent: 1` indents the label; a `hi` line has a bold label
+  //   and an accent-coloured value. `hi` entries that are not in `lines` are ignored.
+  // The whole strip is one button that opens the panel at the view of its first `hi` line (or its first
+  // view). Its spoken name is "Show {Company}'s statements"; the lines are its description, so a screen
+  // reader reads them too. Built from spans, which is what a button may contain.
+  let stripSeq = 0;
+  function stripFor(lines, hi) {
+    const refs = resolveRefs(lines);
+    if (!refs.length) return null;
+    const inStrip = {};
+    refs.forEach((r) => (inStrip[r.key] = 1));
+    const hiKeys = resolveRefs(hi).map((r) => r.key).filter((k) => inStrip[k]);
+    const groups = [], byView = {};
+    for (const r of refs) {
+      const gk = r.cid + "." + r.vid;
+      if (!byView[gk]) groups.push((byView[gk] = { cid: r.cid, co: r.co, view: r.view, rows: [] }));
+      byView[gk].rows.push(r);
+    }
+    const body = h("span.stmt-body", { id: "stmt-" + ++stripSeq });
+    let lastCo = null;
+    for (const g of groups) {
+      g.rows.sort((a, b) => a.pos - b.pos);
+      const head = h("span.stmt-h", null, h("span.stmt-vt", null, viewName(g.view) + (g.view.note ? ": " + lowFirst(String(g.view.note)) : "")));
+      if (g.cid !== lastCo) head.appendChild(h("span.stmt-co", null, coMeta(g.co.def)));
+      lastCo = g.cid;
+      body.appendChild(h("span.stmt-g", null, [head, g.rows.map((r, k) => {
+        const l = r.line;
+        const cls = [l.total === true && k > 0 ? "tot" : "", l.indent ? "ind" : "", hiKeys.indexOf(r.key) >= 0 ? "hi" : ""].filter(Boolean).join(" ");
+        return h("span.stmt-r", { class: cls || null }, [h("span.stmt-l", null, String(l.label == null ? "" : l.label)), h("span.stmt-v", null, fmtValue(l))]);
+      })]));
+    }
+    const first = refs[0];
+    const start = refs.find((r) => r.cid === first.cid && hiKeys.indexOf(r.key) >= 0) || first;
+    const btn = h("button.stmt", {
+      type: "button", "aria-haspopup": "dialog", "aria-describedby": body.id,
+      "aria-label": "Show " + possessive(coName(first.co.def)) + " statements",
+    }, body);
+    // What the panel needs when this strip opens it (or when it is the strip nearest the reader).
+    btn.stmtData = { cid: first.cid, vid: start.vid, keys: refs.filter((r) => r.cid === first.cid).map((r) => r.key), hi: hiKeys };
+    btn.addEventListener("click", () => openStatements(btn.stmtData, btn));
+    return btn;
+  }
+
+  // Every reference that resolves on the given blocks (all steps of a steps block, not only the one
+  // on screen), each once, in order of first use.
+  function builtRefs(blocks) {
+    const out = [], seen = {};
+    const note = (list) => resolveRefs(list).forEach((r) => { if (!seen[r.key]) { seen[r.key] = 1; out.push(r); } });
+    blocks.forEach((b) => {
+      if (!b || typeof b !== "object") return;
+      note(blockRefs(b));
+      if (b.type === "steps" && Array.isArray(b.steps)) b.steps.forEach((s) => s && note(blockRefs(s)));
+    });
+    return out;
+  }
+
+  // What the panel may show on this page. Interview lessons (tiers 1 to 3): everything (null).
+  // A Foundations lesson must not give answers away or show statements it has not taught yet
+  // (docs/STATEMENTS.md), so there the panel offers only
+  //   (a) the views referenced by the blocks built on the page (before a prediction is made, only the
+  //       predict block is built), and
+  //   (b) in a kind that is a sequence of moments (three or more views: BikeCo's two lists after events
+  //       1 to 15), every moment up to and including the latest one referenced.
+  // Returned as a set of "company.view" keys; openStatements filters by it.
+  function allowedViews(q, refs) {
+    if (!isFnd(q)) return null;
+    const ok = new Set(refs.map((r) => r.cid + "." + r.vid));
+    for (const cid of new Set(refs.map((r) => r.cid))) {
+      const co = companyById[cid];
+      KIND_ORDER.forEach((k) => {
+        const views = co.def.views.filter((v) => v && co.views[v.id] && co.views[v.id].view === v && v.kind === k);
+        if (views.length < 3) return;
+        const seq = views.slice(1); // the moments, without the kind's main view
+        let last = -1;
+        seq.forEach((v, j) => { if (ok.has(cid + "." + v.id)) last = j; });
+        for (let j = 0; j <= last; j++) ok.add(cid + "." + seq[j].id);
+      });
+    }
+    return ok;
+  }
+
+  // The strip nearest the reader's position, among the strips laid out on the page now (a step's strip
+  // only while that step is showing; nothing inside the folded part of a fast-path lesson), optionally
+  // only one company's. The reader's position is an eye line a quarter of the way down the part of the
+  // screen the bars leave free. Each strip is measured by its whole block (the element with has-stmt),
+  // so a block whose strip has scrolled off the top but whose text is being read still counts as at the
+  // eye line. The distance is 0 for a block across the line, otherwise the gap to its nearer edge;
+  // a tie goes to the block higher on the page.
+  function nearestStrip(cid) {
+    const free = bar ? bar.getBoundingClientRect().top : window.innerHeight;
+    const eye = free * 0.25;
+    let best = null, bestD = Infinity;
+    document.querySelectorAll("#view .stmt").forEach((el) => {
+      const d = el.stmtData;
+      if (!d || (cid && d.cid !== cid)) return;
+      const r = (el.closest(".has-stmt") || el).getBoundingClientRect();
+      if (!r.height) return; // hidden (folded away)
+      const dist = eye < r.top ? r.top - eye : eye > r.bottom ? eye - r.bottom : 0;
+      if (dist < bestD) { bestD = dist; best = { el, d }; }
+    });
+    return best;
+  }
+
+  // ---- the pinned button ----
+  // A slim frosted bar above the tab bar (and above the focus timer's line), holding one small button,
+  // "Northfield's statements". It is a bar across the whole width rather than a floating pill, so it
+  // never sits on top of a block's own buttons: the page scrolls under it like under the tab bar, and
+  // the page has extra bottom padding (.has-stmtbar) so the last lines can always be scrolled clear of
+  // it. Only on question pages (pageQuestion), so Drill and Mock never have it.
+  // With two companies in one lesson it names the company of the strip nearest the reader (checked on
+  // scroll, at most once a frame, and when a step changes).
+  let bar = null, barState = null;
+  let pageAllowed = null; // allowedViews() of the lesson on screen (null: everything)
+  const ICON_STATEMENTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8 8.5h8M8 12h8M8 15.5h5"/></svg>';
+  function statementsBar(q, view, blocks) {
+    const refs = builtRefs(blocks);
+    pageAllowed = allowedViews(q, refs);
+    onLeave(() => { pageAllowed = null; });
+    const cids = [];
+    refs.forEach((r) => { if (cids.indexOf(r.cid) < 0) cids.push(r.cid); });
+    if (!cids.length) return;
+    const label = h("span.stmtbar-t");
+    const btn = h("button.stmtbar-btn", { type: "button", "aria-haspopup": "dialog" }, [h("span.stmtbar-i"), label]);
+    btn.firstChild.innerHTML = ICON_STATEMENTS;
+    bar = h("div.stmtbar", null, btn);
+    document.body.appendChild(bar);
+    view.classList.add("has-stmtbar");
+    let raf = 0;
+    const st = (barState = {
+      cids: cids, cid: null,
+      set(cid) {
+        if (cid === st.cid || !companyById[cid]) return;
+        st.cid = cid;
+        label.textContent = possessive(coName(companyById[cid].def)) + " statements";
+      },
+      onScroll() {
+        if (raf) return;
+        raf = requestAnimationFrame(() => { raf = 0; stmtBarUpdate(); });
+      },
+    });
+    st.set(cids[0]);
+    // Opened from here, the panel highlights the strip of this company nearest the reader, if any.
+    btn.addEventListener("click", () => {
+      const s = nearestStrip(st.cid);
+      openStatements(s ? s.d : { cid: st.cid, vid: null, keys: [], hi: [] }, btn);
+    });
+    if (cids.length > 1) {
+      window.addEventListener("scroll", st.onScroll, { passive: true });
+      requestAnimationFrame(stmtBarUpdate); // once the page is laid out and scrolled into place
+    }
+    const mine = bar;
+    onLeave(() => {
+      window.removeEventListener("scroll", st.onScroll);
+      cancelAnimationFrame(raf);
+      mine.remove();
+      if (bar === mine) { bar = null; barState = null; }
+    });
+  }
+  // Re-pick the pinned button's company (two-company lessons only; not while the panel holds the page).
+  function stmtBarUpdate() {
+    if (!barState || barState.cids.length < 2 || lockY != null) return;
+    const s = nearestStrip(null);
+    if (s) barState.set(s.d.cid);
+  }
+
+  // ---- the panel ----
+  let SP = null;               // the open panel: { root, sheet, opener }, or null
+  let lockY = null;            // the page's scroll position while the panel holds it still, else null
+  let backPending = false, backTimer = 0, afterBack = null;
+  const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  // Scroll lock. Fixing the body in place at its current offset is the one way that holds the page
+  // still on iPhone Safari too (overflow: hidden alone lets the page scroll behind a sheet there). The
+  // page's position is kept in lockY and put back exactly on unlock. rememberScroll ignores scroll
+  // events while locked (scrollY reads 0 then), so the saved position of the lesson is never lost.
+  function lockScroll() {
+    if (lockY != null) return;
+    lockY = window.scrollY;
+    const b = document.body.style;
+    b.position = "fixed";
+    b.top = -lockY + "px";
+    b.left = "0";
+    b.right = "0";
+    document.documentElement.classList.add("sp-locked");
+  }
+  function unlockScroll() {
+    if (lockY == null) return;
+    const y = lockY;
+    const b = document.body.style;
+    b.position = b.top = b.left = b.right = "";
+    document.documentElement.classList.remove("sp-locked");
+    window.scrollTo(0, y);
+    lockY = null; // after scrollTo, so the scroll event it causes is not mistaken for a locked one
+  }
+  // While the panel is open everything behind it is inert: not focusable, not tappable, not read out.
+  function setInert(on) {
+    [$view(), document.querySelector(".tabbar"), tbar, bar].forEach((el) => {
+      if (!el) return;
+      if (on) el.setAttribute("inert", "");
+      else el.removeAttribute("inert");
+    });
+  }
+
+  // Open the panel for d = { cid, vid, keys, hi } (from a strip, or from the pinned button):
+  // the tab of view vid's kind, showing view vid; in every other kind, the first view that holds one
+  // of `keys`, else that kind's first view. Every line in `keys` is tinted, the `hi` ones also bold with
+  // an accent value, and the first tinted line of the view on screen is scrolled into view.
+  //
+  // History: opening pushes one entry (same address, state { ibpPanel: 1 }), so the browser's Back
+  // closes the panel instead of leaving the lesson. The router listens to hashchange only, and this
+  // entry has the same hash, so Back from it fires popstate but never redraws the page. Closing the
+  // panel any other way (button, swipe, Escape, tapping the dim) steps back off that entry itself, so
+  // open + close leaves the history as it was. That Back is asynchronous: until its popstate arrives
+  // (backPending), a new open waits for it, or the late popstate would close the new panel.
+  function openStatements(d, opener) {
+    if (SP || !d || !companyById[d.cid]) return;
+    if (backPending) { afterBack = () => openStatements(d, opener); return; }
+    const co = companyById[d.cid];
+    const def = co.def;
+    const on = new Set(d.keys || []), hi = new Set(d.hi || []);
+    // Each kind's views. The first view of a kind in the file is its main one (Northfield's 2025 balance
+    // sheet, BikeCo's year-end): what the tab shows when nothing points elsewhere. A kind with three or
+    // more views is a sequence through time (BikeCo's two lists after events 1 to 15), so the stepper
+    // runs through the others in file order and ends on the main view (after event 15 comes year-end).
+    // In a Foundations lesson only the allowed views are offered (allowedViews): a kind with none has
+    // no tab, and the stepper stops at the last allowed moment.
+    const allowed = (v) => !pageAllowed || pageAllowed.has(d.cid + "." + v.id);
+    const kinds = KIND_ORDER.map((k) => {
+      const all = def.views.filter((v) => v && co.views[v.id] && co.views[v.id].view === v && v.kind === k);
+      const views = (all.length >= 3 ? all.slice(1).concat(all[0]) : all).filter(allowed);
+      const main = all.length && allowed(all[0]) ? all[0] : views[views.length - 1];
+      return { kind: k, main: main, seq: all.length >= 3, jump: all.length >= 3 && allowed(all[0]), views: views };
+    }).filter((k) => k.views.length);
+    if (!kinds.length) return;
+    // The view each kind's tab shows first.
+    const pick = {};
+    (d.keys || []).forEach((key) => { const r = resolveRef(key); if (r && r.cid === d.cid && !pick[r.view.kind]) pick[r.view.kind] = r.vid; });
+    kinds.forEach((k) => { if (!pick[k.kind] || !k.views.some((v) => v.id === pick[k.kind])) pick[k.kind] = k.main.id; });
+    const startView = d.vid && co.views[d.vid] && allowed(co.views[d.vid].view) ? co.views[d.vid].view : null;
+    let kind = startView && kinds.some((k) => k.kind === startView.kind) ? startView.kind : kinds[0].kind;
+    if (startView && startView.kind === kind) pick[kind] = startView.id;
+    const keyOf = (v, l) => d.cid + "." + v.id + "." + l.id;
+    const viewHasOn = (v) => v.lines.some((l) => l && on.has(keyOf(v, l)));
+
+    const closeBtn = h("button.sp-close", { type: "button", "aria-label": "Close" });
+    closeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+    const tabs = h("div.sp-tabs", { role: "tablist", "aria-label": "Statements" });
+    const sw = h("div.sp-switch", { role: "group", "aria-label": "Date" });
+    const body = h("div.sp-body", { role: "tabpanel" });
+    const step = h("div.sp-step");
+    const sheet = h("section.sp-sheet", { role: "dialog", "aria-modal": "true", "aria-label": possessive(coName(def)) + " statements", tabindex: "-1" }, [
+      h("div.sp-grab", { "aria-hidden": "true" }),
+      h("header.sp-head", null, [
+        h("div.sp-titles", null, [h("h2.sp-title", null, coName(def)), def.unit ? h("p.sp-unit", null, String(def.unit)) : null]),
+        closeBtn,
+      ]),
+      kinds.length > 1 ? tabs : null, sw, body, step,
+    ]);
+    const dim = h("div.sp-dim", { "aria-hidden": "true" });
+    const root = h("div.sp", null, [dim, sheet]);
+
+    // Draw the tabs, the date switch or stepper, and the view. `scroll` puts the first tinted line in
+    // view (or the top of the view when nothing is tinted), on opening and on every change of view.
+    function draw(scroll) {
+      const k = kinds.find((x) => x.kind === kind);
+      const v = co.views[pick[kind]].view;
+      tabs.textContent = "";
+      kinds.forEach((x) => {
+        const sel = x.kind === kind;
+        const has = x.views.some(viewHasOn);
+        tabs.appendChild(h("button.sp-tab", {
+          type: "button", role: "tab", "aria-selected": String(sel), class: sel ? "on" : null,
+          "aria-label": KINDS[x.kind].name + (has ? ", highlighted lines" : ""),
+          onclick: () => { kind = x.kind; draw(true); },
+        }, [KINDS[x.kind].tab, has ? h("i.sp-dot", { "aria-hidden": "true" }) : null]));
+      });
+      // Two views of one kind (Northfield's two balance sheet dates): a two-way toggle under the tabs.
+      sw.textContent = "";
+      sw.hidden = k.seq || k.views.length !== 2;
+      if (!sw.hidden) {
+        k.views.forEach((x) => sw.appendChild(h("button.sp-sw", {
+          type: "button", "aria-pressed": String(x.id === v.id), class: x.id === v.id ? "on" : null,
+          onclick: () => { pick[kind] = x.id; draw(true); },
+        }, [String(x.when || x.title || x.id), viewHasOn(x) ? h("i.sp-dot", { "aria-hidden": "true" }) : null])));
+      }
+      // Many views of one kind (BikeCo's moments through the year): a stepper at the foot of the sheet,
+      // where the thumb is, with the view's `when` and `note` between previous and next, and a small
+      // button straight to the main view (year-end) from anywhere else in the sequence.
+      step.textContent = "";
+      // A sequence keeps its stepper even when a Foundations lesson allows only one or two of its moments,
+      // so the moment's note (what just happened) is always there.
+      step.hidden = !k.seq;
+      if (k.seq) {
+        const at = k.views.indexOf(v);
+        const go = (j) => { pick[kind] = k.views[j].id; draw(true); };
+        const nameAt = (j) => String(k.views[j].when || k.views[j].title);
+        step.append(
+          h("button.sp-arrow", { type: "button", disabled: at <= 0, "aria-label": at > 0 ? "Previous: " + nameAt(at - 1) : "Previous", onclick: () => at > 0 && go(at - 1) }, "‹"),
+          h("div.sp-step-mid", { "aria-live": "polite" }, [
+            h("span.sp-step-when", null, [String(v.when || v.title), viewHasOn(v) ? h("i.sp-dot", { "aria-hidden": "true" }) : null]),
+            v.note ? h("span.sp-step-note", null, String(v.note)) : null,
+            h("span.sp-step-n", null, [
+              (at + 1) + " of " + k.views.length,
+              k.jump && v !== k.main ? h("button.sp-jump", { type: "button", onclick: () => go(k.views.indexOf(k.main)) }, upFirst(String(k.main.when || k.main.title))) : null,
+            ]),
+          ]),
+          h("button.sp-arrow", { type: "button", disabled: at >= k.views.length - 1, "aria-label": at < k.views.length - 1 ? "Next: " + nameAt(at + 1) : "Next", onclick: () => at < k.views.length - 1 && go(at + 1) }, "›"),
+        );
+      }
+      // The view: heading, then every line in the statement's order.
+      body.textContent = "";
+      add(body, [
+        h("div.sp-vh", null, [h("h3.sp-vt", null, String(v.title || KINDS[kind].name)), v.when ? h("span.sp-when", null, String(v.when)) : null]),
+        v.note && !k.seq ? h("p.sp-vnote", null, String(v.note)) : null,
+        h("div.sp-rows", null, v.lines.filter((l) => l && typeof l.id === "string").map((l, j) => {
+          const key = keyOf(v, l);
+          const cls = [l.total === true && j > 0 ? "tot" : "", l.indent ? "ind" : "", on.has(key) ? "on" : "", hi.has(key) ? "hi" : ""].filter(Boolean).join(" ");
+          return h("div.sp-r", { class: cls || null }, [
+            h("div.sp-l", null, [h("span", null, String(l.label == null ? "" : l.label)), l.note ? h("span.sp-note", null, String(l.note)) : null]),
+            h("div.sp-v", null, fmtValue(l)),
+          ]);
+        })),
+      ]);
+      if (scroll) {
+        const first = body.querySelector(".sp-r.on");
+        let top = 0;
+        // Only scroll when the tinted line would not be fully visible from the top; then place it a
+        // third of the way down, so the lines just above it stay in sight for context.
+        if (first && first.offsetTop + first.offsetHeight > body.clientHeight - 8) top = first.offsetTop - body.clientHeight / 3;
+        body.scrollTop = Math.max(0, top);
+      }
+    }
+
+    // Swipe down to close: on the grab handle and heading always, and on the view itself when it is
+    // scrolled to the top (otherwise a downward swipe scrolls the view, as usual). The sheet follows
+    // the finger; let go past a quarter of the sheet (at most 120 px), or with a quick flick, to close.
+    let drag = null;
+    sheet.addEventListener("touchstart", (e) => {
+      drag = null;
+      if (e.touches.length !== 1) return;
+      if (body.contains(e.target) && body.scrollTop > 0) return;
+      drag = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, t0: Date.now(), dy: 0, active: false };
+    }, { passive: true });
+    sheet.addEventListener("touchmove", (e) => {
+      if (!drag) return;
+      const dy = e.touches[0].clientY - drag.y0, dx = e.touches[0].clientX - drag.x0;
+      if (!drag.active) {
+        // Decided on the first movement, so preventDefault is never late: down and mostly vertical
+        // drags the sheet; anything else is left to the browser (scrolling the view, the tabs).
+        if (dy > 0 && dy >= Math.abs(dx)) { drag.active = true; sheet.classList.add("dragging"); dim.classList.add("dragging"); }
+        else { drag = null; return; }
+      }
+      e.preventDefault();
+      drag.dy = Math.max(0, dy);
+      sheet.style.transform = "translateY(" + drag.dy + "px)";
+      dim.style.opacity = String(Math.max(0, 1 - drag.dy / Math.max(1, sheet.offsetHeight)));
+    }, { passive: false });
+    const endDrag = () => {
+      const g = drag;
+      drag = null;
+      if (!g || !g.active) return;
+      sheet.classList.remove("dragging");
+      dim.classList.remove("dragging");
+      dim.style.opacity = "";
+      const speed = g.dy / Math.max(1, Date.now() - g.t0);
+      if (g.dy > Math.min(120, sheet.offsetHeight * 0.25) || (speed > 0.6 && g.dy > 30)) closeStatements();
+      else sheet.style.transform = "";
+    };
+    sheet.addEventListener("touchend", endDrag);
+    sheet.addEventListener("touchcancel", endDrag);
+    closeBtn.addEventListener("click", () => closeStatements());
+    dim.addEventListener("click", () => closeStatements());
+
+    lockScroll();
+    setInert(true);
+    document.body.appendChild(root);
+    SP = { root, sheet, dim, opener: opener || null };
+    draw(true); // in the document, so the view has its size and the tinted lines can be scrolled to
+    if (!(history.state && history.state.ibpPanel)) history.pushState({ ibpPanel: 1 }, "", location.href);
+    document.addEventListener("keydown", onPanelKey);
+    // Read the layout once in the closed position, then open, so the slide-up transition runs.
+    root.getBoundingClientRect();
+    root.classList.add("open");
+    sheet.focus({ preventScroll: true });
+  }
+  function onPanelKey(e) {
+    if (e.key === "Escape" && SP) { e.preventDefault(); closeStatements(); }
+  }
+
+  // Close the panel. `instant` (a screen change) skips the slide-down and the focus return; `fromPop`
+  // means the browser's Back already removed the panel's history entry. The page is unlocked and put
+  // back at exactly its old scroll position at once, and focus goes back to what opened the panel (or
+  // the pinned button if that strip is gone, say a step changed meanwhile), without scrolling.
+  function closeStatements(instant, fromPop) {
+    if (!SP) return;
+    const sp = SP;
+    SP = null;
+    document.removeEventListener("keydown", onPanelKey);
+    if (!fromPop && history.state && history.state.ibpPanel) stepBack();
+    setInert(false);
+    unlockScroll();
+    if (!instant) {
+      const o = sp.opener;
+      const target = o && o.isConnected && o.getClientRects().length ? o : bar && bar.querySelector("button");
+      if (target) target.focus({ preventScroll: true });
+    }
+    if (instant || reducedMotion()) { sp.root.remove(); return; }
+    sp.root.classList.remove("open");
+    sp.sheet.style.transform = ""; // after a drag: slide on from where the finger left it
+    let gone = false;
+    const done = () => { if (!gone) { gone = true; sp.root.remove(); } };
+    sp.sheet.addEventListener("transitionend", done, { once: true });
+    setTimeout(done, 450); // in case the transition never runs (hidden tab, interrupted)
+  }
+  // Step back off the panel's history entry, and note that the popstate it causes is ours.
+  function stepBack() {
+    backPending = true;
+    clearTimeout(backTimer);
+    backTimer = setTimeout(backDone, 800); // if no popstate ever comes, do not wait for it forever
+    history.back();
+  }
+  function backDone() {
+    backPending = false;
+    clearTimeout(backTimer);
+    const f = afterBack;
+    afterBack = null;
+    if (f) f();
+  }
+  // Back (or Forward) between the lesson and the panel's entry. Our own step back is swallowed. A Back
+  // while the panel is open closes it. Landing on a panel entry with no panel open (Forward after
+  // closing, or a reload with the panel open: see boot) steps back off it, so it is never a dead stop.
+  window.addEventListener("popstate", () => {
+    if (backPending) { backDone(); return; }
+    const onEntry = !!(history.state && history.state.ibpPanel);
+    if (SP && !onEntry) closeStatements(false, true);
+    else if (!SP && onEntry) stepBack();
+  });
+  IBP._stmt = { resolve: resolveRef, open: () => !!SP, nearest: (cid) => { const s = nearestStrip(cid); return s ? s.d : null; }, bar: () => (barState ? barState.cid : null) }; // for the phone checks
 
   // ===================================================================================================
   // 8. Drill: flashcards. The queue puts Missed first, then Shaky, then untried Foundations, Tier 1, 2,
@@ -2223,6 +2817,9 @@
       location.replace(last);
     }
     route(false);
+    // Reloaded with the statements panel open: the page comes back with it closed, and the history
+    // entry it had pushed is stepped off, so the next Back leaves the lesson as usual.
+    if (history.state && history.state.ibpPanel) stepBack();
 
     // Offline support. The service worker fetches fresh files first and falls back to its copy when
     // there is no signal. When a new version takes over while the app is open, offer a reload (progress

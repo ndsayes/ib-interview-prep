@@ -24,9 +24,9 @@ IBP.q({
       { label: "÷ 20 million shares", math: "278.23 ÷ 20", result: "C$13.91" },
       { label: "Options: 1 million at a C$10 strike, tested at C$13.91", math: "1 − 10 ÷ 13.91", result: "0.28 million net new shares" },
       { label: "Diluted value per share", math: "278.23 ÷ 20.28", result: "C$13.72" }
-    ], note: "Each new price changes the option count slightly, so models iterate; here it settles at C$13.73. Quick models often just test options at today's C$15 price: 20.33 million shares, C$13.68." },
+    ], note: "Each new price changes the option count slightly, so models iterate; here it settles at C$13.73. Quick models often just test options at today's C$15 price: 20.33 million shares, C$13.68.", refs: ["nf.fc.pvsum", "nf.fc.pvtv", "nf.fc.ev"] },
     { type: "why", title: "Why add cash?", html: "The DCF valued the operations' cash flows. Cash already sitting in the bank isn't in those cash flows, yet shareholders own it, so it adds to their value. Debt is the lenders' claim on the business, so it comes off." },
-    { type: "why", title: "Why diluted shares, and why at the DCF's own price?", html: "Option holders will buy shares at C$10 whenever a share is worth more than that, so they will share in the value. Ignoring them overstates what each existing share is worth. The <b>treasury stock method</b> assumes the C$10 million they pay is used to buy back shares, so only the net extra shares count. You test the options against the value you just calculated because the question is what a share is worth <i>on your valuation</i>." },
+    { type: "why", title: "Why diluted shares, and why at the DCF's own price?", html: "Option holders will buy shares at C$10 whenever a share is worth more than that, so they will share in the value. Ignoring them overstates what each existing share is worth. The <b>treasury stock method</b> assumes the C$10 million they pay is used to buy back shares, so only the net extra shares count. You test the options against the value you just calculated because the question is what a share is worth <i>on your valuation</i>.", lines: ["nf.mk.opts", "nf.mk.strike"], hi: ["nf.mk.strike"] },
     { type: "quiz", q: "Enterprise value 500, debt 120, cash 20, 40 million diluted shares. Value per share?", options: ["C$12.50", "C$10.00", "C$15.50"], a: 1, why: "500 − 120 + 20 = 400 of equity value; 400 ÷ 40 = C$10.00." }
   ],
   skeleton: [
@@ -89,7 +89,7 @@ IBP.q({
       { label: "Northfield's debt/equity at market value", math: "50 ÷ 300", result: "0.167" },
       { label: "Relever", math: "1.09 × (1 + 0.75 × 0.167) = 1.09 × 1.125", result: "1.23" },
       { label: "Cost of equity with that beta", math: "3.5% + 1.227 × 5.5%", result: "10.25%" }
-    ], note: "In practice you unlever every peer, take the median unlevered beta, and relever once. The result lands close to Northfield's own observed 1.2." },
+    ], note: "The cost of equity uses the relevered beta before rounding, 1.227. In practice you unlever every peer, take the median unlevered beta, and relever once. The result lands close to Northfield's own observed 1.2.", refs: ["nf.mk.eqv", "nf.mk.debt", "nf.mk.rf", "nf.mk.erp"], hi: ["nf.mk.eqv", "nf.mk.debt"] },
     { type: "why", title: "Why the (1 − tax) in the formula?", html: "Interest is tax-deductible, so the government effectively carries part of the debt's burden. Each dollar of debt adds a little less risk for shareholders than it would with no tax, so debt is counted after tax. The formula also assumes the company's debt itself carries no market risk; with very risky debt it overstates the effect." },
     { type: "quiz", q: "A peer has levered beta 1.2 and no debt. Its unlevered beta?", options: ["0.9", "1.2", "1.6"], a: 1, why: "With debt/equity of 0, the divisor is 1, so unlevered equals levered: 1.2." }
   ],
@@ -199,8 +199,8 @@ IBP.q({
       ["9.5%", "13.22", "<b>13.91</b>", "14.71"],
       ["10.5%", "11.66", "12.18", "12.77"]
     ], note: "Every cell is a full rerun of the base case. One point of WACC moves the value by C$1.56 to C$2.57; half a point of growth by C$0.52 to C$1.10. Gaps widen as WACC − g narrows." },
-    { type: "why", title: "Why is the effect lopsided?", html: "Value is roughly cash ÷ (WACC − g). At 9.5% and 2% that gap is 7.5 points; cut it to 6 points (8.5% and 2.5%) and the terminal value jumps by about a quarter. The closer WACC and growth get, the more each tenth of a point matters." },
-    { type: "p", html: "Sanity checks on the terminal value: (1) its share of enterprise value: Northfield's is about 72%; much above 85 to 90% means the forecast probably stops too early; (2) the exit multiple your growth rate implies (Northfield: about 8.1x EBITDA, against 10.3x for the company today); (3) the growth rate your exit multiple implies (a 10x exit implies about 3.3% forever, on the high side for a mature company). After those, revenue growth and margins are the next things to flex." },
+    { type: "why", title: "Why is the effect lopsided?", html: "Value is roughly cash ÷ (WACC − g). At 9.5% and 2% that gap is 7.5 points; cut it to 6 points (8.5% and 2.5%) and the terminal value jumps by about a quarter. The closer WACC and growth get, the more each tenth of a point matters.", lines: ["nf.fc.wacc", "nf.fc.tg"], hi: ["nf.fc.wacc", "nf.fc.tg"] },
+    { type: "p", html: "Sanity checks on the terminal value: (1) its share of enterprise value: Northfield's is about 72%; much above 85 to 90% means the forecast probably stops too early; (2) the exit multiple your growth rate implies (Northfield: about 8.1x EBITDA, against 10.3x for the company today); (3) the growth rate your exit multiple implies (a 10x exit implies about 3.3% forever, on the high side for a mature company). After those, revenue growth and margins are the next things to flex.", lines: ["nf.mk.evebitda", "nf.fc.tvshare", "nf.fc.tvmult"], hi: ["nf.fc.tvshare", "nf.fc.tvmult"] },
     { type: "tool", id: "dcf", caption: "Move WACC and growth and compare with the grid." },
     { type: "quiz", q: "Which change raises Northfield's value most?", options: ["WACC 9.5% → 8.5%", "Growth 2.0% → 2.5%", "Both are equal"], a: 0, why: "C$16.18 versus C$14.71: a point of WACC is worth more than half a point of growth." }
   ],
@@ -265,12 +265,12 @@ IBP.q({
   testing: "Whether you know debt is cheaper and why, and that WACC falls at first but rises once borrowing gets risky (a U-shape).",
   prereq: ["dcf-wacc", "dcf-beta-relever"],
   learn: [
-    { type: "p", html: "Debt is cheaper for two reasons: <b>lenders rank first</b> (paid before shareholders, often with security), so they accept a lower return; and <b>interest is tax-deductible</b>, so 8% costs Northfield 6% after tax, against 10.1% for equity. Swapping equity for debt therefore lowers WACC, at first." },
+    { type: "p", html: "Debt is cheaper for two reasons: <b>lenders rank first</b> (paid before shareholders, often with security), so they accept a lower return; and <b>interest is tax-deductible</b>, so 8% costs Northfield 6% after tax, against 10.1% for equity. Swapping equity for debt therefore lowers WACC, at first.", lines: ["nf.mk.tax", "nf.mk.rd", "nf.mk.rdat", "nf.mk.re"], hi: ["nf.mk.rdat", "nf.mk.re"] },
     { type: "example", title: "Illustrative: Northfield with more debt", lines: [
       { label: "Today: 14.3% debt", math: "85.7% × 10.1% + 14.3% × 6.0%", result: "9.51%" },
       { label: "30% debt, if both costs stayed put", math: "70% × 10.1% + 30% × 6.0%", result: "8.87%" },
       { label: "60% debt; shareholders now want 16%, lenders 12% (9% after tax)", math: "40% × 16% + 60% × 9%", result: "11.8%" }
-    ], note: "The 60% line uses made-up but plausible costs to show the shape; they are not derived from a formula." },
+    ], note: "The 60% line uses made-up but plausible costs to show the shape; they are not derived from a formula.", refs: ["nf.mk.rdat", "nf.mk.re", "nf.mk.we", "nf.mk.wd", "nf.mk.wacc"] },
     { type: "why", title: "Why doesn't WACC keep falling?", html: "Because the costs don't stay put. More debt makes the shareholders' leftover slice riskier (their beta rises), so the cost of equity climbs steadily. Past some point, lenders worry about default and charge more too, and the risk of financial distress (lost customers, forced sales) eats into value. So WACC traces a <b>U-shape</b>: it falls, bottoms out, then rises." },
     { type: "quiz", q: "Short answer: a company with little debt borrows a bit more. WACC most likely…", options: ["Falls", "Rises", "Cannot change"], a: 0, why: "At low debt the cheaper, tax-deductible debt dominates. At high debt the rising costs win and WACC goes up." }
   ],
@@ -321,8 +321,8 @@ IBP.q({
       { label: "Enterprise value, terminal value left at 5 years", math: "85.05 + 206.95", result: "292.01" },
       { label: "Value per share", math: "(292.01 − 10) ÷ 20", result: "C$14.10 (vs C$13.91)" },
       { label: "Growth-method terminal value also at 4.5 years", math: "(85.05 + 206.95 × 1.095^0.5 − 10) ÷ 20", result: "C$14.58" }
-    ], note: "Which terminal value moves? An exit-multiple terminal value stays at 5 years: it is a sale price at the end of the final year. A growth-method terminal value is built from cash that also arrives through each year, so the standard practice is to discount it 4.5 years." },
-    { type: "why", title: "Why does every year rise by the same percentage?", html: "Each year waits half a year less, so every present value is multiplied by the same 1.095^0.5 (about 1.046). The five years together rise about 4.6%." },
+    ], note: "Typed from the rounded rows, 85.05 + 206.95 gives 292.00; the model's unrounded figures give 292.01, so the cent is rounding. Which terminal value moves? An exit-multiple terminal value stays at 5 years: it is a sale price at the end of the final year. A growth-method terminal value is built from cash that also arrives through each year, so the standard practice is to discount it 4.5 years.", refs: ["nf.mk.shares", "nf.fc.wacc", "nf.fc.pvsum", "nf.fc.pvtv", "nf.fc.nd", "nf.fc.ps"], hi: ["nf.fc.pvsum", "nf.fc.pvtv"] },
+    { type: "why", title: "Why does every year rise by the same percentage?", html: "Each year waits half a year less, so every present value is multiplied by the same 1.095^0.5 (about 1.046). The five years together rise about 4.6%.", lines: ["nf.fc.wacc"], hi: ["nf.fc.wacc"] },
     { type: "quiz", q: "Switching on the mid-year convention makes the value…", options: ["Higher", "Lower", "Unchanged"], a: 0, why: "Cash is discounted for less time, so it is worth more today." }
   ],
   skeleton: [
@@ -353,7 +353,8 @@ IBP.q({
     { label: "Per share rounded inputs", expr: "(292.01-10)/20", expect: 14.10 },
     { label: "Factor", expr: "Math.pow(1.095,0.5)", expect: 1.046, tol: 0.001 },
     { label: "Rise %", expr: "(Math.pow(1.095,0.5)-1)*100", expect: 4.6, tol: 0.05 },
-    { label: "Spoken about 13.90", expr: "13.9117", expect: 13.9, tol: 0.02 }
+    { label: "Spoken about 13.90", expr: "13.9117", expect: 13.9, tol: 0.02 },
+    { label: "Rounded-input EV mid-year", expr: "85.05+206.95", expect: 292.00 }
   ]
 });
 
@@ -376,7 +377,7 @@ IBP.q({
       { label: "+ Size premium (illustrative)", math: "+ 3%", result: "13.1%" },
       { label: "+ Company-specific premium (illustrative)", math: "+ 2%", result: "15.1%" },
       { label: "C$10 in five years, at 10% / 15.1% / 30%", math: "10 ÷ 1.10⁵, 10 ÷ 1.151⁵, 10 ÷ 1.30⁵", result: "6.21 / 4.95 / 2.69" }
-    ], note: "The premiums are judgement calls informed by published studies, not outputs of a formula." },
+    ], note: "The premiums are judgement calls informed by published studies, not outputs of a formula.", refs: ["nf.mk.rf", "nf.mk.beta", "nf.mk.erp"], hi: ["nf.mk.beta"] },
     { type: "p", html: "For early-stage companies, venture investors use much higher target returns by <b>convention</b>: one widely cited set of ranges runs from about 25 to 35% for a company close to going public up to 50 to 70% for a start-up. These are rules of thumb, not a formula: they bundle the chance the company fails, the dilution from future rounds, and the illiquidity into one number." },
     { type: "why", title: "Why not just pile everything into the rate?", html: "A high rate treats every year's cash as equally uncertain. Often it's clearer to model the risk directly: scenarios or probabilities on the cash flows (will the product launch?), with a more normal rate. For early-stage companies a DCF is a cross-check at best, since nearly all the value sits in the terminal value; revenue multiples and recent financing prices usually anchor the valuation." },
     { type: "quiz", q: "Which of these is a convention rather than a formula?", options: ["CAPM cost of equity", "A 30% venture discount rate", "After-tax cost of debt"], a: 1, why: "Venture rates are rules of thumb that bundle several risks; the others are calculated." }

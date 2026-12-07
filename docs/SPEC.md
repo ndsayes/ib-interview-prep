@@ -124,6 +124,8 @@ and `<span class="num">` for numbers. No other tags, no links, no inline styles,
 recomputes each one and fails if `|expr - expect| > 0.006` (so state results to two decimals at most, or
 give `tol`). This is how the arithmetic is verified independently, so do not skip numbers.
 
+Statement references on blocks (`lines` / `refs` / `hi` / `noStrip`, the strip and the statements panel): see `docs/STATEMENTS.md`.
+
 ## 4. Writing rules (apply to every question)
 
 The reader is smart but does NOT remember accounting. He has to say these answers out loud tomorrow.

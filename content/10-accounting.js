@@ -23,10 +23,10 @@ IBP.q({
     ] },
     { type: "example", title: "The two lists after each event (C$)", lines: [
       { label: "1. Owners put in 60", math: "has: cash 60 · claims: equity 60", result: "60 = 60" },
-      { label: "2. Borrows 50", math: "has: cash 60 + 50 = 110 · claims: 50 + 60", result: "110 = 110" },
-      { label: "3. Buys equipment for 40", math: "has: cash 110 − 40 = 70, equipment 40 · claims: 50 + 60", result: "110 = 110" },
-      { label: "4. Buys goods for 20", math: "has: cash 70 − 20 = 50, inventory 20, equipment 40 · claims: 50 + 60", result: "110 = 110" },
-      { label: "5. Sells the goods for 30", math: "has: cash 50 + 30 = 80, inventory 0, equipment 40 · claims: 50 + (60 + 10)", result: "120 = 120" }
+      { label: "2. Borrows 50", math: "has: cash 60 + 50 = 110 · claims: debt 50 + equity 60", result: "110 = 110" },
+      { label: "3. Buys equipment for 40", math: "has: cash 110 − 40 = 70, equipment 40 · claims: debt 50 + equity 60", result: "110 = 110" },
+      { label: "4. Buys goods for 20", math: "has: cash 70 − 20 = 50, inventory 20, equipment 40 · claims: debt 50 + equity 60", result: "110 = 110" },
+      { label: "5. Sells the goods for 30", math: "has: cash 50 + 30 = 80, inventory 0, equipment 40 · claims: debt 50 + equity (60 + 10)", result: "120 = 120" }
     ], note: "Every event changes at least two lines, and both lists move by the same amount, so they stay equal." },
     { type: "why", title: "Why does the balance sheet always balance?", html: "Because the right-hand list is the claims on everything on the left: every asset arrived from a lender or supplier, from the owners, or from profit, which belongs to the owners. So \"who has a claim\" and \"where the money came from\" are one list read two ways, equal by definition: <b>assets = liabilities + equity</b>." },
     { type: "p", html: "Now replay event 5 on credit: the customer takes the goods and will pay next quarter. Profit is still 10, because revenue is <b>earned</b> when the goods are delivered, not when cash arrives, and it is <b>recognized</b> (booked) then. Cash stays at 50. Instead of 30 more cash, the company holds the customer's promise to pay, an asset called a <b>receivable</b>. Cash 50 + receivable 30 + equipment 40 = 120 = debt 50 + equity 70." },
@@ -157,17 +157,17 @@ IBP.q({
   testing: "Whether you can name the links and, more importantly, say why each one has to exist.",
   prereq: ["acct-three-statements", "fnd-level-flow", "fnd-two-moves", "fnd-goods-suppliers", "fnd-sale", "fnd-lasting", "fnd-where-profit-went"],
   learn: [
-    { type: "p", html: "Start with one line. Northfield's customers owed it 13 at the start of 2025 and 15 at the end. Those 2 of extra sales are inside net income, but no cash came in for them, so the cash flow statement subtracts 2. A balance sheet line rose 2; a cash flow line shows −2. That is a <b>link</b>." },
-    { type: "why", title: "Why does an asset going up mean cash went down?", html: "Because the two lists must stay equal. If every other line stays where it is, an asset can grow only by taking money out of cash; likewise a liability or equity going up (a loan, an unpaid supplier, profit kept) brings cash in. The cash flow statement gives each change its own line, so each line can be read this way: the 2 of sales already sit in net income at the top, and the receivables line takes them back out, because a customer's promise stands where the payment would be. The condition matters for a single event: goods bought on credit for 10 raise inventory and payables by 10 each, so the two lines, −10 and +10, cancel and cash does not move. As a formula, from assets = liabilities + equity: <b>change in cash = change in liabilities + change in equity − change in other assets</b>." },
+    { type: "p", html: "Start with one line. Northfield's customers owed it 13 at the start of 2025 and 15 at the end. Those 2 of extra sales are inside net income, but no cash came in for them, so the cash flow statement subtracts 2. A balance sheet line rose 2; a cash flow line shows −2. That is a <b>link</b>.", lines: ["nf.bs0.rec", "nf.bs.rec", "nf.cf.rec"], hi: ["nf.bs.rec", "nf.cf.rec"] },
+    { type: "why", title: "Why does an asset going up mean cash went down?", html: "Because the two lists must stay equal. If every other line stays where it is, an asset can grow only by taking money out of cash; likewise a liability or equity going up (a loan, an unpaid supplier, profit kept) brings cash in. The cash flow statement gives each change its own line, so each line can be read this way: the 2 of sales already sit in net income at the top, and the receivables line takes them back out, because a customer's promise stands where the payment would be. The condition matters for a single event: goods bought on credit for 10 raise inventory and payables by 10 each, so the two lines, −10 and +10, cancel and cash does not move. As a formula, from assets = liabilities + equity: <b>change in cash = change in liabilities + change in equity − change in other assets</b>.", lines: ["nf.cf.ni", "nf.cf.rec"], hi: ["nf.cf.rec"] },
     { type: "p", html: "Equity has two main parts: <b>share capital</b>, the money owners put in by buying new shares, and <b>retained earnings</b>, all the profit ever made minus <b>dividends</b> (cash paid out to owners). A dividend lowers cash and retained earnings and never touches the income statement. Northfield issued no shares and paid no dividends in 2025." },
     { type: "steps", title: "The five links, each with its reason (Northfield 2025, C$M)", steps: [
-      { title: "1. Net income → top of the cash flow statement, and → retained earnings", html: "Net income of 15.75 opens the cash flow statement, because that statement corrects profit into cash. It also adds to retained earnings, because profit belongs to the owners: equity 66.25 + 15.75 = 82." },
-      { title: "2. Depreciation → added back, and → lower PP&E", html: "Depreciation of 5 is a non-cash charge: it lowered net income, but the cash left when the equipment was bought. So the cash flow statement adds it back, and property, plant and equipment (PP&E) falls by 5, the slice of its cost used up." },
-      { title: "3. Working capital → operations, and → those balance sheet lines", html: "Receivables rose 2, so operations shows −2. Inventory and payables work the same way; with receivables they are <b>working capital</b>, the money tied up in day-to-day trading." },
-      { title: "4. Capital spending → investing, and → higher PP&E", html: "Spending 4 on equipment is an investing outflow and raises PP&E by 4. So PP&E's one change, 31 → 30, a fall of 1 (4 bought, 5 depreciated), shows on the cash flow statement as two lines: +5 added back and −4 of capital spending." },
-      { title: "5. Financing → debt and equity; ending cash → the balance sheet", html: "Borrowing, repaying, issuing shares or paying dividends move debt and equity (Northfield: none in 2025). The cash flow statement's last number, 25.25 + 14.75 = 40, is the balance sheet's cash: the same bank account, as movements and as a balance." }
+      { title: "1. Net income → top of the cash flow statement, and → retained earnings", html: "Net income of 15.75 opens the cash flow statement, because that statement corrects profit into cash. It also adds to retained earnings, because profit belongs to the owners: equity 66.25 + 15.75 = 82.", lines: ["nf.is.ni", "nf.cf.ni", "nf.bs0.eq", "nf.bs.eq"], hi: ["nf.is.ni", "nf.cf.ni", "nf.bs.eq"] },
+      { title: "2. Depreciation → added back, and → lower PP&E", html: "Depreciation of 5 is a non-cash charge: it lowered net income, but the cash left when the equipment was bought. So the cash flow statement adds it back, and property, plant and equipment (PP&E) falls by 5, the slice of its cost used up (with the 4 of capital spending in link 4, PP&E ends at 30).", lines: ["nf.is.da", "nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs.ppe"], hi: ["nf.is.da", "nf.cf.da", "nf.bs.ppe"] },
+      { title: "3. Working capital → operations, and → those balance sheet lines", html: "Receivables rose 2, so operations shows −2. Inventory and payables work the same way; with receivables they are <b>working capital</b>, the money tied up in day-to-day trading.", lines: ["nf.bs0.rec", "nf.bs.rec", "nf.cf.rec"], hi: ["nf.bs.rec", "nf.cf.rec"] },
+      { title: "4. Capital spending → investing, and → higher PP&E", html: "Spending 4 on equipment is an investing outflow and raises PP&E by 4. So PP&E's one change, 31 → 30, a fall of 1 (4 bought, 5 depreciated), shows on the cash flow statement as two lines: +5 added back and −4 of capital spending.", lines: ["nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs.ppe"], hi: ["nf.cf.capex", "nf.bs.ppe"] },
+      { title: "5. Financing → debt and equity; ending cash → the balance sheet", html: "Borrowing, repaying, issuing shares or paying dividends move debt and equity (Northfield: none in 2025). The cash flow statement's last number, 25.25 + 14.75 = 40, is the balance sheet's cash: the same bank account, as movements and as a balance.", lines: ["nf.cf.cff", "nf.cf.change", "nf.cf.open", "nf.cf.close", "nf.bs.cash"], hi: ["nf.cf.close", "nf.bs.cash"] }
     ] },
-    { type: "why", title: "Why does the cash flow statement have to tie out exactly?", html: "Because its lines together explain every balance sheet change other than cash. Most changes are one line; some split (PP&E's fall of 1 shows as +5 and −4; equity's +15.75 as net income at the top). Their total is the change in cash, by the formula above. So walk any event <b>income statement, then cash flow statement, then balance sheet</b>, each starting from the one before; if the balance sheet does not balance, a line was missed or counted twice." },
+    { type: "why", title: "Why does the cash flow statement have to tie out exactly?", html: "Because its lines together explain every balance sheet change other than cash. Most changes are one line; some split (PP&E's fall of 1 shows as +5 and −4; equity's +15.75 as net income at the top). Their total is the change in cash, by the formula above. So walk any event <b>income statement, then cash flow statement, then balance sheet</b>, each starting from the one before; if the balance sheet does not balance, a line was missed or counted twice.", lines: ["nf.cf.ni", "nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs0.eq", "nf.bs.ppe", "nf.bs.eq"], hi: ["nf.cf.ni", "nf.cf.da", "nf.cf.capex"] },
     { type: "tool", id: "links", caption: "Tap a row to see the matching rows light up in the other two statements." },
     { type: "example", title: "Northfield: the links in numbers (C$M)", lines: [
       { label: "Equity", math: "66.25 + 15.75 net income", result: "82" },
@@ -175,8 +175,8 @@ IBP.q({
       { label: "PP&E change, shown as +5 added back and −4 capex", math: "30 − 31 = 4 − 5", result: "−1" },
       { label: "Receivables line", math: "13 → 15, a rise of 2", result: "−2 cash" },
       { label: "Interest, a smaller link", math: "50 debt × 8%", result: "4 on the income statement" },
-      { label: "Cash", math: "25.25 + 14.75", result: "40" },
-      { label: "Balance check", math: "assets 40 + 15 + 10 + 30 + 45 vs 8 + 50 + 82", result: "140 = 140" }
+      { label: "Cash", math: "25.25 opening + 14.75 change", result: "40" },
+      { label: "Balance check", math: "40 cash + 15 receivables + 10 inventory + 30 PP&E + 45 licences vs 8 payables + 50 debt + 82 equity", result: "140 = 140" }
     ], note: "Interest is set by the debt on the balance sheet and charged on the income statement. Where interest paid sits in the cash flow statement depends on the rulebook: see the follow-up." },
     { type: "quiz", q: "Northfield's payables rise by 3 next year. On the cash flow statement that is:", options: ["A 3 inflow in operations", "A 3 outflow in operations", "A 3 inflow in financing"], a: 0, why: "Payables are a liability. A rising liability means cash stayed in the account: the goods were received but not yet paid for." }
   ],
@@ -251,7 +251,7 @@ IBP.q({
       { label: "Receivables up 50 (customers pay 90 days after delivery)", math: "60 + 30 − 50", result: "40 left" },
       { label: "Inventory up 30 (buying more goods to sell)", math: "40 − 30", result: "10 left" },
       { label: "Capital spending 25 (new warehouse racks)", math: "10 − 25", result: "−15: it needs 15 it does not have" },
-      { label: "On its cash flow statement: operations", math: "20 + 10 − 50 − 30", result: "−50" },
+      { label: "On its cash flow statement: operations", math: "20 net income + 10 depreciation − 50 receivables − 30 inventory", result: "−50" },
       { label: "Change in cash, after −25 of investing", math: "−50 − 25", result: "−75" },
       { label: "Closing cash", math: "60 − 75", result: "−15" }
     ], note: "Every item here is a sign of success: more sales, more goods on hand, more capacity. Growth is the classic way a profitable company runs out of cash." },
@@ -263,7 +263,7 @@ IBP.q({
       { label: "Total paid out, with interest and tax (all paid within the year)", math: "30 + 40 + 4 interest + 5.25 tax", result: "79.25" },
       { label: "Cash from operations", math: "98 − 79.25", result: "18.75" },
       { label: "Net income, for comparison", math: "from the income statement", result: "15.75" }
-    ], note: "Same 18.75 as the cash flow statement gets by starting from net income: 15.75 + 5 depreciation − 2 receivables. Cash beats profit here because the 5 of depreciation lowered profit but moved no cash this year." },
+    ], note: "Same 18.75 as the cash flow statement gets by starting from net income: 15.75 + 5 depreciation − 2 receivables. Cash beats profit here because the 5 of depreciation lowered profit but moved no cash this year.", refs: ["nf.bs0.inv", "nf.bs0.pay", "nf.bs.inv", "nf.bs.pay"] },
     { type: "quiz", q: "Which of these lowers cash but never touches net income?", options: ["Repaying C$10 of loan principal", "Paying C$10 of salaries", "Paying C$10 of interest"], a: 0, why: "Principal repayment just returns borrowed money: cash and debt both fall. Salaries and interest are expenses, so they reduce net income too." }
   ],
   skeleton: [
@@ -353,10 +353,10 @@ IBP.q({
       { label: "Pre-tax income", math: "21 − 10", result: "11" },
       { label: "Net income", math: "11 × (1 − 25%)", result: "8.25 (was 15.75)" },
       { label: "Cash from operations", math: "8.25 + 15 depreciation − 2 receivables", result: "21.25 (was 18.75)" },
-      { label: "Closing cash", math: "25.25 + 21.25 − 4", result: "42.50 (was 40)" },
-      { label: "Total assets", math: "42.50 + 15 + 10 + 20 + 45", result: "132.50" },
-      { label: "Liabilities + equity", math: "8 + 50 + (66.25 + 8.25)", result: "132.50" }
-    ], note: "Every change matches the walk: net income −7.50, cash +2.50, PP&E −10, assets and equity −7.50." },
+      { label: "Closing cash", math: "25.25 opening + 21.25 operations − 4 capex", result: "42.50 (was 40)" },
+      { label: "Total assets", math: "42.50 cash + 15 receivables + 10 inventory + 20 PP&E + 45 licences", result: "132.50" },
+      { label: "Liabilities + equity", math: "8 payables + 50 debt + equity (66.25 + 8.25)", result: "132.50" }
+    ], note: "Every change matches the walk: net income −7.50, cash +2.50, PP&E −10, assets and equity −7.50.", refs: ["nf.cf.da", "nf.bs.ppe", "nf.bs0.eq"], hi: ["nf.cf.da", "nf.bs.ppe"] },
     { type: "p", html: "Canadian combined corporate tax rates are about 26 to 27%; interviewers usually accept 25%, or whatever rate they give you. Just state your rate before you start." },
     { type: "quiz", q: "At a 40% tax rate, a $10 rise in depreciation changes cash by:", options: ["+4", "−6", "0"], a: 0, why: "Tax falls by 10 × 40% = 4, net income by 6; add back 10, so cash rises 4. Cash always rises by the tax saved." }
   ],
@@ -428,7 +428,7 @@ IBP.q({
     { type: "p", html: "Bankers usually mean <b>operating working capital</b>: <b>receivables</b> (customers owe you) + <b>inventory</b> (goods waiting to be sold) − <b>payables</b> (you owe suppliers). The textbook definition is current assets minus current liabilities, but bankers leave out cash and debt, because those are about how the company is financed, not how it operates." },
     { type: "example", title: "Northfield's working capital (C$M)", lines: [
       { label: "Start of 2025", math: "13 receivables + 10 inventory − 8 payables", result: "15" },
-      { label: "End of 2025", math: "15 + 10 − 8", result: "17" },
+      { label: "End of 2025", math: "15 receivables + 10 inventory − 8 payables", result: "17" },
       { label: "Increase", math: "17 − 15", result: "2" },
       { label: "Effect on cash from operations", math: "an increase uses cash", result: "−2" }
     ], note: "This is the −2 on Northfield's cash flow statement: customers owe 2 more at year end than at the start." },
@@ -496,12 +496,12 @@ IBP.q({
       { label: "EBIT", math: "30 − 5 depreciation and amortization", result: "25" },
       { label: "Pre-tax income", math: "25 − 4 interest", result: "21" },
       { label: "Net income", math: "21 − 5.25 tax at 25%", result: "15.75" },
-      { label: "Back up from the bottom", math: "15.75 + 5.25 + 4 + 5", result: "30 = EBITDA" },
+      { label: "Back up from the bottom", math: "15.75 net income + 5.25 tax + 4 interest + 5 depreciation", result: "30 = EBITDA" },
       { label: "EBITDA margin", math: "30 ÷ 100", result: "30%" }
     ], note: "Cost of goods sold is what the products themselves cost to make. EBIT is operating profit after the wear on equipment, before interest and tax." },
-    { type: "why", title: "Why do bankers use EBITDA?", html: "Because it lets them compare two companies no matter how each is financed or taxed, or how fast it depreciates its equipment. Two identical factories, one funded with debt and one with equity, have the same EBITDA but different net income. That makes EBITDA the natural partner for <b>enterprise value</b>, the value of the whole business to lenders and owners together: EV/EBITDA compares like with like. Lenders also size loans off it: Northfield's debt is 50 ÷ 30 = 1.67 times EBITDA." },
+    { type: "why", title: "Why do bankers use EBITDA?", html: "Because it lets them compare two companies no matter how each is financed or taxed, or how fast it depreciates its equipment. Two identical factories, one funded with debt and one with equity, have the same EBITDA but different net income. That makes EBITDA the natural partner for <b>enterprise value</b>, the value of the whole business to lenders and owners together: EV/EBITDA compares like with like. Lenders also size loans off it: Northfield's debt is 50 ÷ 30 = 1.67 times EBITDA.", lines: ["nf.is.ebitda", "nf.bs.debt"], hi: ["nf.is.ebitda", "nf.bs.debt"] },
     { type: "why", title: "Why stop before depreciation, if equipment really does wear out?", html: "Because depreciation is a non-cash estimate that depends on accounting choices: two companies with the same machines can pick different useful lives. Stopping before it gives a figure closer to operating cash. The catch is that the machines still need replacing, which EBITDA ignores." },
-    { type: "p", html: "Its weaknesses: EBITDA ignores <b>capital spending</b> (the cash really spent on equipment), changes in <b>working capital</b>, and the interest and tax that really are paid. For Northfield, 30 of EBITDA becomes about 30 − 4 capex − 2 working capital = 24 before tax and interest. Under IFRS 16, the lease rule Canadian public companies follow, most lease costs sit below EBITDA as depreciation and interest. US rules keep an ordinary (operating) lease's cost as one rent-like operating expense, above EBITDA. So an IFRS company's EBITDA looks higher than a US peer's with the same leases." },
+    { type: "p", html: "Its weaknesses: EBITDA ignores <b>capital spending</b> (the cash really spent on equipment), changes in <b>working capital</b>, and the interest and tax that really are paid. For Northfield, 30 of EBITDA becomes about 30 − 4 capex − 2 working capital = 24 before tax and interest. Under IFRS 16, the lease rule Canadian public companies follow, most lease costs sit below EBITDA as depreciation and interest. US rules keep an ordinary (operating) lease's cost as one rent-like operating expense, above EBITDA. So an IFRS company's EBITDA looks higher than a US peer's with the same leases.", lines: ["nf.is.ebitda", "nf.cf.rec", "nf.cf.capex"], hi: ["nf.cf.rec", "nf.cf.capex"] },
     { type: "table", caption: "Four profit measures, Northfield 2025 (C$M)", head: ["Measure", "Value", "Answers"], rows: [
       ["EBITDA", "30", "Operating earnings before financing, tax, and depreciation and amortization"],
       ["EBIT", "25", "Operating earnings after the wear on equipment"],
