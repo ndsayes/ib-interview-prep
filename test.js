@@ -16,6 +16,9 @@
 //     optional facts / factsLabel / same / asks, and answers numbered to match asks; a predict or quiz
 //     q may be a list ending in the question. On tier 0 lessons the 8.1 limits (prompt length without
 //     asks, words per ask and fact, at most four asks, no semicolons) are reported as warnings.
+//   - option order: predict and quiz options are shown shuffled (app.js <option-order>, run here as is);
+//     `fixedOrder` must be true or false; order-dependent option wording is a warning; the report
+//     lists where the right answer is shown.
 //   - prerequisites and Foundations `unlocks`: an id that does not exist is reported as pending (a
 //     warning, because the question it points at may simply not be written yet), never as an error
 //   - arithmetic: every `checks` expression is recomputed and must match `expect` within 0.006 (or `tol`);
@@ -79,6 +82,23 @@ for (const { def, file } of topics) {
   topicIds[def.id] = def;
 }
 for (const t of ["fnd", "acct", "ev", "val", "dcf", "ma", "cm"]) if (!topicIds[t]) err("content/00-core.js", "missing topic " + t);
+
+// ---------- option order (the shuffled display order of predict and quiz options) ----------
+// app.js shows those options in a fixed shuffled order. Its <option-order> block is plain JavaScript;
+// running that exact block here means the warnings and the position report below can never drift from
+// what the phone shows.
+const OPT = (() => {
+  const src = fs.readFileSync(path.join(ROOT, "app.js"), "utf8");
+  const a = src.indexOf("// <option-order>"), b = src.indexOf("// </option-order>");
+  if (a < 0 || b < a) { err("app.js", "the <option-order> block is missing (test.js runs it)"); return null; }
+  const ctx = { Math };
+  try {
+    vm.runInNewContext(src.slice(a, b) + "\nthis.optionOrder = optionOrder; this.orderDependent = orderDependent;", ctx, { filename: "app.js <option-order>" });
+    return ctx;
+  } catch (e) { err("app.js", "the <option-order> block does not run: " + e.message); return null; }
+})();
+// Shown position (1 = top) of the right answer of every predict and quiz block, by group, in path order.
+const positions = { "Foundations predict": [], "Foundations quiz": [], "Tier 1-3 quiz": [] };
 
 // ---------- helpers ----------
 const ALLOWED_TAGS = new Set(["b", "i", "em", "strong", "br", "code", "sup", "sub", "span"]);
@@ -231,6 +251,26 @@ function checkSort(w, b) {
   });
 }
 
+// Options of a predict or quiz block are shown shuffled (app.js <option-order>). `fixedOrder: true`
+// keeps file order. Option wording that only makes sense in a fixed order ("Both", "None of the
+// above", "the first") is a warning: in a Foundations lesson the block is still shuffled until it gets
+// fixedOrder; elsewhere the app already keeps such a block in file order. Records where the right
+// answer is shown, for the position report at the end.
+function optionOrderCheck(w, q, b, i) {
+  if (b.fixedOrder != null && b.fixedOrder !== true && b.fixedOrder !== false) err(w, "fixedOrder, if given, must be true or false");
+  if (!OPT || !isArr(b.options)) return;
+  const texts = b.type === "quiz" ? b.options : b.options.map((o) => o && o.text);
+  if (b.fixedOrder !== true && OPT.orderDependent(texts)) {
+    warn(w, q.tier === 0
+      ? "an option's wording depends on the order (both, neither, none, the above, the first...), but the options are shuffled: add fixedOrder: true or reword"
+      : "an option's wording depends on the order (both, neither, none, the above, the first...): shown in file order; add fixedOrder: true to say so");
+  }
+  const right = b.type === "quiz" ? b.a : b.options.findIndex((o) => o && o.right === true);
+  if (!Number.isInteger(right) || right < 0) return;
+  const pos = OPT.optionOrder(q.id, q.tier, i, b, texts).indexOf(right) + 1;
+  positions[b.type === "predict" ? "Foundations predict" : q.tier === 0 ? "Foundations quiz" : "Tier 1-3 quiz"].push({ order: (q.tier * 1000) + q.order, pos });
+}
+
 // ---------- questions ----------
 const ids = {};
 const orders = {};
@@ -326,6 +366,7 @@ for (const { def: q, file } of qs) {
       case "sort": checkSort(w2, b); break;
     }
     if (fnd) plainQuestionWarnings(w2, b);
+    if (b.type === "predict" || b.type === "quiz") optionOrderCheck(w2, q, b, i);
   });
   // A Foundations lesson opens with the prediction (the page hides everything after it until he has
   // chosen) and ends with the problem he answers himself (the fast path jumps to it).
@@ -438,6 +479,12 @@ console.log(`Loaded ${loaded.length} file(s): ${loaded.join(", ")}`);
 if (skipped.length) console.log(`Not complete yet (skipped): ${skipped.join(", ")}`);
 console.log(`${qs.length} questions (Foundations: ${byTier[0]}, Tier 1: ${byTier[1]}, Tier 2: ${byTier[2]}, Tier 3: ${byTier[3]}), ${qs.reduce((n, x) => n + ((x.def && x.def.checks) || []).length, 0)} checks recomputed`);
 console.log(engineNote);
+// Where the right answer is shown (position 1 = top), so a skew back to "always the second" is visible.
+for (const k of Object.keys(positions)) {
+  const list = positions[k].sort((a, b) => a.order - b.order), c = {};
+  list.forEach((x) => (c[x.pos] = (c[x.pos] || 0) + 1));
+  if (list.length) console.log(`Right answer shown at, ${k} (${list.length}): ` + Object.keys(c).sort().map((p) => `position ${p}: ${c[p]}`).join(", "));
+}
 if (warnings.length) {
   console.log(`\n${warnings.length} warning(s):`);
   warnings.forEach((w) => console.log("  - " + w));

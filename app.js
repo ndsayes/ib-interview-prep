@@ -818,7 +818,54 @@
     return list.map((s, k) => rich(k === list.length - 1 ? "p.quiz-q" : "p.quiz-setup", s));
   }
 
-  // A one-question check with immediate feedback. The chosen option is saved.
+  // <option-order>  (test.js runs this exact block to check and report option positions: keep it plain
+  // JavaScript with no page code in it, and keep the two marker lines.)
+  //
+  // The options of a predict or quiz block are shown in a fixed shuffled order, so the right answer is
+  // not always in the same place (in the files it is usually second) and he has to pick by meaning, not
+  // by position. The order comes from a hash of the salt, the lesson id and the block's index: the same
+  // on every device and every reload, with nothing saved. Everything saved (the choice, `right`, `a`)
+  // stays an index into the option list as written in the file, so earlier choices still point at the
+  // option he picked and nothing needs migrating.
+  // OPTION_SALT was picked (see the report in test.js) so the right answer lands about equally often in
+  // each shown position across the Foundations predictions, without long runs of one position in path
+  // order. Changing it reorders every lesson's options.
+  const OPTION_SALT = "ibp-opt-6402";
+  // Option wording that only makes sense in a fixed order ("Both", "None of the above", "the first").
+  // test.js warns about it; outside Foundations such a block is left in file order automatically.
+  const ORDER_WORDS = /^\s*(both|neither|all|none)\b|\b(all|none) of the above\b|\bthe above\b|\bthe (first|second|third)\b|\b(both|neither) of\b|\boption [a-d]\b/i;
+  const orderDependent = (texts) => texts.some((t) => ORDER_WORDS.test(String(t == null ? "" : t).replace(/<[^>]*>/g, " ")));
+  // FNV-1a: a small, well-spread 32-bit hash of a string.
+  function hash32(s) {
+    let x = 0x811c9dc5;
+    for (let k = 0; k < s.length; k++) { x ^= s.charCodeAt(k); x = Math.imul(x, 0x01000193) >>> 0; }
+    return x >>> 0;
+  }
+  // The display order of a block's options, as a list of file indexes: shown position p holds option
+  // order[p]. File order when the block opts out (`fixedOrder: true`) or, outside Foundations (tier 1
+  // to 3), when its wording depends on order. Otherwise a Fisher-Yates shuffle driven by a tiny seeded
+  // generator (mulberry32), seeded from salt + lesson id + block index.
+  function optionOrder(qid, tier, i, b, texts) {
+    const order = texts.map((_, k) => k);
+    if (!b || b.fixedOrder === true || order.length < 2) return order;
+    if (tier !== 0 && orderDependent(texts)) return order;
+    let seed = hash32(OPTION_SALT + "|" + qid + "|" + i);
+    const rnd = () => {
+      seed = (seed + 0x6d2b79f5) >>> 0;
+      let t = seed;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    for (let k = order.length - 1; k > 0; k--) {
+      const j = Math.floor(rnd() * (k + 1));
+      const tmp = order[k]; order[k] = order[j]; order[j] = tmp;
+    }
+    return order;
+  }
+  // </option-order>
+
+  // A one-question check with immediate feedback. The chosen option is saved (as its file index).
   function quizBlock(b, q, i) {
     const e = entry(q.id);
     const box = h("section.quiz", null, [h("p.label", null, "Quick check"), questionText(b.q)]);
@@ -829,7 +876,10 @@
       const picked = e.quiz[i];
       const answered = picked != null;
       opts.textContent = "";
-      (b.options || []).forEach((o, k) => {
+      // Drawn in the block's shuffled order; k is always the option's index in the file.
+      const list = b.options || [];
+      optionOrder(q.id, q.tier, i, b, list).forEach((k) => {
+        const o = list[k];
         let cls = "";
         if (answered) cls = k === b.a ? "right" : k === picked ? "wrong" : "dim";
         opts.appendChild(h("button.opt", { type: "button", class: cls, disabled: answered, onclick: () => choose(k) }, rich("span", o)));
@@ -871,7 +921,10 @@
       const picked = predChoice(b, e, i);
       const answered = picked != null;
       opts.textContent = "";
-      options.forEach((o, k) => {
+      // Drawn in the block's shuffled order; k is always the option's index in the file, which is what
+      // is saved (e.pred) and what `right` and `because` belong to.
+      optionOrder(q.id, q.tier, i, b, options.map((o) => o && o.text)).forEach((k) => {
+        const o = options[k];
         const ok = !!(o && o.right === true);
         let cls = "";
         if (answered) cls = ok ? "right" : k === picked ? "wrong" : "dim";

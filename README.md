@@ -136,6 +136,9 @@ A Foundations problem (`try`) can be laid out in parts: `prompt` (string or list
 `facts` (bulleted, under `factsLabel`), `same`, numbered `asks`, and on reveal numbered `answers` (steps
 joined with `<br>`) then `answer`; a `predict` or `quiz` `q` may be a list ending in the question
 (`docs/FOUNDATIONS.md`, section 8).
+The options of `predict` and `quiz` blocks are shown in a fixed shuffled order (the same on every device;
+saved answers keep the file's option numbers). Set `fixedOrder: true` on a block whose options only make
+sense in the written order; `node test.js` warns about wording such as "Both" or "None of the above".
 
 A file is picked up only once its last line is exactly `// FILE-COMPLETE`, so a half-written file never
 reaches the phone. After adding or finishing a file, run:

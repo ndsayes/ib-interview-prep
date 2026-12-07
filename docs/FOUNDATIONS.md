@@ -44,7 +44,7 @@ Same `IBP.q({...})` record as `docs/SPEC.md` section 3, with these differences:
 | `order` | 0 to 99, as assigned in section 5 |
 | `title` | the lesson's short title, exactly as in section 5 (shown in lists and as the page heading, with `ask` beneath it; other lessons refer to it by this title) |
 | `ask` | the plain question |
-| `testing` | one sentence: why this idea has to come first (the page labels it "Why this comes first") |
+| `testing` | one to three short sentences (section 9): why this idea has to come first (the page labels it "Why this comes first") |
 | `learn` | first block `predict`; last block `try`; in between any of `why`, `p`, `steps`, `example`, `table`, `quiz`, `sort`, `tool` |
 | `skeleton` | 2 to 4 beats |
 | `say` | the idea in one breath: 25 to 80 words in total |
@@ -280,3 +280,33 @@ fact in the problem.
 
 A second lesson from review: a fact listed under "What changes" must be a change. A starting figure goes
 in the setup sentence, or the facts keep the neutral label "What you know".
+
+## 9. Plain lesson text (density rules)
+
+Added 6 December 2026 at the learner's request ("reword anything dense"), after the question rewrite in
+section 8. These rules apply to all learner-visible text in Foundations other than the question fields
+section 8 already covers: `testing`, every `p`, `why`, `steps`, `example` (titles, labels, notes), `table`
+(cells, notes), `terms` definitions, `traps`, `followUps`, `skeleton`, `say`, and `because` / `why`
+feedback texts.
+
+1. **One idea per sentence.** Aim for 12 to 18 words, never more than 25.
+2. **No bracket inside a bracket.** At most one bracket in a sentence, at most eight words inside it. If
+   the bracketed part matters, make it its own sentence.
+3. **No semicolon chains.** Prefer a full stop. A colon may introduce one thing, not a list of clauses.
+4. **Definitions put the term first, then what it means in plain words,** then (if needed) the formal
+   wording as a second sentence. The defining sentence does not carry an example, an exception or a
+   cross-reference; those follow in their own sentences.
+5. **Exceptions and hedges get their own short sentence after the main point.** They are never deleted:
+   every "mostly", "normally", "usually", "in general", every stated condition ("if nothing else
+   changed") and every stated exception was put there by a reviewer because the plain claim is false
+   without it. Example: "Assets are recorded at what they cost. That holds mostly: a few kinds are carried
+   at current value, and later lessons cover them."
+6. **A pointer to another lesson is its own sentence at the end,** using the lesson's title: "The lesson
+   *Things that last: depreciation and the cost basis* builds this." Never in the middle of a sentence.
+7. **A rule the learner will reuse is set out so it can be found again:** the rule alone in one sentence,
+   its condition in the next. Where a rule has two mirrored halves, they are two sentences in the same
+   shape.
+8. **Nothing of substance changes:** every fact, number, name, condition, hedge and exception in the old
+   text is in the new text; no new idea, term or number is added; the same thing keeps the same name.
+   A lesson's body may grow by at most about 10% in words. `say` stays within 25 to 80 words and stays
+   speakable; change it only where a sentence in it breaks rules 1 to 3.
