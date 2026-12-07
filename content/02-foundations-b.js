@@ -311,7 +311,7 @@ IBP.q({
     { term: "Intangible asset", def: "An asset with no physical form that the company controls and expects to benefit from. Examples: a licence, a patent, software." },
     { term: "Non-cash charge", def: "An expense that moves no cash when it is charged, such as depreciation or amortization. The cash flow statement adds it back to net income." },
     { term: "Accumulated depreciation", def: "How much of an asset's cost has been charged as depreciation so far. Cost minus accumulated depreciation is its book value." },
-    { term: "Book value", def: "The amount at which the accounts carry an item. Also called carrying amount. For long-lived assets, it is mostly cost less accumulated depreciation. It is not a market price." },
+    { term: "Book value", def: "The amount at which the accounts carry an item. Also called carrying amount. For long-lived assets, it is mostly cost less accumulated depreciation. A company's book value means its book equity: assets minus liabilities. It is not a market price." },
     { term: "Property, plant and equipment (PP&E)", def: "Long-lived physical assets used to run the business: machines, buildings, vehicles. They are carried mostly at cost less accumulated depreciation." },
     { term: "Long-lived asset", def: "An asset expected to help the business for more than a year. Also called non-current or long-term. Equipment is one. Bikes bought to resell are not." }
   ],

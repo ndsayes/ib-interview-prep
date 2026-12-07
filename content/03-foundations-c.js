@@ -28,10 +28,10 @@ IBP.q({
         { text: "About C$300 million, and Northfield will raise the equity on its balance sheet from 82 to 300 to match", right: false,
           because: "Tempting, because the share price is the company's most visible number. But when investors buy and sell shares among themselves, the company is not part of the trade. No cash comes in or goes out, so nothing in its accounts moves." }
       ] },
-    { type: "why", title: "Why are there three different numbers?", html: "In everyday speech <b>cost</b>, <b>price</b> and <b>value</b> blur into one question: what's it worth? In finance they are three measures, each answering its own question.<br><b>Book value</b>: what the accounts record. Assets go on the books <i>mostly</i> at what they cost, less depreciation so far. A few items are carried at current value, and later lessons meet them. Equity is what is left: what owners put in plus profit kept.<br><b>Market value</b>: what buyers pay now, in a market.<br><b>Intrinsic value</b>: what the cash the thing will produce in future is worth today. Nobody can look it up. It is an estimate." },
+    { type: "why", title: "Why are there three different numbers?", html: "In everyday speech <b>cost</b>, <b>price</b> and <b>value</b> blur into one question: what's it worth? In finance they are three measures, each answering its own question.<br><b>Book value</b>: what the accounts record. Every item has one: each asset, each liability, and equity. Assets go on the books <i>mostly</i> at what they cost, less depreciation so far. A few items are carried at current value, and later lessons meet them. Equity is what is left: what owners put in plus profit kept. A <i>company's</i> book value means its book equity: assets minus liabilities. It is never assets plus equity, which would count the same things twice. For Northfield: assets 140 − liabilities 58 = <span class=\"num\">82</span>.<br><b>Market value</b>: what buyers pay now, in a market.<br><b>Intrinsic value</b>: what the cash the thing will produce in future is worth today. Nobody can look it up. It is an estimate." },
     { type: "why", title: "Why is Northfield's market value so far above its book value?", html: "Because the books look back and the market looks forward. The books hold Northfield's machines and licences at what they cost. They mostly leave out altogether what Northfield built up itself rather than bought, such as loyal customers or know-how. Some development spending is the exception, and later lessons meet it. Buyers of the shares pay for the profit all of that should earn in future. So the market pays 300 against 82, about <span class=\"num\">3.66</span> times book. A gap is normal, and it can run the other way when buyers expect poor results." },
     { type: "table", caption: "Northfield's equity three ways (C$ millions)", head: ["Measure", "Question it answers", "Northfield"], rows: [
-      ["Book value", "What do the accounts record?", "82"],
+      ["Book value (book equity)", "What do the accounts record?", "140 − 58 = 82"],
       ["Market value", "What are buyers paying now?", "15 × 20 = 300"],
       ["Intrinsic value", "What is the future cash worth today?", "One estimate: 278.23 (C$13.91 a share)"]
     ], note: "The intrinsic figure is the base case of the DCF (discounted cash flow) chapter.<br>Start from 288.23 for the whole business.<br>Take off 10 of net debt (debt 50 less cash 40).<br>Divide by 20 million shares.<br>The result sits below the C$15 price. Estimates of value differ from the price and from each other. That gap is what investors argue about." },
@@ -53,13 +53,13 @@ IBP.q({
       answer: "The C$40 is a record and the C$120 is a price, so a gap between them is normal. Whether the price is too high is a question about intrinsic value, which is an estimate." }
   ],
   skeleton: [
-    "Book value: what the accounts record. Assets mostly at cost, equity = put in plus profit kept.",
+    "Book value: what the accounts record for an item. Assets sit mostly at cost. A company's book value means book equity: assets minus liabilities.",
     "Market value: what buyers pay now. For a listed company, share price × shares (Northfield 15 × 20 = 300, book 82).",
     "Intrinsic value: what the future cash is worth today, an estimate. Private companies have no daily price.",
     "Multiple = price per dollar of profit. A buyer of the whole company usually pays a control premium."
   ],
   say: [
-    "Book value is what the accounts record: mostly past costs, plus profit kept. Market value is what buyers pay now. For a listed company that is share price times shares, so Northfield is 300 against book equity of 82. Intrinsic value is what the future cash is worth today, an estimate. A multiple is the price per dollar of profit, and buying the whole company usually costs a premium."
+    "A company's book value is its book equity: assets minus liabilities, as the accounts record them, mostly at past cost. Market value is what buyers pay now. For a listed company that is share price times shares, so Northfield is 300 against book equity of 82. Intrinsic value is what the future cash is worth today, an estimate. A multiple is the price per dollar of profit, and buying the whole company usually costs a premium."
   ],
   followUps: [
     { ask: "Can market value be below book value?", say: "Yes. If buyers expect the assets to earn poorly, they pay less than the books record. A share price below book value is commonly read as a sign that investors doubt the assets will earn their keep. That is a reading, not a rule." }
@@ -83,6 +83,8 @@ IBP.q({
   checks: [
     { label: "Northfield market value of equity", expr: "15*20", expect: 300 },
     { label: "Northfield book equity end-2025", expr: "66.25+15.75", expect: 82 },
+    { label: "Book equity = assets − liabilities", expr: "140-58", expect: 82 },
+    { label: "Northfield liabilities = payables + debt", expr: "8+50", expect: 58 },
     { label: "Market value ÷ book value", expr: "300/82", expect: 3.66 },
     { label: "DCF enterprise value (PV of cash flows + PV of terminal value)", expr: "81.28+206.95", expect: 288.23 },
     { label: "Northfield net debt (debt 50 − cash 40)", expr: "50-40", expect: 10 },
