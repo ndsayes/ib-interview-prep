@@ -802,10 +802,26 @@
     ]);
   }
 
+  // A content field that may be one string or a list of short paragraphs, as a list. Empty entries are
+  // dropped, so a stray "" or null never prints a blank line (or the word "null").
+  function paraList(v) {
+    const list = Array.isArray(v) ? v : [v];
+    return list.filter((x) => x != null && String(x).trim() !== "");
+  }
+
+  // The question of a quiz or prediction (docs/FOUNDATIONS.md 8.2). `q` is a string, drawn exactly as
+  // before (one bold line), or an array: the last entry is the question (bold, as before) and the
+  // entries before it are setup lines in normal weight above it.
+  function questionText(qv) {
+    if (!Array.isArray(qv)) return rich("p.quiz-q", qv);
+    const list = paraList(qv);
+    return list.map((s, k) => rich(k === list.length - 1 ? "p.quiz-q" : "p.quiz-setup", s));
+  }
+
   // A one-question check with immediate feedback. The chosen option is saved.
   function quizBlock(b, q, i) {
     const e = entry(q.id);
-    const box = h("section.quiz", null, [h("p.label", null, "Quick check"), rich("p.quiz-q", b.q)]);
+    const box = h("section.quiz", null, [h("p.label", null, "Quick check"), questionText(b.q)]);
     const opts = h("div.quiz-opts");
     const fb = h("div.quiz-fb", { "aria-live": "polite" });
     box.append(opts, fb);
@@ -847,7 +863,7 @@
   function predictBlock(b, q, i, hooks) {
     const e = entry(q.id);
     const options = Array.isArray(b.options) ? b.options : [];
-    const box = h("section.quiz.predict", null, [h("p.label", null, "Predict first"), rich("p.quiz-q", b.q)]);
+    const box = h("section.quiz.predict", null, [h("p.label", null, "Predict first"), questionText(b.q)]);
     const opts = h("div.quiz-opts", { role: "group", "aria-label": "Your prediction" });
     const fb = h("div.quiz-fb", { "aria-live": "polite" });
     box.append(opts, fb);
@@ -899,9 +915,37 @@
   // tap, then "Show answer". Both reveals are saved in entry.open ("hint<n>", "try<n>") like every other
   // reveal on the page, so they come back after closing the app and travel with the backup.
   // The block has an id so the fast path can scroll to it.
+  //
+  // Laid out for reading on a phone (docs/FOUNDATIONS.md 8.2); every part but the prompt is optional:
+  //   prompt      string, or array of short paragraphs. With `asks` the prompt is only setup, so it is
+  //               normal weight. Without `asks` it holds the question: a string is one bold paragraph
+  //               (exactly the old look); in an array the last paragraph is bold and the others normal.
+  //   facts       bulleted list under the small label `factsLabel` (default "What you know")
+  //   same        one short paragraph under the small label "What stays the same"
+  //   asks        numbered questions (bold)
+  //   answers     shown on reveal: numbered to match `asks`, one working step per line (split on <br>)
+  //   answer      shown on reveal after `answers`: the closing paragraph(s), string or array
+  // A record with only a string prompt and an answer draws exactly as it always has.
   function tryBlock(b, q, i) {
     const e = entry(q.id);
-    const box = h("section.try", { id: "blk-" + i }, [h("p.label", null, "Your turn"), rich("p.try-q", b.prompt)]);
+    const asks = paraList(Array.isArray(b.asks) ? b.asks : null);
+    const facts = paraList(Array.isArray(b.facts) ? b.facts : null);
+    const answers = paraList(Array.isArray(b.answers) ? b.answers : null);
+    const prompt = paraList(b.prompt);
+    let promptEls;
+    if (!Array.isArray(b.prompt) && !asks.length) promptEls = rich("p.try-q", b.prompt); // the old look
+    else promptEls = prompt.map((s, k) => rich(!asks.length && k === prompt.length - 1 ? "p.try-q" : "p.try-setup", s));
+    const box = h("section.try", { id: "blk-" + i }, [h("p.label", null, "Your turn"), promptEls]);
+    if (facts.length) {
+      box.appendChild(h("div.try-part", null, [
+        h("p.label", null, b.factsLabel && String(b.factsLabel).trim() ? plain(b.factsLabel) : "What you know"),
+        h("ul.try-facts", null, facts.map((f) => rich("li", f))),
+      ]));
+    }
+    if (b.same != null && String(b.same).trim() !== "") {
+      box.appendChild(h("div.try-part", null, [h("p.label", null, "What stays the same"), rich("p.try-same", b.same)]));
+    }
+    if (asks.length) box.appendChild(numberedList("ol.try-asks", asks, (s) => rich("div.try-n-body", s)));
     if (b.hint) {
       const slot = h("div.try-hint");
       const drawHint = () => {
@@ -913,10 +957,30 @@
       box.appendChild(slot);
     }
     box.appendChild(h("p.sub", null, "Say your answer out loud first."));
-    const paras = Array.isArray(b.answer) ? b.answer : [b.answer];
+    // Old records keep their exact answer (one <p> per paragraph, even an empty one); new records with
+    // numbered answers drop empty closing paragraphs so an absent `answer` adds nothing.
+    const paras = answers.length ? paraList(b.answer) : Array.isArray(b.answer) ? b.answer : [b.answer];
     box.appendChild(reveal(q, "try" + i, "Show answer", "Hide answer", () =>
-      h("div.try-a", null, paras.map((p) => rich("p", p)))));
+      h("div.try-a", null, [
+        answers.length ? numberedList("ol.try-answers", answers, answerSteps) : null,
+        paras.map((p) => rich("p", p)),
+      ])));
     return box;
+  }
+
+  // A numbered list whose numbers are drawn by the page (not the browser's list marker), so the
+  // questions and the answers use the same number column and "2" in the answers sits exactly under
+  // where "2" sat in the questions. role="list" keeps it a list for VoiceOver, which drops list
+  // semantics when list-style is none. make(entry) draws one entry's body.
+  function numberedList(sel, list, make) {
+    return h(sel, { role: "list" }, list.map((s, k) => h("li.try-n", null, [h("span.try-n-num", null, (k + 1) + "."), make(s)])));
+  }
+
+  // One numbered answer: the working, one step per line. The writer joins steps with <br>; each step
+  // becomes its own line so a long calculation wraps under itself instead of running into the next step.
+  function answerSteps(s) {
+    const steps = String(s).split(/<br\s*\/?>/i).filter((x) => x.trim() !== "");
+    return h("div.try-n-body.try-steps", null, steps.map((x) => rich("div.try-step", x)));
   }
 
   // Mixed sorting practice (Foundations). One item at a time, in a shuffled order; he taps a bin; the

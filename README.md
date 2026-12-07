@@ -132,6 +132,10 @@ Questions live in `content/`, one topic and tier per file (`10-accounting.js` is
 `11-accounting-t2.js` Tier 2, and so on; `01-` to `03-foundations-*.js` are the Foundations lessons).
 `content/00-core.js` lists the seven topics. Each file only calls `IBP.q({...})`; the fields are
 described in `docs/SPEC.md`, section 3, and for Foundations in `docs/FOUNDATIONS.md`, section 3.
+A Foundations problem (`try`) can be laid out in parts: `prompt` (string or list of short paragraphs),
+`facts` (bulleted, under `factsLabel`), `same`, numbered `asks`, and on reveal numbered `answers` (steps
+joined with `<br>`) then `answer`; a `predict` or `quiz` `q` may be a list ending in the question
+(`docs/FOUNDATIONS.md`, section 8).
 
 A file is picked up only once its last line is exactly `// FILE-COMPLETE`, so a half-written file never
 reaches the phone. After adding or finishing a file, run:

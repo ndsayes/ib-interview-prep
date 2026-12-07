@@ -204,3 +204,79 @@ the value ideas connect to the interview lessons.
 - `test.js` validates all of the above (tier 0 only with topic `fnd`; first block `predict` with exactly
   one right option; last block `try`; a non-empty `title`; `say` of 25 to 80 words; `unlocks` ids exist; `sort` items name a
   real bin) and still recomputes every `checks` entry.
+
+## 8. How questions are written (plain-question rules)
+
+Added 6 December 2026 after the learner reported that problems were hard to parse: conditions needed to
+make an answer unique had been packed into one long sentence, so the question read like a contract. These
+rules apply to every question the learner must answer in Foundations: the opening `predict`, every `try`,
+every `quiz`, and a `sort` set's `intro`. They do not change any number, any answer, or the lesson body.
+
+### 8.1 Rules
+
+1. **One idea per sentence.** At most 20 words a sentence. No semicolons. No brackets inside a question
+   (a unit label such as "(C$ thousands)" in a heading is fine). No "(a) … (b) … (c)" inside a paragraph.
+2. **Setup first, in one or two short sentences:** who, and when.
+3. **Facts as a list,** one fact per line, at most 14 words each. A change is written "from X to Y" or
+   "up from X". Any starting number the learner needs is restated as a fact (for example "Cash starts
+   the year at 101"); he must never have to scroll back or remember a figure from another lesson.
+4. **What does not change gets its own labelled line** (`same`), separate from the facts, so it reads as
+   "ignore these". Say it in one or two short sentences. It must still rule out everything the old
+   wording ruled out, so the problem keeps exactly one answer.
+5. **Questions as a numbered list** (`asks`), one question each, at most 18 words, at most four, in the
+   order the answer is worked.
+6. **Answers numbered to match** (`answers`), each showing the working one step per line
+   (`label: calculation = result`, lines joined with `<br>`). Then one closing paragraph (`answer`) with
+   the idea in a sentence or two. If the question told him to ignore something, the closing paragraph says
+   in one line why it gets no line.
+7. **Words:** only words built by that point in the path, the same name for the same thing as the lesson
+   body, plain verbs.
+8. **Predictions:** at most two short setup sentences, then the question as its own last sentence. A note
+   about units is its own sentence, not a bracket. Options stay one line each where possible and are all
+   about the same length, so length does not give the answer away.
+
+### 8.2 Schema additions
+
+`try` (all optional except that one of `answer` / `answers` must be present; old records still work):
+
+```js
+{ type: "try",
+  prompt: ["Setup sentence.", "Optional second setup sentence."],   // string, or array of short paragraphs
+  factsLabel: "What you know",                                      // optional; this is the default label
+  facts: ["One fact per line.", "Another fact."],                   // shown as a bulleted list
+  same: "What stays the same, in one or two short sentences.",      // shown under the label "What stays the same"
+  asks: ["First question?", "Second question?"],                    // shown as a numbered list
+  hint: "optional",
+  answers: ["Working for question 1, steps joined with <br>", "Working for question 2"],  // numbered like asks
+  answer: "Closing paragraph: the idea in a sentence or two." }     // string, or array of paragraphs
+```
+
+`predict` and `quiz`: `q` may be a string or an array of short sentences. In an array the last entry is
+the question (shown in bold) and the earlier entries are setup (shown in normal weight).
+
+When `asks` and `answers` are both present they must have the same length.
+
+### 8.3 Worked example (the problem that prompted this section, `fnd-where-profit-went`)
+
+Before (83 words, one paragraph):
+
+> Next year BikeCo's net income is again 12 and depreciation again 10. Customers owe 25 at year-end
+> instead of 10; inventory, payables, the accrued bill and deferred revenue end where they started, and no
+> other balance appears. BikeCo buys no equipment, issues no shares, borrows nothing new, pays no dividend
+> and repays another 10 of the loan. What are cash from running the business and the change in cash?
+> Retained earnings rises to 19: does BikeCo have 19 of cash from its profits?
+
+After: see the `try` block of `fnd-where-profit-went` in `content/02-foundations-b.js`, which is the
+reference example. Its shape: one setup sentence that also gives the starting cash of 101; "What changes"
+with two facts, both real changes (customers owe 25 at year-end, up from 10; BikeCo repays another 10 of
+its loan); a "What stays
+the same" line naming the four balances that do not move and the things BikeCo does not do; four numbered
+questions; four numbered answers, one step per line; and a closing paragraph saying why the unchanged
+balances get no line.
+
+Lesson from the first draft of this example: a blanket "every other amount it owes stays the same"
+contradicted the loan repayment listed two lines above it. A `same` line must be checked against every
+fact in the problem.
+
+A second lesson from review: a fact listed under "What changes" must be a change. A starting figure goes
+in the setup sentence, or the facts keep the neutral label "What you know".

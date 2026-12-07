@@ -31,7 +31,8 @@ questions assume (what a company is, levels and flows, why the balance sheet bal
 cash). Its lessons are tier 0 in topic `fnd`, open with a prediction that gates the page, end with a
 problem to answer out loud, appear in Learn and Drill, and never in Mock. Its schema (extra fields
 `title` and `unlocks`, block types `predict`, `try` and `sort`), writing rules and app behaviour are in
-`docs/FOUNDATIONS.md`, which wins over this file for Foundations lessons.
+`docs/FOUNDATIONS.md`, which wins over this file for Foundations lessons. Its section 8 sets how questions are
+written and laid out (`try` facts, asks and numbered answers; `q` as a list), and applies to `quiz` blocks anywhere.
 
 Hard requirements:
 - **Continuous progress saving.** Every rating, every reveal, the position inside a question page and

@@ -289,6 +289,32 @@ td .num, th .num { white-space: nowrap; }
 .try .reveal { margin-bottom: 0; }
 .try-a { padding-top: 4px; }
 .try-a p { margin: 0.5em 0; }
+/* A problem laid out in parts (docs/FOUNDATIONS.md 8.2): setup, facts, what stays the same, numbered
+   questions; on reveal, numbered answers with one step per line, then the closing paragraph. The small
+   labels are the page's usual .label; parts are separated by space, not rules, as on the quiz card. */
+.quiz-setup, .try-setup { margin: 0 0 8px; color: var(--ink); }
+.try-part { margin: 14px 0 0; }
+.try-part .label { margin-bottom: 2px; }
+.try-facts { margin: 0; padding-left: 20px; }
+.try-facts li { margin: 4px 0; padding-left: 2px; line-height: 1.4; }
+.try-facts li::marker { color: var(--muted); }
+.try-same { margin: 0; color: var(--soft); }
+/* Numbered questions and answers share one number column (2 em, tabular figures), so the answer to
+   question 2 starts at exactly the same place, under the same "2.". */
+.try-asks, .try-answers { list-style: none; margin: 16px 0 0; padding: 0; }
+.try-n { display: grid; grid-template-columns: 2em minmax(0, 1fr); align-items: baseline; margin: 10px 0 0; }
+.try-n:first-child { margin-top: 0; }
+.try-n-num { font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.try-asks .try-n-body { font-weight: 600; line-height: 1.35; }
+.try-asks + .try-hint, .try-asks + .sub { margin-top: 10px; }
+.try-answers { margin: 4px 0 4px; }
+.try-answers .try-n { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--rule); }
+.try-answers .try-n:first-child { margin-top: 0; padding-top: 4px; border-top: 0; }
+/* The working: one step per line, figures in tabular style, long lines wrap under themselves. */
+.try-steps { font-variant-numeric: tabular-nums; line-height: 1.4; }
+.try-step { overflow-wrap: anywhere; padding-left: 1em; text-indent: -1em; } /* a wrapped step hangs, so it never looks like a new step */
+.try-step + .try-step { margin-top: 3px; }
+.try-answers + p { margin-top: 14px; }
 .sort { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; }
 .sort-title { font-size: 17px; }
 .sort-intro { margin: 4px 0 0; }

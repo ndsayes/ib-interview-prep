@@ -15,13 +15,16 @@ IBP.q({
   prereq: [],
   learn: [
     { type: "predict",
-      q: "BikeCo, a new company that sells and services bicycles, starts its first year when its owners pay C$100 thousand for new shares (all BikeCo amounts are in thousands, so from here: C$100). The money lands in BikeCo's bank account. Whose money is it now?",
+      q: ["BikeCo is a new company that sells and services bicycles.",
+          "Its owners pay C$100 thousand for new shares, and the money lands in BikeCo's bank account.",
+          "All BikeCo amounts are in thousands, so from here this is written C$100.",
+          "Whose money is it now?"],
       options: [
-        { text: "Still the owners': BikeCo is just their business, so they can take the cash back whenever they like", right: false,
+        { text: "Still the owners': it is their business, so they can take the cash back anytime", right: false,
           because: "Tempting, because in everyday talk 'my business' and 'my money' blur together. But a company is a separate person in law. The cash is now BikeCo's. The owners can get money out only in ways the company decides, such as a dividend, or by selling their shares to someone else." },
-        { text: "BikeCo's: the company owns the cash, and the owners now hold shares, a claim on whatever is left after everyone BikeCo owes", right: true,
+        { text: "BikeCo's: the owners hold shares, a claim on whatever is left once its debts are paid", right: true,
           because: "Right. Paying for shares swapped the owners' cash for a claim on the company. The cash, and anything bought with it, now belongs to BikeCo, and BikeCo's accounts describe BikeCo, not its owners." },
-        { text: "BikeCo's, but BikeCo now owes the owners C$100, just as it would owe a bank that lent it C$100", right: false,
+        { text: "BikeCo's, but BikeCo owes the owners their C$100 back, just as it would a bank", right: false,
           because: "Half right: the cash is BikeCo's. But owners are not lenders. A bank is promised interest and its money back on set dates. Owners are promised nothing fixed: they get whatever is left, which may be far more than C$100, or nothing." }
       ] },
     { type: "why", title: "Why treat the company as a separate person?", html: "In everyday speech 'the company' often means the people who own or run it. In law and in accounts it is a separate person: it owns things, owes money, signs contracts and holds a bank account in its own name, apart from its owners' affairs. So accounts are always written <b>from the company's side</b>. 'Cash' means BikeCo's cash (money in its bank account as well as notes and coins); 'owes' means what BikeCo owes. The owners' own bank accounts appear nowhere." },
@@ -38,9 +41,20 @@ IBP.q({
     ], note: "However well BikeCo does, the bank gets its 40 plus interest and no more. The owners take everything above that, and they are first to lose when things go badly." },
     { type: "why", title: "Why can the owners lose only what they paid?", html: "Because the debts are BikeCo's, not theirs. In the last case the bank can take what BikeCo has, but not the owners' homes or savings (unless an owner has personally guaranteed the loan): the owners lose what they paid for their shares and no more. That is <b>limited liability</b>. Watch the word: here 'liability' has its everyday legal sense, being answerable for a debt. In a company's accounts, as \"What the company has, and who has a claim on it\" will show, a liability means something the company must hand over." },
     { type: "try",
-      prompt: "A friend lends BikeCo C$10 for two years at 5% a year. Another friend pays C$10 for new BikeCo shares. Whose is each C$10 now? What has each friend been promised? Which of them is better off if BikeCo does very well, and which if it does badly?",
+      prompt: ["Two friends each put C$10 into BikeCo, in two different ways."],
+      facts: ["Friend A lends BikeCo C$10 for two years.",
+              "Friend A charges interest of 5% a year.",
+              "Friend B pays C$10 for new BikeCo shares."],
+      asks: ["Whose is each C$10 now?",
+             "What has each friend been promised?",
+             "Which friend is better off if BikeCo does very well?",
+             "Which friend is better off if BikeCo does badly?"],
       hint: "Two promises: fixed and first, or whatever is left and last.",
-      answer: "Both C$10s are now BikeCo's cash; each friend holds a claim on BikeCo instead. The lender was promised a fixed deal: interest of 10 × 5% = 0.5 a year and the 10 back after two years, however BikeCo does, and ranks ahead of the owners if money runs short. The shareholder was promised nothing: any dividend is BikeCo's choice, and the claim is on whatever is left after everyone BikeCo owes. If BikeCo does very well, the shareholder is better off: the lender still gets only 0.5 a year and its 10, while what is left for owners grows. If it does badly, the lender is better off, because it is paid first; the shareholder can lose the whole 10, but thanks to limited liability no more." }
+      answers: ["Friend A's C$10: now BikeCo's cash. Friend A holds a claim on BikeCo instead.<br>Friend B's C$10: now BikeCo's cash. Friend B holds shares, a claim on BikeCo instead.",
+                "Friend A, the lender, a fixed deal: interest of 10 × 5% = 0.5 a year<br>Friend A: the 10 back after two years, however BikeCo does<br>Friend A: paid ahead of the owners if money runs short<br>Friend B, the shareholder: promised nothing. Any dividend is BikeCo's choice.<br>Friend B's claim: whatever is left after everyone BikeCo owes",
+                "Friend B, the shareholder.<br>Friend A still gets only 0.5 a year and the 10 back.<br>What is left for owners grows.",
+                "Friend A, the lender, because it is paid first.<br>Friend B can lose the whole 10, but thanks to limited liability no more."],
+      answer: "A lender is promised a fixed amount and is paid first. An owner is promised nothing fixed and gets whatever is left, last. So the owner gains most when things go well and loses first when they go badly." }
   ],
   skeleton: [
     "The company is its own person: the cash is BikeCo's, and its accounts are written from its side.",
@@ -93,13 +107,15 @@ IBP.q({
   prereq: ["fnd-company"],
   learn: [
     { type: "predict",
-      q: "Over three months, the cash coming into a bank account falls: 50, then 40, then 30. The cash going out is 20 every month. What happened to the balance in the account?",
+      q: ["Over three months, the cash coming into a bank account falls: 50, then 40, then 30.",
+          "The cash going out is 20 every month.",
+          "What happened to the balance in the account?"],
       options: [
         { text: "It fell: less money came in each month, so the balance went down", right: false,
           because: "This is the trap, and highly educated adults fall into it: assuming the balance moves the way the inflow moves. A slowing inflow makes the balance rise more slowly; it falls only once less comes in than goes out." },
-        { text: "It rose every month: each month more came in than went out, and the balance changes by in minus out", right: true,
+        { text: "It rose every month: each month, more came in than went out", right: true,
           because: "Right. The balance moved by +30, +20 and +10: still rising, just more slowly, because the inflow stayed above the outflow of 20." },
-        { text: "You can't say without the starting balance: that is what decides whether it rose or fell", right: false,
+        { text: "Can't tell without the starting balance: that decides whether it rose or fell", right: false,
           because: "The starting balance tells you how high the balance is, not which way it moves. The direction depends only on in minus out each month, and that was positive all three months." }
       ] },
     { type: "why", title: "Why does the balance keep rising when less is coming in?", html: "Two kinds of number are at work. The balance is a <b>level</b>: how much there is at one moment, measured <b>on a date</b>. The money in and the money out are <b>flows</b>: amounts <b>over a period</b>, a month or a year. A flow changes a level; it is not the level. Think of a bath: the water in it is the level, the tap and the drain are flows. Turn the tap down and the water still rises, as long as more pours in than drains out. Where the bath stops working: a bank balance can go below zero (an overdraft); water cannot." },
@@ -113,9 +129,20 @@ IBP.q({
     { type: "why", title: "Why are accounts cut into periods?", html: "Because the people who read them must judge the business long before its life is over. Owners ask how it did this year and whether to keep their shares; lenders ask whether it can keep paying interest and principal; the tax office taxes each year's results. So accounts give levels on the last day of a <b>period</b> and flows over it: usually a quarter (three months) and a <b>fiscal year</b>, the company's chosen twelve months, not always January to December. They follow a published rulebook so that readers can compare companies: Canadian public companies (those whose shares trade on a stock exchange) mostly report under <b>IFRS</b> (some that are also registered with the US securities regulator use US GAAP instead); US companies use <b>US GAAP</b>." },
     { type: "p", html: "<b>A word warning.</b> Economists call a level a 'stock', as in 'stocks and flows'. In business, 'stock' also means goods waiting to be sold, and it means shares, as in 'stock market'. One word, three meanings: this app says <b>level</b> or <b>balance</b> for the first, and you will meet the goods, called inventory, in \"Goods on the shelf, bills not yet paid\"." },
     { type: "try",
-      prompt: "A warehouse holds 500 boxes on 1 January. In January 300 boxes arrive and 350 leave; in February 200 arrive and 150 leave. (a) How many boxes are there on 31 January, and on 28 February? (b) Which of the numbers are levels and which are flows? (c) Arrivals fell from 300 to 200, yet the number of boxes rose in February. Why, in one sentence?",
+      prompt: ["A warehouse counts its boxes through January and February."],
+      facts: ["The warehouse holds 500 boxes on 1 January.",
+              "In January, 300 boxes arrive and 350 leave.",
+              "In February, 200 boxes arrive and 150 leave."],
+      asks: ["How many boxes are there on 31 January?",
+             "How many boxes are there on 28 February?",
+             "Sort every number here, including your two answers, into levels and flows.",
+             "Arrivals fell from 300 to 200, yet the box count rose in February. Why, in one sentence?"],
       hint: "Roll it forward month by month: opening + in − out.",
-      answer: "(a) 31 January: 500 + 300 − 350 = 450. 28 February: 450 + 200 − 150 = 500. (b) Levels: 500, 450 and 500, each a count on a date. Flows: 300 and 350 in January, 200 and 150 in February, each a count over a month. (c) A level moves by in minus out, not by in alone: in January more left than arrived (−50), in February more arrived than left (+50), so the level rose although arrivals fell." }
+      answers: ["Opening on 1 January: 500<br>In: +300<br>Out: −350<br>31 January: 500 + 300 − 350 = 450",
+                "Opening: 450<br>In: +200<br>Out: −150<br>28 February: 450 + 200 − 150 = 500",
+                "Levels: 500, 450 and 500, each a count on a date<br>Flows: 300 and 350 in January, 200 and 150 in February, each a count over a month",
+                "January: 300 − 350 = −50, more left than arrived<br>February: 200 − 150 = +50, more arrived than left<br>So the level rose although arrivals fell."],
+      answer: "A level moves by in minus out, not by in alone. Arrivals fell, but in February more boxes arrived than left, so the count went up." }
   ],
   skeleton: [
     "A level (balance) is how much on a date; a flow is how much over a period.",
@@ -172,13 +199,15 @@ IBP.q({
   prereq: ["fnd-company", "fnd-level-flow"],
   learn: [
     { type: "predict",
-      q: "After event 2, BikeCo has cash of C$140 and owes the bank C$40. The owners' claim, called equity, is C$100. The manager says: 'We have C$100 of equity, so C$100 is what we can spend.' Is that right?",
+      q: ["After event 2, BikeCo has cash of C$140 and owes the bank C$40.",
+          "The manager says: 'Our equity, the owners' claim, is C$100. So C$100 is what we can spend.'",
+          "Is the manager right?"],
       options: [
-        { text: "Yes: equity is the owners' money in the company; the other C$40 belongs to the bank, so it isn't BikeCo's to spend", right: false,
+        { text: "Yes: equity is the owners' money, and the other C$40 belongs to the bank", right: false,
           because: "Tempting, because 'the owners' money' sounds like cash sitting in an account. But equity is not a pile of anything, and the bank's C$40 is not set aside either: BikeCo borrowed it to use. What BikeCo owes is a promise to repay, not a locked box." },
-        { text: "No: equity is a claim, not cash. It is what is left after taking what BikeCo owes from what it has (140 − 40). What BikeCo can spend is its cash, all 140", right: true,
+        { text: "No: equity is a claim, not cash, and BikeCo can spend all 140 of its cash", right: true,
           because: "Right. Equity measures the owners' claim; it is not a spending limit. Here cash happens to be more than equity, because some of the cash was borrowed." },
-        { text: "No: it can't spend any of it until the loan is repaid, because the lender ranks first", right: false,
+        { text: "No: it can spend none of it until the loan is repaid, as the bank ranks first", right: false,
           because: "Ranking first matters only if money runs short when debts fall due. Until then BikeCo uses the borrowed cash freely: that is why it borrowed." }
       ] },
     { type: "steps", title: "The two lists, defined", steps: [
@@ -196,9 +225,20 @@ IBP.q({
     ], note: "Equity after event 2: 140 − 40 = 100. It did not move when BikeCo borrowed: the new cash came with an equal new debt." },
     { type: "p", html: "After event 1 equity equals cash only because cash is all BikeCo has and it owes nothing; after event 2 they already differ, 140 against 100. By event 5, in \"Goods on the shelf, bills not yet paid\", cash will be 40 while equity is still 100: cash will have gone on equipment and on paying for bikes. The first interview lesson builds this same picture with its own tiny business; here you only need the three definitions." },
     { type: "try",
-      prompt: "A courier company has cash of C$30 and a delivery van recorded at C$50. It owes a bank C$60 and owes a garage C$5 for repairs already done. (a) List its assets, liabilities and equity. (b) Do the two sides match by luck or by definition? (c) The owner says, 'Equity is 15, so there's 15 of cash that's mine.' What is wrong with that?",
+      prompt: ["A small courier company draws up its two lists on one date."],
+      facts: ["It has cash of C$30.",
+              "It has a delivery van, recorded at C$50.",
+              "It owes a bank C$60.",
+              "It owes a garage C$5 for repairs already done."],
+      same: "The company has nothing else and owes nothing else.",
+      asks: ["What are its assets, its liabilities and its equity?",
+             "Do the two sides match by luck or by definition?",
+             "The owner says: 'Equity is 15, so there's 15 of cash that's mine.' What is wrong with that?"],
       hint: "Equity is never counted directly: it is what is left.",
-      answer: "(a) Assets: cash 30 + van 50 = 80. Liabilities: bank loan 60 + garage bill 5 = 65; only the loan is debt, but the garage bill is a liability too. Equity: 80 − 65 = 15. (b) By definition: equity is whatever is left of the assets after the liabilities, so 80 = 65 + 15 has to hold. (c) Equity is a claim on what is left on the books, not cash. The 30 of cash belongs to the company, not the owner, and is not earmarked for anyone. What the owner would actually get depends on what the van would fetch, and on the debts being paid first." }
+      answers: ["Assets: cash 30 + van 50 = 80<br>Liabilities: bank loan 60 + garage bill 5 = 65<br>Only the loan is debt, but the garage bill is a liability too.<br>Equity: 80 − 65 = 15",
+                "By definition. Equity is whatever is left of the assets after the liabilities.<br>So 80 = 65 + 15 has to hold.",
+                "Equity is a claim on what is left on the books, not cash.<br>The 30 of cash belongs to the company, not the owner, and is not earmarked for anyone.<br>What the owner would actually get depends on what the van would fetch, and on the debts being paid first."],
+      answer: "Equity is never counted directly. It is what is left of the assets after the liabilities, so the two sides always match. The company has nothing else and owes nothing else, so no other line appears." }
   ],
   skeleton: [
     "Assets: what the company controls that can bring it benefits.",
@@ -249,13 +289,14 @@ IBP.q({
   prereq: ["fnd-company", "fnd-level-flow", "fnd-two-lists"],
   learn: [
     { type: "predict",
-      q: "BikeCo repays C$10 of its C$40 bank loan. Are the owners poorer by C$10?",
+      q: ["BikeCo repays C$10 of its C$40 bank loan.",
+          "Are the owners poorer by C$10?"],
       options: [
-        { text: "Yes: C$10 of cash left the company for good, and money going out is a cost", right: false,
+        { text: "Yes: C$10 of cash left for good, and money going out is a cost", right: false,
           because: "Tempting, because in everyday life money paid out feels like money lost. But check what is left for the owners: assets fell 10 (cash) and liabilities fell 10 (the loan), so assets minus liabilities did not move." },
-        { text: "No: cash fell 10 and the loan fell 10, so what is left for the owners, assets minus liabilities, is unchanged", right: true,
+        { text: "No: cash and the loan both fell 10, so assets minus liabilities is unchanged", right: true,
           because: "Right. Repaying principal trades cash for a smaller debt. The owners' claim is the same before and after." },
-        { text: "No, they are richer by 10: the company owes 10 less", right: false,
+        { text: "No, they are richer by 10: the company now owes 10 less", right: false,
           because: "Half the picture. The debt did fall 10, but the cash that paid it fell 10 too. Look at both moves, never one." }
       ] },
     { type: "why", title: "Why must every event move at least two lines?", html: "Because the two sides are equal by definition, an event cannot change just one line: the equality would break. So every event changes at least two lines, and each side's total changes by the same amount; that amount is zero when value only moves within one side. That is all <b>double entry</b> means: each event is written down by every line it changed, and the two sides stay equal." },
@@ -282,9 +323,17 @@ IBP.q({
       { label: "Claims", math: "loan 40 − 10 = 30; 30 + share capital 100", result: "130" }
     ], note: "This only shows the move; BikeCo's real year-end lists differ, because much else happens first. Both sides fell by 10. The dividend is not drawn on these lists: after event 3 BikeCo has made no profit yet to pay it from, so only its change (cash −5, equity −5) is shown above." },
     { type: "try",
-      prompt: "A café buys a delivery van for C$30. It pays C$10 in cash and borrows the other C$20 from its bank. Which lines change, and by how much? Do both sides still match? Are the café's owners poorer on the day it buys the van?",
+      prompt: ["A café buys a delivery van for C$30."],
+      facts: ["The café pays C$10 of the price in cash.",
+              "It borrows the other C$20 from its bank."],
+      asks: ["Which lines change, and by how much?",
+             "Do both sides still match?",
+             "Are the café's owners poorer on the day it buys the van?"],
       hint: "Three lines move this time. Add up each side.",
-      answer: "Three lines change: on the 'has' side cash −10 and van +30, a net +20; on the 'claims' side the bank loan +20. Both sides rise by 20, so they still match. The owners are not poorer: the café swapped 10 of cash and a new promise to repay 20 for a van recorded at its cost of 30, so assets minus liabilities is unchanged. The van is capitalized; it reaches the owners' claim only gradually, as it is used up. Repaying the 20 later will not cost the owners anything either; only the interest on it will." }
+      answers: ["Three lines change.<br>'Has' side: cash −10, van +30<br>'Has' side, net: −10 + 30 = +20<br>'Claims' side: bank loan +20",
+                "'Has' side: +20<br>'Claims' side: +20<br>Both sides rise by 20, so they still match.",
+                "No.<br>The café swapped 10 of cash and a new promise to repay 20 for a van recorded at its cost of 30.<br>Assets minus liabilities: +20 − 20 = 0, unchanged."],
+      answer: "Buying something that lasts is a swap, not a loss. The van is capitalized: it reaches the owners' claim only gradually, as it is used up. Repaying the 20 later will not cost the owners anything either. Only the interest on it will." }
   ],
   skeleton: [
     "Every event changes at least two lines and the two sides stay equal: that's all double entry means.",
@@ -337,13 +386,15 @@ IBP.q({
   prereq: ["fnd-two-lists", "fnd-two-moves"],
   learn: [
     { type: "predict",
-      q: "Event 4: BikeCo's supplier delivers C$80 of bikes for BikeCo to resell, and BikeCo will pay later. Right after delivery, what has happened to the owners' claim (equity)?",
+      q: ["In event 4, BikeCo's supplier delivers C$80 of bikes for BikeCo to resell.",
+          "BikeCo will pay for them later.",
+          "Right after delivery, what has happened to equity, the owners' claim?"],
       options: [
         { text: "It fell by 80: the bikes cost 80, and a cost makes the owners poorer", right: false,
           because: "Tempting, because the bikes did cost 80, and in everyday speech a cost is money gone. But BikeCo is no poorer yet: it has 80 more of bikes to sell and owes 80 more. Assets and liabilities both rose 80, so what is left for the owners did not move. The owners' claim is touched only when the bikes are sold and leave the shelf; \"A sale: the business itself changes the owners' claim\" shows how." },
-        { text: "Unchanged: BikeCo has 80 more of bikes and owes the supplier 80 more, so assets minus liabilities did not move", right: true,
+        { text: "Unchanged: BikeCo has 80 more of bikes and owes the supplier 80 more", right: true,
           because: "Right. Two lines moved, one on each side, by the same 80." },
-        { text: "Unchanged for now, but it will fall by whatever BikeCo pays the supplier, when it pays", right: false,
+        { text: "Unchanged for now, but it will fall by what BikeCo pays the supplier", right: false,
           because: "This is cash-in-hand thinking. When BikeCo pays, cash falls and the amount it owes falls by the same amount: two moves, and equity is untouched again. Paying a bill settles a claim; it does not make the owners poorer." }
       ] },
     { type: "why", title: "Why are bikes on the shelf an asset?", html: "Goods you have bought feel like money spent. But bikes held to resell are something BikeCo controls that should bring it benefits: cash from customers. So they are an asset, called <b>inventory</b>: goods bought (or made) to sell, an asset until they are sold. Inventory is recorded at what it cost BikeCo, 80, not at the price customers will pay. That holds mostly: if the bikes could only be sold for less than they cost, the record is cut, which you will meet later." },
@@ -361,9 +412,19 @@ IBP.q({
     { type: "quiz", q: "In event 5, inventory did not change, yet cash fell by 60. What did the 60 do?", options: ["Paid off 60 of what BikeCo owed the supplier: a liability fell by 60", "Became a cost of the bikes, so the owners' claim fell by 60", "Moved into inventory, which will rise when the bikes are counted"], a: 0, why: "The bikes went onto the list in event 4, when they arrived. Paying for them later settles the promise: cash and the payable fall together, and equity does not move." },
     { type: "why", title: "Why doesn't 'an asset went up, so cash went down' always hold?", html: "It is a handy rule: if an asset other than cash goes up, cash went down. But it holds <b>only if nothing else changed</b>, that is, if cash and that one asset were the only lines to move, as with the equipment in event 3. In event 4 inventory rose 80 and cash did not move at all, because a liability rose instead. Event 5 is the reverse: cash fell 60 with no asset rising, because a liability fell. The reliable check is the whole event: after every other line has moved, cash moves by whatever keeps the two sides equal." },
     { type: "try",
-      prompt: "A bookshop receives C$50 of books from a publisher. It pays C$20 in cash now and will pay the other C$30 next month. (a) Which lines change, and by how much? (b) Inventory rose by 50: why did cash fall by only 20? (c) Next month it pays the 30. Which lines move then, and are the owners poorer at either step?",
+      prompt: ["A bookshop receives C$50 of books from a publisher."],
+      facts: ["On delivery, it pays C$20 in cash.",
+              "It will pay the other C$30 next month."],
+      asks: ["On delivery, which lines change, and by how much?",
+             "Inventory rose by 50. Why did cash fall by only 20?",
+             "Next month the bookshop pays the 30. Which lines move then?",
+             "Are the owners poorer at either step?"],
       hint: "List every line that moves, then add up each side.",
-      answer: "(a) On the 'has' side inventory +50 and cash −20, a net +30; on the 'claims' side payable +30. Both sides rise by 30. (b) Because something else changed in the same event: a liability rose by 30. 'Asset up, cash down' holds only when cash and that asset are the only lines to move. (c) Cash −30 and payable −30; inventory does not move, because the books arrived last month. The owners are no poorer at either step: equity is unchanged both times. The books touch the owners' claim only when they are sold." }
+      answers: ["'Has' side: inventory +50, cash −20<br>'Has' side, net: 50 − 20 = +30<br>'Claims' side: payable +30<br>Both sides rise by 30.",
+                "Something else changed in the same event: a liability, the payable, rose by 30.<br>'Asset up, cash down' holds only when cash and that asset are the only lines to move.",
+                "Cash: −30<br>Payable: −30<br>Inventory: no change, because the books arrived last month",
+                "No. Equity is unchanged both times.<br>On delivery: assets +30, liabilities +30<br>Next month: assets −30, liabilities −30"],
+      answer: "Receiving the books and paying for them each move both sides by the same amount, so equity does not move. The books touch the owners' claim only when they are sold." }
   ],
   skeleton: [
     "Inventory: goods bought to resell, an asset until sold, recorded mostly at cost.",

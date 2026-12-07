@@ -12,6 +12,10 @@
 //     and every item naming a real bin with a reason; `say` 25 to 80 words; `skeleton` 2 to 4 beats;
 //     `followUps` 0 to 2; a non-empty `title`. The predict, try and sort blocks are for Foundations
 //     lessons only.
+//   - the laid-out problem (docs/FOUNDATIONS.md 8.2): a try's prompt may be a list of paragraphs, with
+//     optional facts / factsLabel / same / asks, and answers numbered to match asks; a predict or quiz
+//     q may be a list ending in the question. On tier 0 lessons the 8.1 limits (prompt length without
+//     asks, words per ask and fact, at most four asks, no semicolons) are reported as warnings.
 //   - prerequisites and Foundations `unlocks`: an id that does not exist is reported as pending (a
 //     warning, because the question it points at may simply not be written yet), never as an error
 //   - arithmetic: every `checks` expression is recomputed and must match `expect` within 0.006 (or `tol`);
@@ -136,7 +140,7 @@ function safeExpr(expr) {
 // because the page's gate only works there.
 function checkPredict(w, b, i) {
   if (i !== 0) err(w, "a predict block must be the first block (the page hides what follows it until he chooses)");
-  if (!isStr(b.q)) err(w, "needs q (the question to predict)");
+  checkQ(w, b.q, "the question to predict");
   if (!isArr(b.options) || b.options.length < 2) { err(w, "needs at least 2 options"); return; }
   let right = 0;
   b.options.forEach((o, k) => {
@@ -149,13 +153,59 @@ function checkPredict(w, b, i) {
   });
   if (right !== 1) err(w, `needs exactly one option with right: true (has ${right})`);
 }
-// try: a prompt and an answer, both non-empty (the answer may be one string or a list of paragraphs);
-// the hint is optional but, if given, must say something.
+// A field that may be one non-empty string or a non-empty array of non-empty strings (a try's prompt
+// and answer; a predict or quiz q). Returns true when it is well formed.
+function strOrList(v) {
+  return isStr(v) || (isArr(v) && v.length > 0 && v.every(isStr));
+}
+// A list field that must be a non-empty array of non-empty strings when present (facts, asks, answers).
+function optList(w, v, field) {
+  if (v == null) return;
+  if (!isArr(v) || !v.length) { err(w, `${field}, if given, must be a non-empty array of strings`); return; }
+  v.forEach((x, k) => { if (!isStr(x)) err(w, `${field}[${k}] must be a non-empty string`); });
+}
+// q of a predict or quiz: a string, or (docs/FOUNDATIONS.md 8.2) an array of setup lines ending in the question.
+function checkQ(w, q, what) {
+  if (!strOrList(q)) err(w, `needs q (${what}): a non-empty string, or a non-empty array of non-empty strings`);
+}
+// try (docs/FOUNDATIONS.md 3 and 8.2): a non-empty prompt (string or list of paragraphs) and at least
+// one of `answer` (string or list of paragraphs) and `answers` (numbered working, one per question).
+// facts, asks and answers are non-empty lists of non-empty strings when present, and asks and answers
+// have the same length when both are given. factsLabel, same and hint must say something if present.
+// (Their inline HTML is checked with every other text field, further down.)
 function checkTry(w, b) {
-  if (!isStr(b.prompt)) err(w, "needs a non-empty prompt");
-  const ans = isArr(b.answer) ? b.answer : [b.answer];
-  if (!ans.length || !ans.every(isStr)) err(w, "needs a non-empty answer");
+  if (!strOrList(b.prompt)) err(w, "needs a non-empty prompt (a string, or an array of non-empty paragraphs)");
+  if (b.answer == null && b.answers == null) err(w, "needs an answer or answers");
+  if (b.answer != null && !strOrList(b.answer)) err(w, "answer must be a non-empty string or an array of non-empty paragraphs");
+  optList(w, b.facts, "facts");
+  optList(w, b.asks, "asks");
+  optList(w, b.answers, "answers");
+  if (isArr(b.asks) && isArr(b.answers) && b.asks.length !== b.answers.length) err(w, `has ${b.asks.length} asks but ${b.answers.length} answers (they are numbered to match)`);
+  if (b.factsLabel != null && !isStr(b.factsLabel)) err(w, "factsLabel, if given, must be a non-empty string");
+  if (b.same != null && !isStr(b.same)) err(w, "same, if given, must be a non-empty string");
   if (b.hint != null && !isStr(b.hint)) err(w, "hint, if given, must be a non-empty string");
+}
+
+// Plain-question limits for Foundations (docs/FOUNDATIONS.md 8.1). Warnings, not errors: they flag a
+// question that is likely hard to parse on a phone, for the writer to look at. Tier 0 only.
+const plainText = (s) => String(s).replace(/<[^>]*>/g, " ").replace(/&[a-z]+;|&#\d+;/gi, " "); // tags and entities (&lt; has a ";") out
+const words = (s) => plainText(s).split(/\s+/).filter(Boolean).length;
+function plainQuestionWarnings(w, b) {
+  const semi = (v, field) => {
+    for (const s of isArr(v) ? v : [v]) if (typeof s === "string" && plainText(s).includes(";")) warn(w, `${field} has a semicolon (8.1: one idea per sentence): ${JSON.stringify(plainText(s).trim().slice(0, 60))}`);
+  };
+  if (b.type === "predict" || b.type === "quiz") { semi(b.q, "q"); return; }
+  if (b.type !== "try") return;
+  const asks = isArr(b.asks) ? b.asks : [];
+  const promptWords = (isArr(b.prompt) ? b.prompt : [b.prompt]).filter((x) => typeof x === "string").reduce((n, s) => n + words(s), 0);
+  if (!asks.length && promptWords > 45) warn(w, `prompt has ${promptWords} words and no asks (8.1: split it into setup, facts, same and asks)`);
+  asks.forEach((s, k) => { if (typeof s === "string" && words(s) > 18) warn(w, `asks[${k}] has ${words(s)} words (8.1: at most 18)`); });
+  if (asks.length > 4) warn(w, `has ${asks.length} asks (8.1: at most 4)`);
+  if (isArr(b.facts)) b.facts.forEach((s, k) => { if (typeof s === "string" && words(s) > 14) warn(w, `facts[${k}] has ${words(s)} words (8.1: at most 14)`); });
+  semi(b.prompt, "prompt");
+  semi(b.facts, "facts");
+  semi(b.asks, "asks");
+  semi(b.same, "same");
 }
 // sort: at least two bins with unique ids and labels; every item has text, names one of those bins,
 // and has a `why` (shown the moment he picks).
@@ -262,7 +312,7 @@ for (const { def: q, file } of qs) {
         break;
       }
       case "quiz":
-        if (!isStr(b.q)) err(w2, "needs q");
+        checkQ(w2, b.q, "the question");
         if (!isArr(b.options) || b.options.length < 2) err(w2, "needs at least 2 options");
         else if (!Number.isInteger(b.a) || b.a < 0 || b.a >= b.options.length) err(w2, "a must be the index of the right option");
         if (!isStr(b.why)) err(w2, "needs why");
@@ -275,6 +325,7 @@ for (const { def: q, file } of qs) {
       case "try": checkTry(w2, b); break;
       case "sort": checkSort(w2, b); break;
     }
+    if (fnd) plainQuestionWarnings(w2, b);
   });
   // A Foundations lesson opens with the prediction (the page hides everything after it until he has
   // chosen) and ends with the problem he answers himself (the fast path jumps to it).
