@@ -42,7 +42,7 @@
   -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
-  .ibp-tool {
+  :root:not([data-theme="light"]) .ibp-tool {
     --ibp-fg: var(--fg, var(--ink, #f5f5f7));
     --ibp-soft: var(--soft, #d2d2d7);
     --ibp-muted: var(--muted, #8e8e93);

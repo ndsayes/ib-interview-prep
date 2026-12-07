@@ -69,6 +69,17 @@
   //    with "ibp." to stay out of their way.
   // ===================================================================================================
   const KEY = "ibp.state";       // all progress (this is also what the backup writes as progress.json)
+  const THEME_KEY = "ibp.theme"; // "light" or absent (follow the system): this device only, never backed up
+  function applyTheme() {
+    let light = false;
+    try { light = localStorage.getItem(THEME_KEY) === "light"; } catch (e) { /* storage blocked: follow the system */ }
+    if (light) document.documentElement.dataset.theme = "light";
+    else delete document.documentElement.dataset.theme;
+    // The browser's own bar colour: the dark-mode tag shows the light colour too when forced light.
+    const bar = document.querySelector('meta[name="theme-color"][media*="dark"]');
+    if (bar) bar.content = light ? "#f5f5f7" : "#000000";
+  }
+  applyTheme();
   const GH_KEY = "ibp.gh";       // backup settings { repo, branch, token, ... }: kept apart so the token is never exported
   const DIRTY_KEY = "ibp.dirty"; // true while a change has not reached GitHub yet (survives closing the app)
   const WIPE_KEY = "ibp.wipe";   // true after Reset: the next backup overwrites instead of merging the old copy back
@@ -1524,6 +1535,17 @@
       h("h2", null, "On this phone"),
       h("p", null, "Progress is saved on this phone after every tap: ratings, open answers, steps, quiz answers, predictions and sorting, where you were on each page, the drill and any mock in progress."),
       h("p.sub", null, plural(rated, "question") + " rated · " + plural(S.mock.history.length, "mock") + " done · build " + BUILD),
+    ]));
+
+    const theme = document.documentElement.dataset.theme === "light" ? "light" : "system";
+    view.appendChild(h("section.card", null, [
+      h("h2", null, "Appearance"),
+      h("p.sub", null, "For this device only. Your other devices keep their own setting."),
+      chips([{ id: "system", label: "Follow system" }, { id: "light", label: "Always light" }], theme, (id) => {
+        try { if (id === "light") localStorage.setItem(THEME_KEY, "light"); else localStorage.removeItem(THEME_KEY); } catch (e) { /* storage blocked: applies until reload */ }
+        applyTheme();
+        refresh();
+      }, "Appearance"),
     ]));
 
     view.appendChild(backupCard());

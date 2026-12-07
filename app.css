@@ -29,8 +29,10 @@
   --radius: 18px;
   --shadow: none;
 }
+/* Appearance "Light" in Settings (this device only) sets data-theme="light" on <html> and skips the dark rules. */
+:root[data-theme="light"] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #000000;
     --panel: #1c1c1e;
     --panel2: rgba(118, 118, 128, 0.24);
@@ -152,7 +154,7 @@ button { font: inherit; color: inherit; letter-spacing: inherit; }
 .rbtn.on.got { background: var(--got); color: #fff; }
 .rbtn.on.shaky { background: var(--shaky); color: #fff; }
 .rbtn.on.missed { background: var(--missed); color: #fff; }
-@media (prefers-color-scheme: dark) { .rbtn.on.got, .rbtn.on.shaky, .rbtn.on.missed, .btn.danger { color: var(--bg); } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rbtn.on.got, :root:not([data-theme="light"]) .rbtn.on.shaky, :root:not([data-theme="light"]) .rbtn.on.missed, :root:not([data-theme="light"]) .btn.danger { color: var(--bg); } }
 .rate-label { margin-top: 20px; }
 
 /* ---------- home ---------- */
