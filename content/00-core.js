@@ -1,4 +1,4 @@
-// Topic definitions: the seven sections every question belongs to.
+// Topic definitions: the eight sections every question belongs to.
 // Each topic has an id (used in question ids and the `topic` field), a display title, a short label for
 // filter chips, the range of `order` numbers its questions use (so the learning path stays in sequence),
 // and one line saying what the section covers.
@@ -61,5 +61,13 @@ IBP.topic({
   short: "Cap markets",
   range: [600, 699],
   blurb: "How smaller companies raise money: placements, units and warrants, debt, and going public."
+});
+
+IBP.topic({
+  id: "vc",
+  title: "Venture rounds and cap tables",
+  short: "Venture",
+  range: [700, 799],
+  blurb: "Who owns a young company, what each new round does to them, and who gets paid when it is sold."
 });
 // FILE-COMPLETE

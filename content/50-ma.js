@@ -11,51 +11,98 @@ IBP.q({
   order: 500,
   ask: "Why would one company buy another?",
   alsoAsked: ["What are the main drivers of M&A?", "Why do companies make acquisitions instead of growing on their own?"],
-  testing: "Whether you can give the real business reasons for a deal, grouped sensibly, and know that the buyer must expect to earn back the premium it pays.",
+  testing: "Whether you start from the real reason (what you get is worth more than what you pay), can say where the extra value comes from, and know that the premium has to be earned back.",
   prereq: [],
   learn: [
-    { type: "p", html: "Start with a bakery that wants to sell in a new city. It can <b>build</b>: rent a shop, hire bakers, win customers one by one. Or it can <b>buy</b> a bakery that already has the shop, the staff and the customers. Buying is faster and less uncertain, but you pay for it: usually more than the business is worth to its current owners." },
-    { type: "p", html: "That extra is the <b>premium</b>. It answers: how much more than the target's current market value is the buyer paying? (The <b>target</b> is the company being bought.) A deal only makes sense if the buyer expects to get more out of the business than that premium costs." },
-    { type: "steps", title: "The real reasons, one per line", steps: [
-      { title: "Grow faster than building", html: "Buying an existing business adds revenue, customers and staff on day one instead of over years." },
-      { title: "Cut costs", html: "Two companies doing the same work can share one head office, one sales team and one set of systems, and buy supplies in bigger volumes. Savings like these are called <b>synergies</b>: profit the combined company makes that neither would make alone." },
-      { title: "Get new products, markets or technology", html: "Buy a product line, a region, a customer base or a technology that would take years to develop. Buying a supplier or a customer (securing supply or distribution) belongs here too." },
-      { title: "Remove a competitor", html: "Buying a rival takes away a source of price pressure and adds its market share. This is the reason competition regulators look at most closely." },
-      { title: "The target is cheap", html: "If the market values the target below what the buyer thinks it is worth, buying it is a bargain in itself." },
-      { title: "Put spare cash to work", html: "A company with more cash than it can invest well in its own business may earn more by buying one than by leaving the cash in the bank." }
-    ] },
-    { type: "why", title: "Why would a buyer ever pay more than the market price?", html: "Because to this buyer the business is worth more than it is to the current owners: the buyer can cut costs, sell more through its own channels, or simply take control and run it differently. The market price reflects the target on its own. If the buyer can't earn back the premium through those changes, the deal transfers value from the buyer's shareholders to the seller's." },
-    { type: "p", html: "To say it out loud, group the reasons into three buckets: <b>growth</b> (grow faster, new products, markets or technology), <b>profitability</b> (cost savings, fewer competitors) and <b>financial opportunity</b> (a cheap target, idle cash). For small listed companies there is often a fourth motive: getting big enough to attract larger investors and research coverage, or rolling up a fragmented niche." },
-    { type: "why", title: "Why not say “to increase earnings per share”?", html: "Earnings per share (profit divided by the number of shares) is a way of <i>measuring</i> a deal's effect, not a reason to do it. A deal can raise earnings per share and still destroy value if the buyer overpays. Interviewers notice when a candidate leads with it." },
-    { type: "quiz", q: "Which is the weakest reason to buy a company?", options: ["It adds a product the buyer would need five years to build", "It saves costs by closing a duplicate head office", "It raises the buyer's earnings per share next year"], a: 2, why: "Earnings per share is a result to check, not a strategic reason. The other two are real sources of value: time saved and lower costs." }
+    { type: "p", html: "The short answer: <b>because the buyer thinks the company is worth more than its owner is asking for it.</b> Growth, cost savings, new markets and the rest of the usual list are reasons <i>why</i> it might be worth more. So we'll build the short answer first, with one small deal, and only then go through the list." },
+
+    { type: "p", html: "<b>Step 1. A business is for sale.</b> A bakery chain hears that a neighbourhood bakery is for sale. The company being bought is called the <b>target</b>. We are given two facts. The bakery makes its owner <span class=\"num\">C$200,000</span> of cash a year after tax, and to keep the sums simple it will do that every year. And the owner is asking <span class=\"num\">C$2.5 million</span>. For now that is just the price he wants. We'll see below how he got to it." },
+    { type: "p", html: "<b>Step 2. What else could the chain do with the money?</b> It doesn't have to buy anything. It could <i>build</i> instead: rent a new shop, hire bakers, win customers one by one. From experience, it expects new shops of its own to earn about <span class=\"num\">10%</span> a year on the money spent. So 10% is the return this deal has to beat. The finance name for it is the <b>discount rate</b>: what your money could earn elsewhere at about the same risk." },
+    { type: "p", html: "<b>Step 3. What would the bakery earn for this buyer?</b> More than it earns today. The chain has a central kitchen with ovens standing idle. It can bake this bakery's bread there, close the bakery's own kitchen, and save what it estimates at <span class=\"num\">C$100,000</span> a year after tax. Extra profit that appears only because two businesses are put together is called <b>synergy</b>." },
+    { type: "example", title: "What you get against what you pay", lines: [
+      { label: "Cash the bakery makes in a year on its own (given)", math: "", result: "C$200,000" },
+      { label: "Extra cash a year from using the chain's kitchen (the chain's estimate)", math: "", result: "C$100,000" },
+      { label: "Cash a year the chain expects in all", math: "200,000 + 100,000", result: "C$300,000" },
+      { label: "<b>What that is worth to the chain</b>: the price at which 300,000 a year is exactly a 10% return", math: "300,000 ÷ 10%", result: "C$3.0M" },
+      { label: "<b>What it pays</b>: the owner's asking price", math: "", result: "C$2.5M" },
+      { label: "Worth more than the price by", math: "3.0 − 2.5", result: "C$0.5M" }
+    ], note: "Dividing by the rate works here because the cash is the same every year. For a real company, whose cash changes, bankers do a longer version of the same sum (a DCF, or discounted cash flow) and check it against what similar companies sell for." },
+    { type: "p", html: "<b>Another way to see it.</b> Ask what return the price gives you. Pay C$2.5 million, collect C$300,000 a year, and you earn 300,000 ÷ 2,500,000 = <span class=\"num\">12%</span> a year. The money would earn only 10% in the chain's own new shops. Both tests always agree: if you get more value than you pay for, you also earn more than your money could earn elsewhere. For a deal, that yearly return is called the <b>IRR</b> (internal rate of return)." },
+    { type: "table", caption: "The same bakery at three prices", head: ["Price", "Worth to the chain", "Return a year", "So"], rows: [
+      ["C$2.5M", "C$3.0M", "12%", "Buy"],
+      ["C$3.0M", "C$3.0M", "10%", "No better than building"],
+      ["C$4.0M", "C$3.0M", "7.5%", "Walk away"]
+    ], note: "Return = C$300,000 ÷ price. Nothing about the bakery changed from row to row. A good company at the wrong price is a bad deal." },
+
+    { type: "why", title: "Why would the owner sell for C$2.5 million if it is worth C$3 million?", html: "Because it isn't worth C$3 million <i>to him</i>. He has no central kitchen. His bakery makes 200,000 a year, and at the same 10% that is worth 200,000 ÷ 10% = <span class=\"num\">C$2.0 million</span>. A company has no single true value. It is worth different amounts to different people, depending on what each expects to earn from it.<br><br>So why doesn't he ask for C$2.0 million? Because then he would be no better off than if he kept the bakery, and he'd have no reason to sell. He wants C$0.5 million on top. That extra is the <b>premium</b>: what the buyer pays above the value of the company on its own, here 0.5 ÷ 2.0 = <span class=\"num\">25%</span>. Listed companies are the same. Their shareholders can already sell at the market price, so a buyer who wants the whole company nearly always has to offer more." },
+    { type: "bars", caption: "Who gets the C$3.0M the bakery is worth to the chain", rows: [
+      { label: "If the price is C$2.5M", parts: [{ name: "Owner: bakery as it is", value: 2, show: "C$2.0M" }, { name: "Owner: premium", value: 0.5, show: "C$0.5M" }, { name: "Chain's gain", value: 0.5, show: "C$0.5M" }] },
+      { label: "If he pushes the price to C$3.0M", parts: [{ name: "Owner: bakery as it is", value: 2, show: "C$2.0M" }, { name: "Owner: premium", value: 1, show: "C$1.0M" }] }
+    ], note: "The savings are worth 3.0 − 2.0 = C$1.0M. Bargaining over the price is bargaining over who gets that C$1.0M." },
+    { type: "p", html: "<b>Now take the savings away.</b> The chain pays C$2.5 million, and then the kitchen plan fails. It collects only 200,000 a year: 200,000 ÷ 2,500,000 = <span class=\"num\">8%</span>, less than the 10% it could have had by building. The C$0.5 million premium has simply moved from the buyer's owners to the seller. Many disappointing deals go wrong this way: the seller got the premium on closing day, and the savings came late or not at all." },
+
+    { type: "p", html: "<b>Step 4. Now the list.</b> Each reason below is really a claim about where the extra money will come from. So there is one question to put to all of them: <i>how does this make the target worth more to this buyer than the price?</i>" },
+    { type: "table", caption: "The usual reasons, and what has to be true", head: ["Reason", "Where the extra comes from"], rows: [
+      ["Cut costs", "One head office instead of two, bigger orders from suppliers"],
+      ["New region or new customers", "Shops, staff and customers from day one, not after years of building"],
+      ["New product or technology", "Skips years of development"],
+      ["Buy a rival (consolidation)", "More volume and less pressure on prices. Competition regulators look hardest at these"],
+      ["Buy a supplier or a sales channel", "Keeps the profit that used to go to someone else, and secures supply or sales"],
+      ["The target is cheap", "The market prices it below what the buyer thinks it will earn"],
+      ["Spare cash", "A business can earn more than a bank account"],
+      ["Defence", "Nothing new: it protects profit a growing rival would have taken"],
+      ["Spread the risk (diversify)", "Steadier profit. Weak, because investors can simply own shares in both"]
+    ], note: "Small listed companies often add one more: becoming big enough for larger investors and research analysts to pay attention." },
+    { type: "p", html: "There is also a reason you won't read in the press release: office politics. Running a bigger company brings managers more pay and more power, so some of them push for deals that are good for them. That does nothing for the buyer's shareholders." },
+    { type: "why", title: "Why not answer \"to increase earnings per share\"?", html: "Earnings per share (profit divided by the number of shares) <i>measures</i> what a deal does to the buyer's results. It isn't a reason to do one. A deal can raise earnings per share and still cost more than the company is worth. The next lesson shows how." },
+    { type: "quiz", q: ["A buyer expects a target to bring in C$30M a year, savings included, the same every year. It can earn 10% on its money elsewhere.", "The asking price is C$400M. The CEO says: \"It gets us into a new region.\" What should the buyer do?"], options: ["Buy: a new region is a strong strategic reason", "Bid lower or walk away: it is worth C$300M to this buyer", "Buy: C$30M a year is extra profit"], a: 1, why: "Worth to the buyer: 30 ÷ 10% = C$300M, less than the price. As a return: 30 ÷ 400 = 7.5%, less than the 10% it can earn elsewhere. The new region is a real reason, but its benefit is already inside the C$30M. And extra profit isn't enough by itself: the question is what you paid to get it." }
   ],
   skeleton: [
-    "Build versus buy: buying is faster, but you pay a premium.",
-    "Growth: grow faster, new products, customers, markets or technology.",
-    "Profitability: cost synergies, removing a competitor.",
-    "Financial: a cheap target, or spare cash with nothing better to do.",
-    "Test: the buyer must expect to earn more than the premium."
+    "Core reason: the target is worth more to the buyer than the price. Same thing: it earns more than the money could elsewhere.",
+    "Growth: customers, regions, products or technology, faster than building.",
+    "Profitability: cutting duplicated costs, buying a rival.",
+    "Financial: the target is cheap, or there is spare cash.",
+    "Test: the seller wants a premium, so the extra value has to be bigger than the premium."
   ],
   say: [
-    "A company can grow by building or by buying, and buying is faster but costs a premium. So the reasons fall into three buckets.",
-    "First, growth: buying revenue, customers, a new region, a product line or a technology that would take years to build. Second, profitability: combining two businesses lets you cut duplicate costs, like one head office and one sales team, and buying a competitor reduces price pressure. Third, financial opportunity: the target trades below what you think it's worth, or you have more cash than you can invest well in your own business.",
-    "Whatever the reason, the test is the same: the buyer has to expect to get more out of the business than the premium it pays, otherwise the value goes to the seller's shareholders."
+    "The basic reason is that the buyer thinks the company is worth more than it has to pay. Put another way, the deal should earn a better return than the same money could earn elsewhere, including building the business itself.",
+    "I'd group where that extra value comes from into three. Growth: new customers, regions, products or technology, faster than building them. Profitability: cutting duplicated costs, or buying a competitor. And financial: the target looks cheap, or the buyer has spare cash.",
+    "The catch is that the seller wants a premium. If a business is worth 2 million on its own and the buyer pays 2.5 million, the savings and growth have to be worth more than that extra half million. If they aren't, the value has just moved to the seller."
   ],
   followUps: [
+    { ask: "How would the buyer decide what the target is worth?", say: "The same way you'd value any company: a DCF, what similar listed companies trade at, and what buyers paid in similar deals. Then add the value of the savings only this buyer can make. That total is the most it should pay, not what it should offer." },
     { ask: "Why do so many acquisitions fail?", say: "Three usual causes: the buyer overpaid, the synergies didn't show up or cost more to achieve than planned, and integration went badly, meaning systems, people and culture didn't fit and key staff or customers left." },
-    { ask: "What's the difference between a horizontal and a vertical deal?", say: "Horizontal is buying a competitor at the same stage of the business, mostly for scale and cost savings. Vertical is buying a supplier or a customer, to secure supply or distribution and capture the margin that used to go to them." }
+    { ask: "What's the difference between a horizontal and a vertical deal?", say: "Horizontal is buying a competitor at the same stage of the business, mostly for scale and cost savings. Vertical is buying a supplier or a customer, to secure supply or distribution and capture the profit that used to go to them." }
   ],
   traps: [
-    "Leading with “it raises EPS”: that measures a deal, it isn't a reason for one.",
-    "Listing reasons without saying the buyer must earn back the premium it pays."
+    "Reciting a list of motives and never mentioning the price. A good company at the wrong price is a bad deal.",
+    "Leading with \"it raises EPS\": that measures a deal, it isn't a reason for one.",
+    "Forgetting that the seller gets the premium on closing day, while the buyer has to earn it back over years."
   ],
   terms: [
     { term: "Target", def: "The company being bought in an acquisition." },
-    { term: "Premium", def: "How much more than the target's market value the buyer pays. It is the price of control and of the synergies the buyer expects." },
+    { term: "Discount rate", def: "The yearly return your money could earn elsewhere at about the same risk, so the return a deal has to beat." },
+    { term: "IRR (internal rate of return)", def: "The yearly return a deal earns on the price paid. You buy when it is above the discount rate." },
+    { term: "Premium", def: "What the buyer pays above the value of the target on its own. For a listed company, above its market price." },
     { term: "Synergies", def: "Extra profit the combined company makes that the two would not make separately, from cost savings or extra sales." },
     { term: "Horizontal and vertical deals", def: "Horizontal: buying a competitor. Vertical: buying a supplier or a customer." }
   ],
-  checks: []
+  checks: [
+    { label: "Cash a year the chain expects", expr: "200000+100000", expect: 300000 },
+    { label: "Worth to the chain (C$M)", expr: "300000/0.10/1e6", expect: 3 },
+    { label: "Worth more than the price by (C$M)", expr: "3.0-2.5", expect: 0.5 },
+    { label: "Return at 2.5M (%)", expr: "300000/2500000*100", expect: 12 },
+    { label: "Return at 3.0M (%)", expr: "300000/3000000*100", expect: 10 },
+    { label: "Return at 4.0M (%)", expr: "300000/4000000*100", expect: 7.5 },
+    { label: "Worth to the owner (C$M)", expr: "200000/0.10/1e6", expect: 2 },
+    { label: "Premium (C$M)", expr: "2.5-2.0", expect: 0.5 },
+    { label: "Premium (%)", expr: "0.5/2.0*100", expect: 25 },
+    { label: "Premium if the price is 3.0M", expr: "3.0-2.0", expect: 1 },
+    { label: "What the savings are worth (C$M)", expr: "100000/0.10/1e6", expect: 1 },
+    { label: "Return if the savings fail (%)", expr: "200000/2500000*100", expect: 8 },
+    { label: "Quiz: worth to the buyer", expr: "30/0.10", expect: 300 },
+    { label: "Quiz: return (%)", expr: "30/400*100", expect: 7.5 }
+  ]
 });
 
 IBP.q({
@@ -65,81 +112,106 @@ IBP.q({
   order: 510,
   ask: "What is accretion/dilution, and how do you tell if a deal is accretive?",
   alsoAsked: ["A buyer at a P/E of 25 buys a target at 15 times earnings, all in stock. Accretive or dilutive?", "How can you tell quickly whether a deal raises the buyer's EPS?"],
-  testing: "Whether you know what EPS is, can rebuild the combined EPS in each funding case, and can use the earnings yield versus cost-of-funding shortcut and explain why it works.",
+  testing: "Whether you can say what each way of paying costs the buyer, rebuild the combined EPS, and use the quick test (what the target yields against what the money costs) knowing why it works and when the P/E version is allowed.",
   prereq: ["ma-why-buy", "fnd-number-check"],
   learn: [
-    { type: "p", html: "<b>Net income</b> answers: how much profit is left for the shareholders after every cost, the lenders' interest and tax? <b>Earnings per share (EPS)</b> answers: how much of that profit belongs to each share? It is net income divided by the number of shares. BigCo earns C$100M on 50M shares, so its EPS is <span class=\"num\">C$2.00</span>." },
-    { type: "why", title: "Why do the buyer's shareholders care about EPS?", html: "Many investors value a share as a multiple of its earnings. The <b>P/E</b> (price-to-earnings ratio) answers: how many dollars do investors pay for each dollar of yearly earnings? BigCo's shares trade at C$40, so its P/E is 40 ÷ 2 = <span class=\"num\">20</span>. If a deal lowers EPS and investors keep paying 20 times, the share price falls. A deal that raises the buyer's EPS is <b>accretive</b>; one that lowers it is <b>dilutive</b>." },
-    { type: "p", html: "The deal: BigCo buys a target for C$200M that earns net income of C$12M. Whatever BigCo pays with, the two companies together earn 100 + 12 = <span class=\"num\">112</span> before the cost of paying. What changes from case to case is that cost. Tax is 25% here (Canadian combined corporate rates are roughly 26 to 27%; interviewers accept 25% or whatever rate they give you)." },
-    { type: "example", title: "Case 1: pay with cash BigCo already has (earning 4%)", lines: [
-      { label: "Interest the cash was earning", math: "200 × 4%", result: "8" },
-      { label: "Same, after tax", math: "8 × (1 − 25%)", result: "6" },
-      { label: "Combined net income", math: "100 + 12 − 6", result: "106" },
-      { label: "New EPS (shares unchanged)", math: "106 ÷ 50", result: "C$2.12" },
-      { label: "Change", math: "2.12 ÷ 2.00 − 1", result: "+6.0%, accretive" }
-    ], note: "Spending cash costs the interest it would have kept earning." },
-    { type: "why", title: "Why does spending cash cost anything, and why after tax?", html: "The C$200M was sitting in the bank earning 8 a year. Spend it and that income disappears: an <b>opportunity cost</b>, meaning what you give up by using money one way instead of another. That interest was taxed at 25%, so losing it only cuts net income by 6, not 8." },
-    { type: "example", title: "Case 2: borrow the 200 at 7%", lines: [
-      { label: "New interest", math: "200 × 7%", result: "14" },
-      { label: "Same, after tax", math: "14 × (1 − 25%)", result: "10.5" },
-      { label: "Combined net income", math: "100 + 12 − 10.5", result: "101.5" },
-      { label: "New EPS (shares unchanged)", math: "101.5 ÷ 50", result: "C$2.03" },
-      { label: "Change", math: "2.03 ÷ 2.00 − 1", result: "+1.5%, accretive" }
-    ], note: "Interest is deducted before tax, so 14 of interest saves 3.5 of tax." },
-    { type: "example", title: "Case 3: pay in new BigCo shares at C$40", lines: [
-      { label: "New shares issued", math: "200 ÷ 40", result: "5M" },
-      { label: "Combined net income (no interest)", math: "100 + 12", result: "112" },
-      { label: "Share count", math: "50 + 5", result: "55M" },
+    { type: "p", html: "<b>BigCo is about to buy a company.</b> The company being bought, the <b>target</b>, will earn C$12M of net income next year (given). Net income is the profit left for shareholders after every cost, interest and tax. The price is <span class=\"num\">C$200M</span>. Where does that come from? The stock market values the target at C$160M, its shareholders wanted something extra to give up their shares, and the two sides settled on 40 more, a premium of 40 ÷ 160 = 25%." },
+    { type: "p", html: "BigCo itself earns net income of C$100M and has 50 million shares (given). So each share carries 100 ÷ 50 = <span class=\"num\">C$2.00</span> of profit a year. That is its <b>EPS</b>, earnings per share. BigCo's shareholders have one question: <i>after this deal, will each of my shares carry more than C$2.00, or less?</i> If more, the deal is <b>accretive</b>. If less, it is <b>dilutive</b>." },
+    { type: "why", title: "Why look at EPS and not just total profit?", html: "Because total profit goes up almost any time you buy a profitable company. That tells you nothing about what you gave up to buy it. EPS is the one simple figure that catches every cost of paying: interest the buyer stops earning, interest it starts paying, and new shares it hands out. Many boards won't approve a deal that lowers it. And investors often price a share as a multiple of its EPS, so a lower EPS can mean a lower share price." },
+
+    { type: "p", html: "Whatever BigCo pays with, the two companies together earn 100 + 12 = <span class=\"num\">C$112M</span> before the cost of paying. There are three ways to pay: cash, debt or shares. We'll take them one at a time and ask what each one costs. Tax is 25% (given)." },
+
+    { type: "p", html: "<b>Way 1. Cash.</b> The simplest and quickest: the C$200M is already in BigCo's bank, so there is no outside investor to go and find. But it was earning 4% interest there (given), and once it is spent that interest stops." },
+    { type: "example", title: "Paying C$200M in cash (C$ millions)", lines: [
+      { label: "Interest a year that the cash stops earning", math: "200 × 4%", result: "8" },
+      { label: "What losing it does to net income: that interest was taxed, so only the after-tax part is lost", math: "8 × (1 − 25%)", result: "6" },
+      { label: "Combined net income: BigCo + target − lost interest", math: "100 + 12 − 6", result: "106" },
+      { label: "New EPS: still 50M shares", math: "106 ÷ 50", result: "C$2.12" },
+      { label: "Change from C$2.00", math: "2.12 ÷ 2.00 − 1", result: "+6.0%, accretive" }
+    ] },
+    { type: "why", title: "Why count lost interest as a cost? Isn't it only a missed opportunity?", html: "It is an <b>opportunity cost</b> (what you give up by using money one way and not another), but here it is also a real drop in profit. BigCo's C$100M for next year already includes the interest on that cash. Spend the cash and the interest never arrives, so the C$100M won't be reached." },
+
+    { type: "p", html: "<b>Way 2. Debt.</b> BigCo keeps its cash and borrows the C$200M. It has to go out and find lenders, and they charge 7% (given), more than a bank pays on cash, because a lender can lose money and a bank deposit is nearly safe." },
+    { type: "example", title: "Paying C$200M with new debt (C$ millions)", lines: [
+      { label: "New interest a year", math: "200 × 7%", result: "14" },
+      { label: "After tax: interest is deducted before tax, so part of it comes back as lower tax", math: "14 × (1 − 25%)", result: "10.5" },
+      { label: "Combined net income: BigCo + target − new interest", math: "100 + 12 − 10.5", result: "101.5" },
+      { label: "New EPS: still 50M shares", math: "101.5 ÷ 50", result: "C$2.03" },
+      { label: "Change from C$2.00", math: "2.03 ÷ 2.00 − 1", result: "+1.5%, accretive" }
+    ] },
+
+    { type: "p", html: "<b>Way 3. Shares.</b> BigCo creates new shares and hands them to the target's owners. Its shares trade at C$40 (given), so C$200M takes 200 ÷ 40 = <span class=\"num\">5 million</span> new ones. No interest is lost and none is paid, so it looks free. It isn't. Those new owners now get a part of BigCo's profit." },
+    { type: "example", title: "Paying C$200M with new shares (C$ millions)", lines: [
+      { label: "Combined net income: nothing lost, nothing paid", math: "100 + 12", result: "112" },
+      { label: "Shares sharing it: the old 50M plus the new 5M", math: "50 + 5", result: "55M" },
       { label: "New EPS", math: "112 ÷ 55", result: "C$2.036" },
-      { label: "Change", math: "2.036 ÷ 2.00 − 1", result: "+1.8%, accretive" }
-    ], note: "Shares are issued at the buyer's own price, not the target's." },
-    { type: "p", html: "Now the shortcut interviewers want. The target's <b>earnings yield</b> answers: how many cents of yearly profit does each dollar spent buy? It is earnings ÷ price: 12 ÷ 200 = <span class=\"num\">6%</span>. Compare it with the after-tax cost of the money used, also per dollar. If the target earns more per dollar than the money costs, the deal is accretive." },
-    { type: "example", title: "The shortcut: target yield versus cost of money", lines: [
-      { label: "Target's earnings yield", math: "12 ÷ 200", result: "6%" },
-      { label: "Cash, after tax", math: "4% × (1 − 25%)", result: "3%" },
-      { label: "Debt, after tax", math: "7% × (1 − 25%)", result: "5.25%" },
-      { label: "Shares: BigCo's earnings yield", math: "1 ÷ 20", result: "5%" }
-    ], note: "All three are below 6%, so all three cases are accretive, and in the same order as the EPS results: cash (+6.0%), shares (+1.8%), debt (+1.5%)." },
-    { type: "why", title: "Why do new shares “cost” 1 ÷ P/E?", html: "Each BigCo share carries C$2 of yearly earnings. BigCo issues 5M new shares, so the new holders now share in 5M × C$2 = <span class=\"num\">10</span> of yearly earnings. Giving up 10 of earnings to raise 200 is a cost of 10 ÷ 200 = 5%, which is the same as EPS ÷ price = 2 ÷ 40 = 1 ÷ P/E." },
-    { type: "why", title: "Why does this one comparison decide it?", html: "EPS rises if the earnings the deal adds (the target's 12) are bigger than the earnings it gives up: 6 of lost interest, 10.5 of new interest, or 10 handed to new shareholders. Divide both sides by the 200 paid and you are comparing 6% with 3%, 5.25% or 5%. Same test, written as rates." },
-    { type: "p", html: "For an all-share deal there is an even quicker version, the <b>P/E rule</b>: if the buyer's P/E is higher than the P/E it pays for the target, the deal is accretive. BigCo trades at 20 times earnings and pays 200 ÷ 12 = <span class=\"num\">16.7</span> times the target's. 20 is above 16.7, so accretive. It is the same comparison flipped upside down: 1 ÷ 20 = 5% is below 1 ÷ 16.7 = 6%. It only works when the deal is paid entirely in shares, with no synergies or other adjustments." },
+      { label: "Change from C$2.00", math: "2.036 ÷ 2.00 − 1", result: "+1.8%, accretive" },
+      { label: "<b>What the shares cost</b>: profit those 5M shares must carry just to keep EPS at C$2.00", math: "5M × C$2.00", result: "10 a year" }
+    ], note: "That last row is the cost of paying in shares: C$10M a year of profit handed to new owners. Per dollar raised it is 10 ÷ 200 = 5%." },
+    { type: "why", title: "Why is the cost of shares only 5%? Shareholders usually want more than that", html: "They do, and when you value a company you use the return they want. Here the question is narrower: what does this deal do to next year's income statement? A C$40 share carries C$2.00 of profit, so for every dollar of shares it hands out, BigCo gives away 2.00 ÷ 40 = 5 cents of yearly profit. That is BigCo's <b>earnings yield</b>: earnings ÷ price." },
+
+    { type: "p", html: "<b>Now the quick test.</b> Put each cost next to the dollars it raised, and do the same for what BigCo gets. It pays C$200M and gets C$12M a year: 12 ÷ 200 = <span class=\"num\">6%</span>. That is the <b>target's yield at the purchase price</b>." },
+    { type: "table", caption: "What BigCo gets, and what the money costs (after tax)", head: ["", "C$M a year", "Per dollar", "New EPS"], rows: [
+      ["<b>Gets: target's profit</b>", "12", "6%", ""],
+      ["Costs: cash", "6", "3%", "C$2.12"],
+      ["Costs: debt", "10.5", "5.25%", "C$2.03"],
+      ["Costs: shares", "10", "5%", "C$2.036"]
+    ], note: "Per dollar: 4% × (1 − 25%) = 3%; 7% × (1 − 25%) = 5.25%; 2 ÷ 40 = 5%. The usual order is cash, then debt, then shares. BigCo's shares beat its debt only because investors pay a high price for each dollar of its profit." },
+    { type: "p", html: "<b>If you get more per dollar than you pay per dollar, the deal is accretive.</b> If you pay more than you get, it is dilutive. If they're equal, EPS doesn't move. All three costs are under 6%, so all three deals are accretive. It works because it is the same comparison as before (is 12 bigger than 6, 10.5 or 10?), with both sides divided by the C$200M." },
+
+    { type: "why", title: "Why would a buyer ever pay with anything but cash?", html: "Because it runs out. A company needs a minimum amount of cash to operate, and lenders will only go so far. So most deals are a mix, and then you compare the target's yield with the <b>weighted</b> cost: each cost times its share of the price.<br><br>Say BigCo needs half of its C$200M to run the business. It pays with the other C$100M, and pays the rest of the price in shares. Weighted cost: 50% × 3% + 50% × 5% = <span class=\"num\">4%</span>. Below 6%, so accretive. The long way agrees: 112 − 3 of lost interest = 109, shared by 50 + 2.5 = 52.5M shares, is C$2.076." },
+
+    { type: "p", html: "<b>Now change one thing: the price.</b> Keep the deal all in shares, and let the target's owners push BigCo higher. The target still earns 12 and BigCo's shares still cost 5%. But the same 12 is bought with more and more dollars, so the yield keeps falling." },
+    { type: "table", caption: "The same target, all in shares, at four prices", head: ["Price (C$M)", "Target's yield", "Cost of shares", "New EPS"], rows: [
+      ["160: no premium", "7.5%", "5%", "C$2.074"],
+      ["200: 25% premium", "6%", "5%", "C$2.036"],
+      ["240: 50% premium", "5%", "5%", "C$2.000"],
+      ["280: 75% premium", "4.3%", "5%", "C$1.965"]
+    ], note: "Yield = 12 ÷ price. New shares = price ÷ 40, so 4M, 5M, 6M and 7M. EPS = 112 ÷ all shares. At 240 yield and cost are equal, and EPS doesn't move. Above that, the deal is dilutive." },
+
+    { type: "p", html: "<b>The shortcut for an all-share deal: compare P/Es.</b> The <b>P/E</b> (price-to-earnings ratio) says how many dollars investors pay for each dollar of yearly profit. BigCo's is 40 ÷ 2.00 = <span class=\"num\">20</span>. At C$200M it pays 200 ÷ 12 = <span class=\"num\">16.7</span> times the target's profit. The rule: <b>if the buyer's P/E is higher than the P/E it pays, the deal is accretive.</b> It is the quick test turned upside down, because 1 ÷ 20 = 5% is what BigCo's shares cost and 1 ÷ 16.7 = 6% is what the target yields." },
+    { type: "why", title: "Why does the P/E rule work only when the whole price is paid in shares?", html: "Because the buyer's P/E is the cost of its <i>shares</i>. If no shares are issued, it has nothing to do with the deal. Try it. Suppose BigCo traded at C$20, a P/E of 10. The rule compares 10 with 16.7 and says dilutive. But pay in cash and EPS is still C$2.12, accretive, because the cash still costs 3%.<br><br>So three conditions: all shares, the P/E at the price actually paid (premium included), and no synergies or other adjustments. Otherwise go back to yield against weighted cost." },
     { type: "tool", id: "accretion", caption: "Change the price, the mix of cash, debt and shares, and synergies, and watch BigCo's EPS." },
-    { type: "quiz", q: "A buyer with a P/E of 25 pays entirely in its own shares for a target priced at 15 times its earnings. Accretive or dilutive?", options: ["Accretive", "Dilutive", "Can't tell"], a: 0, why: "Its shares cost it 1 ÷ 25 = 4% of earnings per dollar; the target yields 1 ÷ 15 = 6.7%. Buying 6.7% earnings with 4% money raises EPS." }
+    { type: "quiz", q: ["A buyer trades at a P/E of 12. It buys a target at 20 times earnings and pays entirely in cash.", "The cash was earning 4%. Tax is 25%. No synergies. Accretive or dilutive?"], options: ["Dilutive: its P/E of 12 is below the 20 it pays", "Accretive: the target yields 5% and the cash costs 3%", "Dilutive: 20 times earnings is too expensive"], a: 1, why: "It is a cash deal, so the P/E rule doesn't apply. Target's yield: 1 ÷ 20 = 5%. Cost of the cash after tax: 4% × 0.75 = 3%. It gets more per dollar than it gives up, so EPS rises. Whether 20 times is a sensible price is a real question, but a different one: EPS doesn't answer it." }
   ],
   skeleton: [
     "Define: does the deal raise (accretive) or lower (dilutive) the buyer's EPS?",
-    "Combined net income = both companies' profit minus the after-tax cost of paying (lost interest on cash, new interest on debt), plus synergies.",
-    "Divide by the new share count, including any shares issued.",
-    "Shortcut: target's earnings yield versus after-tax cost of the money; shares cost the buyer's own earnings yield, 1 ÷ P/E.",
-    "All-share deal: buyer's P/E above the P/E paid means accretive."
+    "Each way of paying has a cost: cash loses interest, debt adds interest (both after tax), shares hand part of the profit to new owners.",
+    "Combined net income ÷ new share count, compared with the old EPS.",
+    "Quick test: target's yield (net income ÷ price) against the weighted after-tax cost of the money. A higher price lowers the yield.",
+    "All-share deals only: buyer's P/E above the P/E paid means accretive."
   ],
   say: [
     "Accretion or dilution is whether a deal raises or lowers the buyer's earnings per share.",
-    "To work it out, I add the two companies' net income, subtract the after-tax cost of paying, so interest the cash would have earned or interest on new debt, add any after-tax synergies, and divide by the new share count including any shares issued.",
-    "The quick test is to compare the target's earnings yield, its net income over the price paid, with the after-tax cost of the money. For example, a target earning 12 bought for 200 yields 6%. Cash at 4% costs 3% after tax, debt at 7% costs 5.25%, and new shares cost the buyer's own earnings yield, 1 over its P/E, so 5% at a P/E of 20. All are below 6%, so it's accretive. For an all-share deal, that becomes: buyer's P/E above the P/E paid means accretive."
+    "To work it out, I add the two companies' net income, subtract the after-tax cost of paying, so interest the cash would have earned or interest on new debt, add any after-tax synergies, and divide by the new share count.",
+    "The quick test is what you get per dollar against what you pay. A target earning 12, bought for 200, yields 6%. Cash earning 4% costs 3% after tax, debt at 7% costs 5.25%, and shares cost the buyer's own earnings yield, so 5% at a P/E of 20. All are below 6%, so it's accretive. Pay a higher price and the yield falls, so the deal moves towards dilution.",
+    "If it's all shares, you can just compare P/Es: buyer's P/E above the P/E paid means accretive."
   ],
   followUps: [
-    { ask: "Is an accretive deal always a good deal?", say: "No. EPS is a one-year accounting measure. A buyer with a high P/E can overpay and still be accretive because its shares are cheap currency. Value is created only if the business is worth more than the price, which is a DCF question, and the market may lower the buyer's P/E if it thinks the deal is poor." },
-    { ask: "Suppose BigCo traded at C$20, a P/E of 10. Same all-share deal?", say: "Now it issues 200 ÷ 20 = 10M shares, so EPS is 112 ÷ 60 = C$1.87, about 6.7% dilutive, because its 10% earnings yield is above the target's 6%. To break even it needs net income of 2.00 × 60 = 120, so 8 more after tax, which is about 10.7 of pre-tax synergies. That figure is called the break-even synergies." },
-    { ask: "Can you use the P/E rule if part of the price is cash or debt?", say: "No. Then you compare the target's yield with the weighted cost of the mix: for example half shares at 5% and half debt at 5.25% is about 5.1%, still below 6%, so accretive." }
+    { ask: "Is an accretive deal always a good deal?", say: "No. EPS is a one-year accounting measure. A buyer with a high P/E, or with cash earning very little, can overpay and still be accretive. Value is created only if the business is worth more than the price, which is a valuation question, and the market may lower the buyer's P/E if it thinks the deal is poor." },
+    { ask: "Suppose BigCo traded at C$20, a P/E of 10. Same all-share deal. What synergies would it need to break even?", say: "It issues 200 ÷ 20 = 10M shares, so EPS is 112 ÷ 60 = C$1.87, about 6.7% dilutive. To get back to C$2.00 it needs 2.00 × 60 = 120 of net income, so 8 more after tax, or about 10.7 before tax. Then I'd ask if that's plausible. The target's whole pre-tax profit is 12 ÷ 0.75 = 16, so the savings would have to equal two-thirds of it. That's a stretch." },
+    { ask: "What if the market dislikes the deal and BigCo's shares fall before it closes?", say: "The price for the target doesn't change, so BigCo has to issue more shares, and the deal gets more dilutive. Say investors think the 40 premium is wasted. That's C$40M ÷ 50M shares, or 80 cents off each, so C$39.20. BigCo now issues 5.10M shares, not 5M, and EPS slips from C$2.036 to about C$2.033." }
   ],
   traps: [
-    "Using the P/E rule on a cash or debt deal: it only applies when the whole price is paid in shares.",
+    "Using the P/E rule on a cash or debt deal: it applies only when the whole price is paid in shares.",
     "Using pre-tax interest: 7% debt costs 5.25% after tax, and 4% cash costs 3%.",
-    "Issuing the new shares at the target's share price instead of the buyer's."
+    "Using the wrong price. The target's yield uses the price paid, premium included (12 ÷ 200, not 12 ÷ 160). New shares are issued at the buyer's own share price, not the target's."
   ],
   terms: [
     { term: "Net income", def: "Profit left for shareholders after all costs, interest and tax." },
-    { term: "EPS (earnings per share)", def: "Net income divided by the number of shares: how much profit each share earns." },
-    { term: "P/E (price-to-earnings ratio)", def: "Share price ÷ EPS: how many dollars investors pay for each dollar of yearly earnings." },
+    { term: "EPS (earnings per share)", def: "Net income divided by the number of shares: how much profit each share carries." },
+    { term: "P/E (price-to-earnings ratio)", def: "Share price ÷ EPS: how many dollars investors pay for each dollar of yearly profit." },
     { term: "Accretive / dilutive", def: "A deal is accretive if it raises the buyer's EPS and dilutive if it lowers it." },
     { term: "Earnings yield", def: "Earnings ÷ price, or 1 ÷ P/E: how many cents of yearly profit each dollar of price buys." },
-    { term: "Opportunity cost", def: "What you give up by using money one way instead of another, for example the interest cash would have earned." },
+    { term: "Target's yield at the purchase price", def: "The target's net income ÷ the price paid for its shares, premium included. What the buyer gets per dollar." },
+    { term: "Weighted cost of the money", def: "The after-tax cost of cash, debt and shares, each times its share of the price. What the buyer gives up per dollar." },
+    { term: "Opportunity cost", def: "What you give up by using money one way and not another, for example the interest cash would have earned." },
     { term: "Break-even synergies", def: "The pre-tax synergies needed to bring the buyer's EPS back to where it was without the deal." }
   ],
   checks: [
+    { label: "Premium", expr: "200-160", expect: 40 },
+    { label: "Premium %", expr: "40/160*100", expect: 25 },
     { label: "BigCo EPS", expr: "100/50", expect: 2 },
-    { label: "BigCo P/E", expr: "40/2", expect: 20 },
     { label: "Combined profit before cost of paying", expr: "100+12", expect: 112 },
     { label: "Cash: interest given up", expr: "200*0.04", expect: 8 },
     { label: "Cash: after tax", expr: "8*(1-0.25)", expect: 6 },
@@ -148,33 +220,55 @@ IBP.q({
     { label: "Cash: change %", expr: "(2.12/2-1)*100", expect: 6.0 },
     { label: "Debt: interest", expr: "200*0.07", expect: 14 },
     { label: "Debt: after tax", expr: "14*(1-0.25)", expect: 10.5 },
-    { label: "Debt: tax saved", expr: "14*0.25", expect: 3.5 },
     { label: "Debt: combined net income", expr: "100+12-10.5", expect: 101.5 },
     { label: "Debt: EPS", expr: "101.5/50", expect: 2.03 },
     { label: "Debt: change %", expr: "(2.03/2-1)*100", expect: 1.5 },
     { label: "Shares: new shares", expr: "200/40", expect: 5 },
     { label: "Shares: share count", expr: "50+5", expect: 55 },
-    { label: "Shares: EPS", expr: "112/55", expect: 2.036 },
+    { label: "Shares: EPS", expr: "112/55", expect: 2.036, tol: 0.0005 },
     { label: "Shares: change %", expr: "(112/55/2-1)*100", expect: 1.8, tol: 0.05 },
-    { label: "Target earnings yield %", expr: "12/200*100", expect: 6 },
+    { label: "Profit the new shares must carry", expr: "5*2", expect: 10 },
+    { label: "Same per dollar %", expr: "10/200*100", expect: 5 },
+    { label: "Cents of profit per dollar of BigCo shares", expr: "2/40*100", expect: 5 },
+    { label: "Target's yield %", expr: "12/200*100", expect: 6 },
     { label: "Cash cost after tax %", expr: "4*(1-0.25)", expect: 3 },
     { label: "Debt cost after tax %", expr: "7*(1-0.25)", expect: 5.25 },
-    { label: "Share cost % (1 / P/E)", expr: "1/20*100", expect: 5 },
-    { label: "Earnings handed to new holders", expr: "5*2", expect: 10 },
-    { label: "Same as a rate %", expr: "10/200*100", expect: 5 },
+    { label: "Mix: weighted cost %", expr: "0.5*3+0.5*5", expect: 4 },
+    { label: "Mix: after-tax lost interest", expr: "100*0.04*0.75", expect: 3 },
+    { label: "Mix: new shares", expr: "100/40", expect: 2.5 },
+    { label: "Mix: net income", expr: "112-3", expect: 109 },
+    { label: "Mix: EPS", expr: "109/52.5", expect: 2.076, tol: 0.0005 },
+    { label: "Price 160: yield %", expr: "12/160*100", expect: 7.5 },
+    { label: "Price 160: shares", expr: "160/40", expect: 4 },
+    { label: "Price 160: EPS", expr: "112/54", expect: 2.074, tol: 0.0005 },
+    { label: "Price 240: premium %", expr: "(240/160-1)*100", expect: 50 },
+    { label: "Price 240: yield %", expr: "12/240*100", expect: 5 },
+    { label: "Price 240: shares", expr: "240/40", expect: 6 },
+    { label: "Price 240: EPS", expr: "112/56", expect: 2 },
+    { label: "Price 280: premium %", expr: "(280/160-1)*100", expect: 75 },
+    { label: "Price 280: yield %", expr: "12/280*100", expect: 4.3, tol: 0.05 },
+    { label: "Price 280: shares", expr: "280/40", expect: 7 },
+    { label: "Price 280: EPS", expr: "112/57", expect: 1.965, tol: 0.0005 },
+    { label: "BigCo P/E", expr: "40/2", expect: 20 },
     { label: "P/E paid", expr: "200/12", expect: 16.7, tol: 0.05 },
-    { label: "Quiz: buyer cost %", expr: "1/25*100", expect: 4 },
-    { label: "Quiz: target yield %", expr: "1/15*100", expect: 6.7, tol: 0.05 },
-    { label: "Follow-up: P/E at C$20", expr: "20/2", expect: 10 },
+    { label: "1 / 20 as a %", expr: "1/20*100", expect: 5 },
+    { label: "1 / 16.7 as a %", expr: "1/16.7*100", expect: 6, tol: 0.02 },
+    { label: "BigCo P/E at C$20", expr: "20/2", expect: 10 },
+    { label: "Quiz: target's yield %", expr: "1/20*100", expect: 5 },
+    { label: "Quiz: cost of cash %", expr: "4*0.75", expect: 3 },
     { label: "Follow-up: shares at C$20", expr: "200/20", expect: 10 },
     { label: "Follow-up: share count at C$20", expr: "50+10", expect: 60 },
-    { label: "Follow-up: EPS", expr: "112/60", expect: 1.87, tol: 0.01 },
+    { label: "Follow-up: EPS", expr: "112/60", expect: 1.87, tol: 0.005 },
     { label: "Follow-up: dilution %", expr: "(112/60/2-1)*100", expect: -6.7, tol: 0.05 },
-    { label: "Follow-up: BigCo yield at P/E 10 %", expr: "1/10*100", expect: 10 },
     { label: "Follow-up: break-even net income", expr: "2*60", expect: 120 },
     { label: "Follow-up: after-tax gap", expr: "120-112", expect: 8 },
     { label: "Follow-up: pre-tax synergies", expr: "8/(1-0.25)", expect: 10.7, tol: 0.05 },
-    { label: "Follow-up: half shares, half debt %", expr: "0.5*5+0.5*5.25", expect: 5.1, tol: 0.05 }
+    { label: "Follow-up: target's pre-tax profit", expr: "12/0.75", expect: 16 },
+    { label: "Follow-up: synergies as a share of it", expr: "8/0.75/16", expect: 0.667, tol: 0.001 },
+    { label: "Follow-up: fall per share", expr: "40/50", expect: 0.8 },
+    { label: "Follow-up: BigCo's lower price", expr: "40-0.8", expect: 39.2 },
+    { label: "Follow-up: shares at C$39.20", expr: "200/39.2", expect: 5.10, tol: 0.005 },
+    { label: "Follow-up: EPS after the fall", expr: "112/(50+200/39.2)", expect: 2.033, tol: 0.0005 }
   ]
 });
 

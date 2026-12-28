@@ -1,7 +1,7 @@
-// Tier 3 (stretch): small-cap capital markets.
-// Ten questions on how emerging and mid-market Canadian companies raise money: private placements,
-// units and warrants, pre/post-money, bought vs agency deals, the debt ladder, preferred shares,
-// valuing and financing a development-stage project, going public, IFRS differences, and debt vs equity.
+// Small-cap capital markets (Tier 2 likely and Tier 3 stretch; each lesson says which).
+// How emerging and mid-market Canadian companies raise money: private placements, units and warrants,
+// IPOs, follow-on sales, bought vs agency deals, who gets the money, the debt ladder, preferred shares,
+// development-stage projects, going public, IFRS differences, and debt vs equity.
 // All companies are fictional. Regulatory facts were checked against regulator, exchange, IFRS and
 // professional-firm sources as of December 2026; where a rule is still changing the page says so.
 // Loaded in the browser after app.js and under Node by test.js: only IBP.q() calls, no DOM use.
@@ -9,7 +9,7 @@
 IBP.q({
   id: "cm-private-placement",
   topic: "cm",
-  tier: 3,
+  tier: 2,
   order: 600,
   ask: "What is a private placement and why would a small company choose one over a public offering?",
   alsoAsked: [
@@ -79,7 +79,7 @@ IBP.q({
 IBP.q({
   id: "cm-units-warrants",
   topic: "cm",
-  tier: 3,
+  tier: 2,
   order: 610,
   ask: "A company sells units of one share and half a warrant. What is the investor buying and what does it do to dilution?",
   alsoAsked: [
@@ -158,77 +158,9 @@ IBP.q({
 });
 
 IBP.q({
-  id: "cm-pre-post-money",
-  topic: "cm",
-  tier: 3,
-  order: 620,
-  ask: "Pre-money versus post-money: a company raises C$5M at a C$20M pre-money. What does the investor own?",
-  alsoAsked: [
-    "What's the difference between pre-money and post-money valuation?",
-    "If I invest C$10M at a C$40M post-money, what percentage do I get?"
-  ],
-  testing: "Whether you can do ownership arithmetic quickly and know which number to divide by.",
-  prereq: [],
-  learn: [
-    { type: "p", html: "<b>Pre-money</b> answers: <i>what is the company's equity worth just before the new cash arrives?</i> <b>Post-money</b> answers: <i>what is it worth just after?</i> Since the new cash now sits in the company, post-money = pre-money + new money." },
-    { type: "example", title: "C$5M raised at C$20M pre-money, 10M shares before", lines: [
-      { label: "Post-money", math: "20 + 5", result: "C$25M" },
-      { label: "Investor ownership", math: "5 ÷ 25", result: "20%" },
-      { label: "Price per share", math: "C$20M ÷ 10M shares", result: "C$2.00" },
-      { label: "New shares issued", math: "C$5M ÷ C$2.00", result: "2.5M" },
-      { label: "Check: new ÷ total", math: "2.5 ÷ 12.5", result: "20%" }
-    ], note: "The price per share always comes from the pre-money divided by the shares that exist before the round." },
-    { type: "why", title: "Why divide by post-money and not pre-money?", html: "Because the investor owns a slice of the company <i>including</i> their own cash. Dividing 5 by 20 (25%) pretends the C$5M sits outside the company. A house worth C$20M plus C$5M of your cash in the safe is a C$25M pile; your C$5M is one fifth of it." },
-    { type: "quiz", q: "C$10M invested at a C$40M <b>post</b>-money. What does the investor own?", options: ["20%", "25%", "33%"], a: 1, why: "Post-money is given directly: 10 ÷ 40 = 25%. At a C$40M pre-money it would be 10 ÷ 50 = 20%." },
-    { type: "steps", title: "Two follow-ups interviewers add", steps: [
-      { title: "Option pool in the pre-money", html: "An <b>option pool</b> is a block of shares set aside for future employee stock options. If the investor insists the pool is created <i>before</i> the round (inside the pre-money), the investor still gets 20% and the existing owners absorb the pool. With a pool equal to 10% of the post-money: investor 20%, pool 10%, founders 70% instead of 80%." },
-      { title: "A second round dilutes everyone", html: "Next round raises C$10M at a C$40M pre-money: post-money C$50M, new investor 20%. Everyone before is scaled by 80%: the first investor's 20% becomes 16%." }
-    ]},
-    { type: "why", title: "Why does the pool placement matter so much?", html: "Whoever owns shares when the pool is created pays for it. Putting it in the pre-money quietly lowers the real price per share the founders get, even though the headline pre-money is unchanged." }
-  ],
-  skeleton: [
-    "Pre-money is value before the cash; post-money = pre-money + new money.",
-    "Ownership = new money ÷ post-money: 5 ÷ 25 = 20%.",
-    "Share price = pre-money ÷ existing shares: C$2.00; 2.5M new shares.",
-    "Option pool in the pre-money and later rounds dilute existing holders."
-  ],
-  say: [
-    "Pre-money is what the company is worth before the new cash comes in, and post-money is pre-money plus the new money. So C$5 million at a C$20 million pre-money gives a C$25 million post-money, and the investor owns 5 over 25, which is 20%.",
-    "You divide by post-money because the investor owns a share of a company that now includes their own cash.",
-    "To get the share price, divide the pre-money by the existing shares: with 10 million shares, that's C$2.00, so the company issues 2.5 million new shares, which is 20% of 12.5 million. If the investor makes the company create an option pool before the round, the founders absorb that dilution, not the investor."
-  ],
-  followUps: [
-    { ask: "A second round raises C$10M at C$40M pre. What does the first investor own now?", say: "Post-money is C$50 million, so the new investor gets 20% and everyone else is scaled by 80%. The first investor goes from 20% to 16%." }
-  ],
-  traps: [
-    "Dividing the investment by the pre-money (5 ÷ 20 = 25%).",
-    "Pricing shares off the post-money, which overstates the price per share."
-  ],
-  terms: [
-    { term: "Pre-money valuation", def: "The equity value of a company just before new money is invested." },
-    { term: "Post-money valuation", def: "Pre-money plus the new money; the equity value right after the round." },
-    { term: "Option pool", def: "Shares reserved for future employee stock options; whoever owns shares when it is created bears its dilution." }
-  ],
-  checks: [
-    { label: "Post-money", expr: "20+5", expect: 25 },
-    { label: "Investor ownership %", expr: "5/25*100", expect: 20 },
-    { label: "Price per share", expr: "20/10", expect: 2.0 },
-    { label: "New shares (M)", expr: "5/2.00", expect: 2.5 },
-    { label: "Check ownership %", expr: "2.5/12.5*100", expect: 20 },
-    { label: "Wrong way %", expr: "5/20*100", expect: 25 },
-    { label: "Post-money given %", expr: "10/40*100", expect: 25 },
-    { label: "Pre-money 40 %", expr: "10/(40+10)*100", expect: 20 },
-    { label: "Founders with pool %", expr: "100-20-10", expect: 70 },
-    { label: "Founders without pool %", expr: "100-20", expect: 80 },
-    { label: "Second round post-money", expr: "40+10", expect: 50 },
-    { label: "First investor after round 2 %", expr: "20*(1-10/50)", expect: 16 }
-  ]
-});
-
-IBP.q({
   id: "cm-bought-vs-agency",
   topic: "cm",
-  tier: 3,
+  tier: 2,
   order: 630,
   ask: "Bought deal versus best-efforts (agency) offering: who carries the risk and how is the dealer paid?",
   alsoAsked: [
@@ -640,7 +572,7 @@ IBP.q({
 IBP.q({
   id: "cm-debt-vs-equity-raise",
   topic: "cm",
-  tier: 3,
+  tier: 2,
   order: 690,
   ask: "A growing company needs C$10M. How do you decide between debt and equity?",
   alsoAsked: [
@@ -650,60 +582,526 @@ IBP.q({
   testing: "Whether you can run a structured decision out loud and back it with coverage, leverage and dilution numbers.",
   prereq: ["cm-debt-basics", "cm-private-placement"],
   learn: [
-    { type: "p", html: "Debt is cheaper (lenders take less risk and interest is tax-deductible) but it must be paid no matter what. Equity never has to be paid back but gives away part of the company forever. The decision turns on whether the company can safely carry fixed payments." },
-    { type: "steps", title: "The framework, in the order you'd say it", steps: [
-      { title: "Can cash flow service debt?", html: "Check <b>interest coverage</b> (EBITDA ÷ interest) and <b>leverage</b> (debt ÷ EBITDA). Steady, positive cash flow supports debt; a loss-maker can't pay interest." },
-      { title: "What can secure it?", html: "Equipment, receivables or contracted revenue give lenders collateral and lower the rate." },
-      { title: "How much dilution?", html: "At today's share price (minus a discount), how much of the company must be sold? A depressed share price makes equity expensive." },
-      { title: "Covenants and flexibility", html: "Debt brings promises that limit what the company can do. A volatile business needs room." },
-      { title: "Use of proceeds, stage and markets", html: "Funding a predictable asset suits debt; funding exploration or research suits equity. Also: what are investors and lenders willing to do right now?" }
-    ]},
-    { type: "example", title: "EBITDA C$4M, needs C$10M; share price C$2.00, 20M shares", lines: [
-      { label: "Debt: interest at 10% (assumed)", math: "10 × 0.10", result: "C$1.0M a year" },
-      { label: "After tax at 25%", math: "1.0 × 0.75", result: "C$0.75M" },
-      { label: "Coverage", math: "4 ÷ 1.0", result: "4.0x" },
-      { label: "Leverage (no existing debt)", math: "10 ÷ 4", result: "2.5x" },
-      { label: "Equity: price at 10% discount (assumed)", math: "2.00 × 0.90", result: "C$1.80" },
-      { label: "New shares", math: "10 ÷ 1.80", result: "5.56M" },
-      { label: "Share of company sold", math: "5.56 ÷ (20 + 5.56)", result: "21.74%" }
-    ], note: "Market value of equity before the raise: 20M × C$2.00 = C$40M." },
-    { type: "why", title: "Why would you lean to debt here?", html: "Coverage of 4x and leverage of 2.5x are generally manageable for a company with steady EBITDA, and the debt costs C$0.75M a year after tax, versus permanently giving up about 22% of every future dollar of profit. If EBITDA were volatile or negative, or the money were for something speculative, the answer would flip to equity, perhaps with warrants or a convertible as a middle path." },
-    { type: "quiz", q: "Same company, but EBITDA is −C$1M. Which is realistic?", options: ["C$10M senior loan", "Equity, possibly units with warrants"], a: 1, why: "With negative EBITDA there is nothing to pay interest from, so lenders won't lend on cash flow." }
+    { type: "p", html: "Take a made-up company, <b>BoxCo</b>, which makes cardboard packaging. It earns C$4 million a year of <b>EBITDA</b> (roughly the cash its operations make before interest and tax). It has no debt. Its 20 million shares trade at C$2.20. It wants to spend C$10 million on a second production line, which should lift that C$4 million to 7. It doesn't have the cash, so somebody else must put it in. There are two kinds of somebody." },
+    { type: "table", caption: "The two offers on BoxCo's desk", head: ["", "A lender", "New shareholders"], rows: [
+      ["What they give", "C$10M", "C$10M"],
+      ["What they ask for", "10% a year, and the C$10M back in 5 years", "Shares at C$2.00"],
+      ["What that comes to", "10 × 10% = C$1M a year", "10 ÷ 2.00 = 5M new shares"],
+      ["What they own", "Nothing", "5M of 25M shares: 20%"]
+    ], note: "Both prices were bargained over. The lender wanted more than 10%, BoxCo less. The shareholders wanted a discount for taking a big block at once, so C$2.00 is about 9% below the C$2.20 market price." },
+    { type: "p", html: "Money from a lender is <b>debt</b>. Its cost is fixed: C$1 million, every year, whatever happens. Money from shareholders is <b>equity</b>. It comes with no bill at all. BoxCo can pay them <b>dividends</b> if it likes, but it never has to, and it never has to give the C$10 million back." },
+    { type: "why", title: "Why isn't equity simply free money, then?", html: "It does look like a wonderful deal: C$10 million arrives and nothing is ever due. But look at who owns BoxCo now. The old owners had all of it. They now have 20M ÷ 25M = <span class=\"num\">80%</span>. One dollar in five of everything BoxCo will ever earn, or be sold for, belongs to someone else. That is what equity costs. You don't see it on any invoice, which is why people miss it." },
+
+    { type: "p", html: "<b>So which one costs more?</b> That depends on how things turn out. Try three different years. In each, look at what is left for the <i>old</i> owners." },
+    { type: "table", caption: "What the old owners keep in a year (C$ millions)", head: ["Cash BoxCo makes", "With the loan", "With the new shares"], rows: [
+      ["Bad year: 0.5", "0.5 − 1 = <b>−0.5</b>", "80% × 0.5 = <b>0.4</b>"],
+      ["Middling year: 5", "5 − 1 = <b>4.0</b>", "80% × 5 = <b>4.0</b>"],
+      ["Great year: 12", "12 − 1 = <b>11.0</b>", "80% × 12 = <b>9.6</b>"]
+    ], note: "Before tax, which takes a quarter of either result. At 5 the two are equal, because 20% of 5 is exactly the C$1M of interest." },
+    { type: "p", html: "In the great year, the lender still gets only 1, and the old owners keep all the growth. The new shareholders would have taken 2.4. In the bad year, the shareholders simply get less. The lender doesn't. BoxCo is C$0.5 million short, and if it can't find it, the lender can take the company's assets. That's a <b>default</b>. So the choice comes down to one sentence: <b>interest stays the same when the business grows, and it also stays the same when the business shrinks.</b>" },
+    { type: "why", title: "Why do people say debt is the cheaper of the two?", html: "Stand in the investor's shoes. A lender is paid first and knows the amount in advance, so a modest return is fine. A shareholder is paid last, maybe nothing. They only sign up because the shares might double. If they expect more, the company is giving up more.<br><br>Tax widens the gap. Interest is taken off profit before tax, so at a 25% rate each C$1M of interest saves C$0.25M of tax. The loan really costs <span class=\"num\">C$0.75M</span> a year. A dividend saves no tax." },
+
+    { type: "p", html: "If debt is cheaper, you'd use it whenever you safely can. So don't start with a list. Start with one question: <b>in a bad year, could this company still pay the lender?</b> These sums test it. Use the profit BoxCo makes <i>today</i>, not the profit it hopes for." },
+    { type: "example", title: "Can BoxCo carry C$10M of debt?", lines: [
+      { label: "<b>Interest coverage</b>: how many times over does today's EBITDA pay the interest?", math: "4 ÷ 1", result: "4.0x" },
+      { label: "<b>Leverage</b>: how many years of today's EBITDA would equal the debt?", math: "10 ÷ 4", result: "2.5x" },
+      { label: "How far could EBITDA fall before it no longer covers the interest?", math: "1 − 1 ÷ 4", result: "75%" },
+      { label: "Cash left each year after interest and tax", math: "(4 − 1) × 75%", result: "C$2.25M" },
+      { label: "Five years of that, against the C$10M to repay", math: "2.25 × 5", result: "C$11.25M" }
+    ], note: "This leaves out spending to keep the machines running, which a lender would count. Even so, the loan doesn't depend on the new line working." },
+    { type: "p", html: "Four times coverage is usually comfortable for a business with steady customers. For one whose profit swings wildly it might not be. So look at the past five years, not only the last one." },
+
+    { type: "p", html: "<b>Then ask what the money is for, and what the lender can hold on to.</b> A production line making boxes for known customers is easy to lend against: the cash is predictable, and the machines are worth something if it all goes wrong. A lender with a claim on assets like that (<b>collateral</b>) charges less. Research, or drilling for minerals, is the opposite. It may produce nothing for years, and there is nothing to sell. That kind of spending is paid for with equity." },
+    { type: "p", html: "<b>Ask what promises come attached.</b> Loans carry <b>covenants</b>: rules BoxCo must keep, such as staying under a set level of debt to EBITDA, or not paying dividends. Break one and the lender can demand its money back early. Shareholders set fewer rules, but they do vote." },
+    { type: "p", html: "<b>Ask what the shares fetch today.</b> For debt, the share price barely matters, because the question is whether BoxCo can pay. For equity it matters a great deal." },
+    { type: "table", caption: "The same C$10M at three share prices", head: ["New shares sold at", "Shares needed", "Slice given up"], rows: [
+      ["C$1.00", "10M", "10 ÷ 30 = 33.3%"],
+      ["C$2.00", "5M", "5 ÷ 25 = 20%"],
+      ["C$4.00", "2.5M", "2.5 ÷ 22.5 = 11.1%"]
+    ], note: "So companies like to sell shares when theirs are priced high compared with similar companies. The cash is the same, and the slice is smaller." },
+
+    { type: "p", html: "<b>What would you tell BoxCo?</b> Borrow, secured on the machines. Coverage is 4 times, the spending is predictable, and the loan doesn't need the new line to succeed. If the line does work and BoxCo makes C$7 million, the old owners keep 7 − 1 = 6 with the loan and 80% × 7 = 5.6 with the shares. And the loan ends in five years. The new shareholders never leave." },
+    { type: "p", html: "Now change one fact at a time. If profit were jumpy, or the lender demanded very tight covenants, you could do <b>half and half</b>: C$5 million of each cuts the interest to C$0.5 million and the slice given up to 2.5 ÷ 22.5 = 11.1%. Or you could use a <b>convertible debenture</b>, a loan the lender can swap for shares, which carries a lower interest rate. And if BoxCo were losing money, debt would be off the table." },
+    { type: "quiz", q: ["Same company, but EBITDA is minus C$1 million. It still needs C$10 million.", "Which is realistic?"], options: ["The same loan: interest is only C$1 million", "A loan at a higher rate, to pay the lender for the extra risk", "New shares, perhaps with warrants attached"], a: 2, why: "Interest has to be paid from cash the business makes, and there isn't any: interest coverage is negative. So the first option fails in year one. A higher rate makes it worse, because the bill gets bigger. Shareholders can wait for their return, and warrants (rights to buy more shares later at a set price) help pay them for the risk." }
   ],
   skeleton: [
-    "Can cash flow service it: coverage 4.0x, leverage 2.5x.",
-    "Collateral and use of proceeds.",
-    "Dilution: equity sells about 22% at a 10% discount.",
-    "Covenants, flexibility, market conditions, stage.",
-    "Recommendation with the key risk."
+    "First question: in a bad year, could it still pay the lender? Coverage 4.0x, leverage 2.5x.",
+    "What is the money for, and what can secure the loan?",
+    "Covenants and flexibility.",
+    "Cost of equity: at C$2.00 a share it gives up 20% of everything, for good.",
+    "Recommend one, and say what would change your mind."
   ],
   say: [
-    "I'd start with whether the cash flows can carry debt. With C$4 million of EBITDA, C$10 million at around 10% is C$1 million of interest: four times coverage and 2.5 times leverage, which is manageable if EBITDA is stable.",
-    "Then I'd look at what assets could secure it, what the money is for, and what covenants would come with it. On the equity side, at a C$2.00 share price and a 10% discount, they'd issue about 5.6 million shares, roughly 22% of the company, permanently.",
-    "So for a steady business I'd lean to secured debt, which costs about C$750,000 a year after tax. If cash flows were volatile or the money funds something speculative, I'd go equity, or a convertible in between."
+    "I'd start with whether the company could still pay a lender in a bad year. With 4 million of EBITDA, 10 million at 10% costs 1 million a year. That's four times coverage and 2.5 times leverage, which is manageable if profit is steady.",
+    "Then I'd ask what the money is for, what could secure the loan, and what covenants come with it. Against that, equity has no required payments, but it isn't free. At 2 dollars a share they'd issue 5 million shares and give up 20% of the company for good.",
+    "So for a steady business buying equipment, I'd lean to secured debt, at about 750,000 a year after tax. If profits were volatile, or the money was for something speculative, I'd go with equity, or a mix or a convertible in between."
   ],
   followUps: [
-    { ask: "What's a middle option?", say: "A convertible debenture or units with warrants. The convertible pays a lower coupon and mainly dilutes if the stock rises above the conversion price; it suits a company that can cover some interest but not a full senior loan." }
+    { ask: "What's a middle option?", say: "Part debt and part equity, or a convertible debenture. A convertible pays a lower interest rate and mostly dilutes the owners if the shares rise above the conversion price. It suits a company that can cover some interest, but not a full loan." },
+    { ask: "If debt is cheaper, why not fund everything with it?", say: "Because each extra dollar of debt makes a bad year more dangerous. Lenders see that and charge more, and shareholders want a higher return too, because they stand behind a bigger pile of debt. Past some point, adding debt raises the total cost of money instead of lowering it." },
+    { ask: "Does the state of the market matter?", say: "Yes. If interest rates are low and lenders are keen, debt looks better. If the company's shares trade at a high multiple compared with its peers, equity gets cheaper, because it sells fewer shares for the same cash. And sometimes only one of the two is on offer." }
   ],
   traps: [
-    "Jumping to one instrument without asking about cash flow and use of proceeds.",
-    "Saying equity is free because it has no interest: it is the most expensive capital."
+    "Naming an instrument before asking about cash flow and what the money is for.",
+    "Saying equity is free because it carries no interest. It is the most expensive money there is: it takes a share of everything, for good.",
+    "Testing the loan on the profit the new project is supposed to bring, instead of the profit the company makes today."
   ],
   terms: [
-    { term: "Interest coverage", def: "EBITDA divided by interest: how many times over profit covers interest." },
+    { term: "Interest coverage", def: "EBITDA divided by interest: how many times over profit pays the interest." },
     { term: "Leverage", def: "How much debt a company carries relative to its earnings, usually measured as debt ÷ EBITDA: roughly how many years of operating profit would repay it. \"Levered\" means funded partly with debt; \"unlevered\", as if there were none." },
     { term: "Dilution", def: "The fall in existing owners' percentage when new shares are issued." },
-    { term: "Use of proceeds", def: "What the money raised will be spent on; it shapes which kind of capital fits." }
+    { term: "Default", def: "Failing to pay a lender what is due, or breaking the loan's terms. The lender can then demand all its money or take the assets that secure the loan." },
+    { term: "Collateral", def: "Assets a lender can take and sell if the borrower doesn't pay." },
+    { term: "Use of proceeds", def: "What the money raised will be spent on. It shapes which kind of money fits." }
   ],
   checks: [
     { label: "Interest", expr: "10*0.10", expect: 1.0 },
+    { label: "New shares", expr: "10/2.00", expect: 5 },
+    { label: "Shares after", expr: "20+5", expect: 25 },
+    { label: "Slice given up", expr: "5/25*100", expect: 20 },
+    { label: "Old owners' slice", expr: "20/25*100", expect: 80 },
+    { label: "Discount %", expr: "(2.20-2.00)/2.20*100", expect: 9.09 },
+    { label: "Bad year, loan", expr: "0.5-1", expect: -0.5 },
+    { label: "Bad year, shares", expr: "0.8*0.5", expect: 0.4 },
+    { label: "Middling year, loan", expr: "5-1", expect: 4 },
+    { label: "Middling year, shares", expr: "0.8*5", expect: 4 },
+    { label: "Great year, loan", expr: "12-1", expect: 11 },
+    { label: "Great year, shares", expr: "0.8*12", expect: 9.6 },
+    { label: "New shareholders in a middling year", expr: "0.2*5", expect: 1 },
+    { label: "New shareholders in a great year", expr: "0.2*12", expect: 2.4 },
+    { label: "Tax saved on interest", expr: "1*0.25", expect: 0.25 },
     { label: "After-tax interest", expr: "1.0*0.75", expect: 0.75 },
     { label: "Coverage", expr: "4/1.0", expect: 4.0 },
     { label: "Leverage", expr: "10/4", expect: 2.5 },
-    { label: "Issue price", expr: "2.00*0.90", expect: 1.80 },
-    { label: "New shares (M)", expr: "10/1.80", expect: 5.56 },
-    { label: "Share sold %", expr: "(10/1.80)/(20+10/1.80)*100", expect: 21.74 },
-    { label: "Market value", expr: "20*2.00", expect: 40 }
+    { label: "Room for EBITDA to fall %", expr: "(1-1/4)*100", expect: 75 },
+    { label: "Cash after interest and tax", expr: "(4-1)*0.75", expect: 2.25 },
+    { label: "Five years of it", expr: "2.25*5", expect: 11.25 },
+    { label: "Shares at C$1", expr: "10/1", expect: 10 },
+    { label: "Slice at C$1", expr: "10/30*100", expect: 33.33, tol: 0.04 },
+    { label: "Shares at C$4", expr: "10/4", expect: 2.5 },
+    { label: "Slice at C$4", expr: "2.5/22.5*100", expect: 11.1, tol: 0.05 },
+    { label: "Plan works, loan", expr: "7-1", expect: 6 },
+    { label: "Plan works, shares", expr: "0.8*7", expect: 5.6 },
+    { label: "Half and half: interest", expr: "5*0.10", expect: 0.5 },
+    { label: "Half and half: new shares", expr: "5/2", expect: 2.5 },
+    { label: "Half and half: slice", expr: "2.5/22.5*100", expect: 11.1, tol: 0.05 }
+  ]
+});
+
+IBP.q({
+  id: "cm-follow-on",
+  topic: "cm",
+  tier: 2,
+  order: 626,
+  ask: "A listed company sells new shares below the market price. What happens to the price and the owners?",
+  alsoAsked: ["What is a follow-on offering?", "A company with 40 million shares at C$5 sells 10 million at C$4.50. Where should the shares trade?", "Why would anyone sell shares at a discount?"],
+  testing: "Whether you can work out the new price, separate a smaller slice from a real loss, and say who pays for the discount.",
+  prereq: ["ev-raise-debt", "cm-ipo"],
+  learn: [
+    { type: "p", html: "When a company that is already on the stock exchange sells more shares, it's called a <b>follow-on offering</b>. It is simpler than an IPO in one big way: nobody has to guess what the company is worth. The market prints a price every day. So you only need three questions. <i>Why is it selling? How far below the market price? How many shares?</i>" },
+    { type: "p", html: "Take a made-up company, <b>LanternCo</b>, which makes camping lights. It has 40 million shares trading at C$5, so all of them together are worth 40M × 5 = <span class=\"num\">C$200M</span>. That is its <b>equity value</b>. It has C$10M of cash and C$30M of debt." },
+
+    { type: "p", html: "<b>Question 1. Why is it selling?</b> LanternCo wants C$45M to build a second plant. That's a reason buyers can live with: their cash turns into something that earns. Repaying debt is another common one. Sometimes the company isn't raising anything at all. A big early owner simply wants to sell a block of shares, and then the cash goes to that owner. (The lesson on primary and secondary shares covers that.) Here, every share sold is new." },
+
+    { type: "p", html: "<b>Question 2. How far below the market price?</b> LanternCo and its dealer settle on 10 million new shares at C$4.50. The market price is C$5, so the <b>discount</b> is 0.50 ÷ 5 = <span class=\"num\">10%</span>. LanternCo wanted less of a discount. The buyers wanted more. C$4.50 is where the dealer found enough of them." },
+    { type: "why", title: "Why would anyone sell at C$4.50 when the market pays C$5?", html: "Because the market pays C$5 for a few shares, not for 10 million at once. Say 100,000 LanternCo shares trade on a normal day. Then 10 million is 100 days of trading. Push that many through the exchange and the price sinks long before you're done.<br><br>So the dealer goes to a handful of big funds and asks each to take a large block in one go. They could buy at C$5 on the exchange any afternoon, so at C$5 they have no reason to say yes, and they carry the risk that the price drops afterwards. The discount is what they're paid for taking it. It's usually smaller than in an IPO, often somewhere between 2 and 10%, because here there is already a market price and a public track record to lean on." },
+
+    { type: "p", html: "<b>So where should the price settle?</b> Don't guess. Count what is in the company after the deal, then share it over all the shares." },
+    { type: "example", title: "The price after the deal", lines: [
+      { label: "What the 40M old shares were worth", math: "40M × 5.00", result: "C$200M" },
+      { label: "New cash from the 10M new shares", math: "10M × 4.50", result: "C$45M" },
+      { label: "Everything the shareholders now own together", math: "200 + 45", result: "C$245M" },
+      { label: "All shares now", math: "40M + 10M", result: "50M" },
+      { label: "Price each share should settle near", math: "245 ÷ 50M", result: "C$4.90" }
+    ], note: "Fees are left out to keep the sums clean. They'd pull the price down a little more." },
+    { type: "why", title: "Why doesn't the price just stay at C$5?", html: "Because 50 million shares at C$5 would add up to C$250M, and there is only C$245M in there. Nobody put in the missing C$5M. It's the discount: 10M shares × C$0.50." },
+
+    { type: "bars", caption: "Who owns LanternCo", rows: [
+      { label: "Before: 40M shares", parts: [{ name: "Old holders", value: 100, show: "100%" }] },
+      { label: "After: 50M shares", parts: [{ name: "Old holders", value: 80, show: "80%" }, { name: "New holders", value: 20, show: "20%" }] }
+    ], note: "10M ÷ 50M = 20%. Always divide by the shares that exist after the deal." },
+    { type: "table", caption: "Who gained and who paid", head: ["", "Before", "After", "Change"], rows: [
+      ["Old holders: 40M shares", "C$200M", "40M × 4.90 = C$196M", "−C$4M"],
+      ["New holders: 10M shares", "C$45M in cash", "10M × 4.90 = C$49M", "+C$4M"]
+    ], note: "One side's loss is the other side's gain. No value was made or destroyed." },
+    { type: "why", title: "Why did the old holders lose C$4M if the discount was C$5M?", html: "Because the new holders are owners too. The company gave away C$5M in total. The old holders own 80% of the company, so 80% of that falls on them: <span class=\"num\">C$4M</span>. The new holders bear the other 20%, or C$1M, on shares they bought C$5M too cheaply. That leaves them C$4M ahead." },
+    { type: "p", html: "Keep two things apart here. Going from 100% to 80% is <b>dilution</b>: a smaller slice. On its own it cost the old holders nothing, because the company has C$45M more in the bank. The C$4M loss comes only from the <b>discount</b>." },
+    { type: "table", caption: "Test it at both ends: the same 10M shares at other prices", head: ["Sold at", "Cash in", "Price settles near", "Old holders"], rows: [
+      ["C$5.00", "C$50M", "250 ÷ 50M = C$5.00", "Lose nothing"],
+      ["C$4.50", "C$45M", "245 ÷ 50M = C$4.90", "Lose C$4M"],
+      ["C$3.50", "C$35M", "235 ÷ 50M = C$4.70", "Lose C$12M"]
+    ], note: "Their slice falls to 80% in every row. Only the discount changes what they lose. At C$3.50: 40M × (5.00 − 4.70) = C$12M." },
+    { type: "p", html: "An old holder can also protect themselves by buying in. Say you hold 4M shares, 10% of the company, and buy 10% of the new ones: 1M shares for C$4.5M. Before, you had 20 of shares and 4.5 of cash, which is 24.5. After, you have 5M × 4.90 = <span class=\"num\">C$24.5M</span>. You lost on the old shares exactly what you gained on the new ones. The cost falls on the holders who don't take part." },
+
+    { type: "p", html: "<b>What about the business itself?</b> <b>Enterprise value</b> is what the operations are worth, no matter how they're paid for. You get it by adding debt to the equity value and taking off cash." },
+    { type: "table", caption: "Only the funding moved (C$ millions)", head: ["", "Before", "After"], rows: [
+      ["All the shares (equity value)", "200", "245"],
+      ["Plus debt", "30", "30"],
+      ["Less cash", "10", "10 + 45 = 55"],
+      ["<b>The business (enterprise value)</b>", "<b>220</b>", "<b>220</b>"]
+    ], note: "Equity value and cash both rise by 45, so they cancel. The lights still sell as they did yesterday." },
+    { type: "p", html: "<b>Another way to see the discount</b> is to ask what multiple the new investors are really paying. LanternCo's operations make C$20M of <b>EBITDA</b> a year (roughly their cash profit before interest and tax). At the market price, the business costs 220 ÷ 20 = <span class=\"num\">11 times</span> that. Suppose similar listed companies trade at 10 times. A fund could fairly ask why it should pay more here. Now price all 50M shares at C$4.50: 225 + 30 − 55 = 200, and 200 ÷ 20 = <span class=\"num\">10 times</span>. The discount brings LanternCo in line with the others. When a company trades above its peers, the dealer needs either a bigger discount or a very good growth story." },
+
+    { type: "p", html: "<b>Question 3. How many shares?</b> Too few and big funds won't bother, because they can't buy enough to matter. Too many and the old owners' slice shrinks badly. For larger companies, 1 to 10% of the market value is typical. LanternCo's deal is 45 ÷ 200 = 22.5%, which is big. Small companies often do need that much." },
+    { type: "p", html: "The two questions are tied together. To raise the same C$45M, LanternCo needs 9M new shares at C$5, 10M at C$4.50, and 12.5M at C$3.60. A deeper discount means more new shares for the same cash." },
+    { type: "why", title: "Why might the shares not land on C$4.90 in real life?", html: "Because the deal is also news. If buyers like the reason, the price can hold at C$5 or rise. If they think \"the managers are selling because the shares are too expensive\", or \"they're running out of cash\", it can fall below C$4.50. C$4.90 is what the arithmetic alone does. Say that in the interview, then add that the reason for the sale can matter more." },
+
+    { type: "quiz", q: ["A company has 20 million shares trading at C$10.", "It sells 5 million new shares at C$8.", "Where should the price settle, before fees?"], options: ["C$8.00", "C$9.00", "C$9.60", "C$10.00"], a: 2, why: "Add up what's there: 20M × 10 + 5M × 8 = C$240M, over 25M shares = C$9.60. C$8 is only the price of the new shares. C$9 is the plain average of 10 and 8, which ignores that there are four times as many old shares as new ones. C$10 would need C$250M, and nobody paid in the missing 10." }
+  ],
+  skeleton: [
+    "Price: (old value + new cash) ÷ all shares = (200 + 45) ÷ 50M = C$4.90.",
+    "Slice: new holders own 10M of 50M, 20%. Old holders drop to 80%.",
+    "Who pays: old holders lose C$4M, new holders gain C$4M. It comes from the discount, not from the smaller slice.",
+    "Equity value and cash both rise by 45. Enterprise value stays at 220.",
+    "Why a discount: big blocks sold at once, and buyers carry the risk. The market's view of the reason can move the price more."
+  ],
+  say: [
+    "Say a company has 40 million shares at 5 dollars, so it's worth 200 million, and it sells 10 million new shares at 4.50. That brings in 45 million. Now 245 million of value is spread over 50 million shares, so the price should settle around 4.90.",
+    "The new holders own 20%. They paid 45 million for something worth 49, and the old holders lose that same 4 million. The loss comes from the discount, not from the smaller slice. At 5 dollars nobody would have lost anything.",
+    "Equity value and cash both go up by 45, so enterprise value doesn't change. Companies accept a discount because they're asking a few big funds to take a large block at once. In practice, the price also reacts to why the company is raising the money."
+  ],
+  followUps: [
+    { ask: "What if the shares sold belonged to an existing owner?", say: "Then it's a secondary sale. The owner gets the cash, not the company. No new shares are created, so nobody else's slice changes and there's no new cash in the company. The other holders don't pay for the discount. The seller does." },
+    { ask: "Does selling shares lower earnings per share?", say: "Usually, at first. The same profit is spread over more shares until the money starts to earn something. In this case the share count goes up 25%, so profit has to grow 25% for earnings per share to get back to where it was." },
+    { ask: "Why not borrow the 45 million instead?", say: "Debt is normally cheaper and doesn't dilute anyone, but the interest has to be paid in bad years too. This company already owes 30 million, so I'd check whether its cash flow could carry 75 before suggesting it." }
+  ],
+  traps: [
+    "Saying the price drops to the offer price. It settles between the two, much closer to the old price when the deal is small.",
+    "Blaming dilution for the loss. The slice shrinks at any price. Money is lost only because the new shares were sold below what they were worth.",
+    "Dividing the new shares by the old ones: 10 ÷ 40 is 25%, but the new holders own 10 ÷ 50 = 20%."
+  ],
+  terms: [
+    { term: "Follow-on offering", def: "A sale of shares by a company that is already listed on a stock exchange." },
+    { term: "Discount to market", def: "How far below the current market price new shares are sold, as a percentage of the market price." },
+    { term: "Dilution", def: "Your slice getting smaller because new shares were created. It costs you money only if those shares were sold for less than they were worth." },
+    { term: "Block", def: "A large number of shares sold in one go, usually to big funds, instead of a little at a time on the exchange." }
+  ],
+  checks: [
+    { label: "Old equity value", expr: "40*5", expect: 200 },
+    { label: "Discount %", expr: "(5-4.5)/5*100", expect: 10 },
+    { label: "Days of trading", expr: "10/0.1", expect: 100 },
+    { label: "New cash", expr: "10*4.5", expect: 45 },
+    { label: "Value after", expr: "200+45", expect: 245 },
+    { label: "Shares after", expr: "40+10", expect: 50 },
+    { label: "Price after", expr: "(40*5+10*4.5)/50", expect: 4.9 },
+    { label: "Value if the price stayed at 5", expr: "50*5", expect: 250 },
+    { label: "Total discount", expr: "10*0.5", expect: 5 },
+    { label: "New holders' slice", expr: "10/50*100", expect: 20 },
+    { label: "Old holders' slice", expr: "40/50*100", expect: 80 },
+    { label: "Old holders after", expr: "40*4.9", expect: 196 },
+    { label: "Old holders' loss", expr: "40*4.9-200", expect: -4 },
+    { label: "New holders after", expr: "10*4.9", expect: 49 },
+    { label: "New holders' gain", expr: "49-45", expect: 4 },
+    { label: "Old holders' part of the discount", expr: "5*0.8", expect: 4 },
+    { label: "New holders' part of the discount", expr: "5*0.2", expect: 1 },
+    { label: "At C$5.00: cash", expr: "10*5", expect: 50 },
+    { label: "At C$5.00: price", expr: "(200+50)/50", expect: 5 },
+    { label: "At C$3.50: cash", expr: "10*3.5", expect: 35 },
+    { label: "At C$3.50: value", expr: "200+35", expect: 235 },
+    { label: "At C$3.50: price", expr: "235/50", expect: 4.7 },
+    { label: "At C$3.50: loss", expr: "40*(5-4.7)", expect: 12 },
+    { label: "Your 10%: share count", expr: "40*0.1", expect: 4 },
+    { label: "Your 10%: cost of new shares", expr: "1*4.5", expect: 4.5 },
+    { label: "Your 10%: before", expr: "4*5+4.5", expect: 24.5 },
+    { label: "Your 10%: after", expr: "5*4.9", expect: 24.5 },
+    { label: "Cash after", expr: "10+45", expect: 55 },
+    { label: "Enterprise value before", expr: "200+30-10", expect: 220 },
+    { label: "Enterprise value after", expr: "245+30-55", expect: 220 },
+    { label: "Multiple at market", expr: "220/20", expect: 11 },
+    { label: "Equity at the offer price", expr: "50*4.5", expect: 225 },
+    { label: "Business at the offer price", expr: "225+30-55", expect: 200 },
+    { label: "Multiple at the offer price", expr: "200/20", expect: 10 },
+    { label: "Deal size %", expr: "45/200*100", expect: 22.5 },
+    { label: "Shares needed at C$5", expr: "45/5", expect: 9 },
+    { label: "Shares needed at C$3.60", expr: "45/3.6", expect: 12.5 },
+    { label: "Quiz value", expr: "20*10+5*8", expect: 240 },
+    { label: "Quiz price", expr: "240/25", expect: 9.6 },
+    { label: "Quiz wrong: plain average", expr: "(10+8)/2", expect: 9 },
+    { label: "Quiz value at C$10", expr: "25*10", expect: 250 },
+    { label: "Share count growth %", expr: "10/40*100", expect: 25 },
+    { label: "Debt if it borrowed", expr: "30+45", expect: 75 }
+  ]
+});
+
+IBP.q({
+  id: "cm-ipo",
+  topic: "cm",
+  tier: 2,
+  order: 622,
+  ask: "Walk me through an IPO.",
+  alsoAsked: ["How is the price of an IPO set?", "Why are IPOs priced at a discount?", "Should this company go public or sell itself?"],
+  testing: "Whether you can explain who does what, where the share price comes from, and who gains and who pays when the shares jump on the first day.",
+  prereq: ["ev-bridge", "val-comps", "vc-pre-post-money"],
+  learn: [
+    { type: "p", html: "An <b>IPO</b> (initial public offering) is the first time a company sells its shares to the public. From that day, anyone can buy or sell them on a stock exchange. People often ask how you value a company \"in an IPO\", as if there were a special method. There isn't. You value it the usual ways: what similar companies trade at, what past buyers paid, what its future cash is worth today." },
+    { type: "p", html: "What an IPO adds is three other questions. <i>How much cash comes in? How much cheaper than full value should the first shares be? And who owns what afterwards?</i> We'll answer them for one made-up company, <b>PaddleCo</b>, which makes canoes. Its owners hold 15 million shares. It has C$5 million in the bank and no debt." },
+
+    { type: "p", html: "<b>Step 1. Why go public at all?</b> PaddleCo needs C$50 million for a second factory. A loan that size would be a heavy fixed bill, so the owners decide to sell new shares instead. A stock exchange listing gives them the widest pool of buyers. It also gives the shares a daily price, which makes the next raise easier and lets the early owners sell one day." },
+    { type: "p", html: "The price of all that: large fees, results that competitors can read, and new co-owners who can sell the moment they're unhappy." },
+
+    { type: "table", caption: "Step 2. Who does what", head: ["Who", "Their job"], rows: [
+      ["PaddleCo's managers and board", "Decide how much to raise, tell the story, approve the price"],
+      ["Investment dealers (the <b>underwriters</b>)", "Advise on value, find the investors, usually buy the shares and resell them"],
+      ["Lawyers and auditors", "Write and check the disclosure document and the accounts"],
+      ["Regulators and the stock exchange", "Review the document and the listing. They don't judge the price"],
+      ["Investors", "Mostly large funds. Say how many shares they want, at what price"]
+    ] },
+    { type: "steps", title: "Step 3. The road to the first trading day, in Canada", steps: [
+      { title: "Pick the dealers", html: "Several dealers pitch for the job, each with a value for PaddleCo. Read those with care: a dealer who wants to be hired has every reason to show a rosy number." },
+      { title: "Write the prospectus", html: "A <b>prospectus</b> is the legal document that tells buyers what they're getting and what could go wrong. The dealers and lawyers check every claim in it. That checking is called <b>due diligence</b>." },
+      { title: "File a first version", html: "The <b>preliminary prospectus</b> goes to the securities regulators, who send back questions. It doesn't have a final price in it yet." },
+      { title: "Go on the road show", html: "While the regulators' questions are being answered, the managers and dealers meet investors for two or three weeks. The dealers write down who wants how many shares, and at what price. That list is the <b>order book</b>." },
+      { title: "Set the price", html: "The company and the dealers agree the price and the number of shares, and the dealers sign the <b>underwriting agreement</b>, their promise to buy the shares." },
+      { title: "Close and trade", html: "The final prospectus, now with the price in it, is filed and cleared. The investors pay, the shares are issued, and trading begins. From start to finish, expect at least three months." }
+    ] },
+
+    { type: "p", html: "<b>Step 4. What should PaddleCo be worth once its shares trade?</b> Start from similar companies that are already listed. Suppose buyers pay 10 times next year's <b>EBITDA</b> for them (roughly the operations' cash profit, before lenders and the tax office take their share). PaddleCo expects C$20 million of EBITDA next year. Both numbers are given here." },
+    { type: "example", title: "Full value: what the shares should be worth when they trade", lines: [
+      { label: "The business itself (<b>enterprise value</b>): 10 times next year's EBITDA", math: "10 × 20", result: "C$200M" },
+      { label: "Cash PaddleCo already has, and no debt", math: "", result: "C$5M" },
+      { label: "New money raised (what the factory plan needs)", math: "", result: "C$50M" },
+      { label: "Dealers' commission, agreed at 6% of the money raised", math: "50 × 6%", result: "C$3M" },
+      { label: "Lawyers, auditors and filing fees (given)", math: "", result: "C$2M" },
+      { label: "New cash that really reaches the bank", math: "50 − 3 − 2", result: "C$45M" },
+      { label: "All the shares together (<b>equity value</b>), new cash included", math: "200 + 5 + 45", result: "C$250M" }
+    ], note: "In Canada the commission is commonly 4 to 7% of the money raised. Very large deals pay a smaller percentage." },
+    { type: "why", title: "Why does the IPO raise the equity value but not the enterprise value?", html: "Because the only thing that changed is the bank balance. Before the IPO the shares were worth 200 + 5 = <span class=\"num\">C$205M</span>. After it, 250. The extra 45 is the new cash. The canoe business earns what it earned the day before, so it's still worth 200, unless the market decides that 10 times was wrong." },
+
+    { type: "p", html: "<b>Step 5. The discount.</b> You'd expect the new investors to pay full value. They don't. They are asked to buy before the shares have ever traded, with no market price to check against and no certainty that anyone will want them next week. For taking that risk they ask for a lower price. This is the <b>IPO discount</b>, and it is usually about 10 to 20%. PaddleCo is little known, so both sides settle at 20%." },
+    { type: "example", title: "From full value to the price of one share", lines: [
+      { label: "Full value, once the shares trade", math: "", result: "C$250M" },
+      { label: "Value the IPO investors pay by, after the 20% discount", math: "250 × 80%", result: "C$200M" },
+      { label: "Take off the new investors' own cash: what the 15M old shares are priced at", math: "200 − 50", result: "C$150M" },
+      { label: "Price of one share: divide by the 15M shares that already exist", math: "150 ÷ 15M", result: "C$10.00" },
+      { label: "New shares PaddleCo must create to raise C$50M", math: "50 ÷ 10", result: "5M" },
+      { label: "All shares after the IPO", math: "15M + 5M", result: "20M" },
+      { label: "Price if the discount disappears once trading starts", math: "250 ÷ 20M", result: "C$12.50" }
+    ], note: "Bankers call the C$200M the value \"at pricing\" and the C$250M the value \"at trading\". One has the discount in it. The other assumes the discount goes away." },
+    { type: "why", title: "Why take the C$50M off before dividing by 15 million?", html: "Because the C$200M already counts the money the new investors are about to bring. That money belongs with their new shares, which don't exist yet. The 15 million old shares stand for everything else. As in any funding round, 200 is the value after the money and 150 the value before it." },
+    { type: "p", html: "<b>Another way to see it</b> is to run the sum backwards from the price. Say you're offered shares at C$10. On its own, that tells you nothing. So multiply: 20 million shares × C$10 = C$200M. Take off the 5 + 45 of cash, and you're paying C$150M for the business, or 150 ÷ 20 = <span class=\"num\">7.5 times</span> its EBITDA. Similar listed companies cost 10 times. Now you can see the discount. No serious investor buys on a share price alone. They want to know which multiple it stands for." },
+
+    { type: "p", html: "<b>Step 6. The order book.</b> So far the price is a theory. The road show tests it. The dealers do the same sums at about 9 and 11 times EBITDA, which gives a <b>price range</b> of C$9 to C$11, and ask investors how much they'd take at each price. Suppose the book for the 5 million shares looks like this." },
+    { type: "table", caption: "How many shares do investors want?", head: ["At this price", "Shares wanted", "Enough for 5M?"], rows: [
+      ["C$11", "3M", "No: 2M left over"],
+      ["C$10", "9M", "Yes, 1.8 times"],
+      ["C$9", "14M", "Yes, 2.8 times"]
+    ], note: "Orders grow as the price falls. At C$10 the deal is \"oversubscribed\": more shares wanted than there are." },
+    { type: "p", html: "PaddleCo wants the highest price that still sells every share. The dealers want more orders than shares, so that investors who got fewer than they asked for go and buy the rest once trading starts. C$10 gives both sides enough, and they sign." },
+    { type: "why", title: "Why would PaddleCo's own bankers want a discount?", html: "Three reasons, and only the first two help PaddleCo. A low enough price makes sure the deal gets done. A price that rises afterwards keeps the new shareholders happy, which matters if PaddleCo sells more shares later. The third reason is their own: once they sign, unsold shares are the dealers' problem, and the funds buying are clients they'll call again next month. So the owners should push back." },
+
+    { type: "bars", caption: "Step 7. Who owns PaddleCo", rows: [
+      { label: "Before the IPO: 15M shares", parts: [{ name: "Old owners", value: 100, show: "100%" }] },
+      { label: "After the IPO: 20M shares", parts: [{ name: "Old owners", value: 75, show: "75%" }, { name: "New investors", value: 25, show: "25%" }] }
+    ], note: "5M ÷ 20M = 25%. Selling 20 to 25% of the company is common, and some companies sell nearer 10%." },
+    { type: "example", title: "What did the IPO cost the old owners?", lines: [
+      { label: "Their shares before the IPO: business 200 plus cash 5", math: "200 + 5", result: "C$205M" },
+      { label: "Their 15M shares once they trade at C$12.50", math: "15M × 12.50", result: "C$187.5M" },
+      { label: "Gone", math: "205 − 187.5", result: "C$17.5M" },
+      { label: "Part that went in fees", math: "3 + 2", result: "C$5M" },
+      { label: "Part that went to the new investors, who paid C$10 for a C$12.50 share", math: "5M × (12.50 − 10)", result: "C$12.5M" }
+    ], note: "That last line is called money left on the table. A first-day jump makes happy headlines, but the old owners paid for it." },
+    { type: "p", html: "<b>Where does the money go?</b> Here every share sold is a new one, so all the cash goes to PaddleCo. 5 of the 50 goes out again in fees. The other 45, plus the 5 it already had, pays for the C$50M factory. The old owners get nothing in their own pockets. If one of them had sold some of their own shares in the IPO, that part of the cash would be theirs (the lesson on primary and secondary shares). And they can't just sell the week after. The dealers normally make them promise not to, usually for 180 days. That promise is a <b>lock-up</b>." },
+
+    { type: "p", html: "<b>Step 8. Would selling the whole company be better?</b> Suppose a larger rival offers 12 times EBITDA for all of PaddleCo. That's 12 × 20 = 240, plus the 5 of cash: <span class=\"num\">C$245M</span>. It can pay more than the stock market does because it gets control and can cut costs that the two companies share." },
+    { type: "table", caption: "The owners' choice", head: ["", "IPO", "Sell it all"], rows: [
+      ["What they have after", "Shares worth C$187.5M", "C$245M in cash"],
+      ["Can they spend it?", "Not yet: locked up", "Yes, at closing"],
+      ["Do they still run it?", "Yes, with 75%", "No"],
+      ["If PaddleCo doubles later", "They gain", "The buyer gains"]
+    ] },
+    { type: "p", html: "So ask one question: <i>do the owners want money for the company, or money out of it?</i> If they believe in the growth and want to keep running it, an IPO fits. If they want to retire, if the company is too small to interest big funds, or if a buyer can save a lot of cost, a sale is usually better. Preparing both at once and taking the better offer is called a <b>dual-track process</b>. A small company that mainly wants the listing has a third road, the reverse takeover, in its own lesson." },
+
+    { type: "quiz", q: ["A company has 20 million shares. In its IPO it sells 5 million new ones at C$8.", "On the first day the shares trade at C$10.", "What slice do the IPO investors own?"], options: ["25%", "20%", "16%"], a: 1, why: "Ownership is shares held over all shares after the deal: 5 ÷ (20 + 5) = 20%. 25% is 5 ÷ 20, which forgets that the new shares are part of the total. 16% is the C$40M they paid over the C$250M trading value. That mixes two prices: they bought at C$8, so compare 40 with 25M × 8 = 200, which is 20% again." }
+  ],
+  skeleton: [
+    "Why: raise cash without debt, get a daily price for the shares. Cost: fees, disclosure, outside owners.",
+    "Steps: hire dealers, file a preliminary prospectus, road show and order book, price, final prospectus, trade.",
+    "Price: value it the usual way, add the new cash, take off a 10 to 20% discount, take off the money raised, divide by the old shares.",
+    "After: equity value rises by the new cash, enterprise value doesn't. New investors own new shares ÷ all shares.",
+    "Sell instead if the owners want cash out or a buyer pays more for control."
+  ],
+  say: [
+    "An IPO is a company's first sale of shares to the public. It hires dealers, files a preliminary prospectus, and while the regulators review it, management meets investors and the dealers build an order book. Then they agree a price, file the final prospectus and the shares start trading.",
+    "You don't value the company in a special way. Say comparables put the shares at 250 million, including the new cash. IPO investors want maybe 10 to 20% off, because there's no market price yet. At 20% off that's 200. Take off the 50 million being raised, divide by the 15 million existing shares, and you get 10 dollars.",
+    "Enterprise value doesn't change; equity value rises by the cash raised. The old owners go from 100 to 75%, and they bear the discount. If they'd rather cash out, or a buyer will pay for control, I'd look at a sale."
+  ],
+  followUps: [
+    { ask: "The shares jump 25% on the first day. Was it a good IPO?", say: "Good for the new investors, not so good for the old owners. The company sold at 10 what the market values at 12.50, so on 5 million shares it left 12.5 million on the table. A small rise is healthy, because it keeps the new shareholders on side. A big one says the price was too low." },
+    { ask: "Is an IPO different from a reverse takeover?", say: "Yes. In an IPO the company sells new shares to the public and lists. In a reverse takeover it merges into a company that's already listed, and its owners end up in control. That can be quicker, but it raises no money by itself." },
+    { ask: "What if the road show goes badly?", say: "The company can lower the price, sell fewer shares, or pull the deal and wait. That's the main risk of an IPO: you do months of work and pay much of the cost before you know the price." }
+  ],
+  traps: [
+    "Dividing the value after the discount by the old shares without first taking off the money being raised.",
+    "Saying the IPO made the business more valuable. Cash went up, so equity value went up. Enterprise value didn't.",
+    "Calling the first-day jump a free gain. The owners from before the IPO paid for it."
+  ],
+  terms: [
+    { term: "IPO", def: "Initial public offering: the first time a company sells its shares to the public and lists them on a stock exchange." },
+    { term: "Underwriter", def: "An investment dealer that agrees to buy the shares in an offering and resell them, so unsold shares are its problem." },
+    { term: "Preliminary prospectus", def: "The first version of the disclosure document, filed with the regulators and shown to investors before the final price is set." },
+    { term: "Road show", def: "Two or three weeks of meetings where a company's managers and dealers present to possible investors." },
+    { term: "Order book", def: "The dealers' list of who wants how many shares, and at what price. It is used to set the final price." },
+    { term: "IPO discount", def: "How far below its expected trading value a share is sold in an IPO, usually 10 to 20%, to pay investors for buying before there is a market price." },
+    { term: "Money left on the table", def: "The gap between the IPO price and the first trading price, times the shares sold. The old owners gave it to the new ones." },
+    { term: "Lock-up", def: "A promise by the existing owners not to sell their shares for a set time after the IPO, usually 180 days." },
+    { term: "Dual-track process", def: "Preparing an IPO and a sale of the company at the same time, then taking the better one." }
+  ],
+  checks: [
+    { label: "Enterprise value", expr: "10*20", expect: 200 },
+    { label: "Commission", expr: "50*0.06", expect: 3 },
+    { label: "Net cash to the company", expr: "50-3-2", expect: 45 },
+    { label: "Cash for the factory", expr: "45+5", expect: 50 },
+    { label: "Equity value at trading", expr: "200+5+45", expect: 250 },
+    { label: "Equity value before the IPO", expr: "200+5", expect: 205 },
+    { label: "Equity value at pricing", expr: "250*0.8", expect: 200 },
+    { label: "Old shares priced at", expr: "200-50", expect: 150 },
+    { label: "IPO price", expr: "150/15", expect: 10 },
+    { label: "New shares", expr: "50/10", expect: 5 },
+    { label: "Shares after", expr: "15+5", expect: 20 },
+    { label: "Trading price", expr: "250/20", expect: 12.5 },
+    { label: "EV the IPO investors pay", expr: "20*10-5-45", expect: 150 },
+    { label: "Multiple the IPO investors pay", expr: "150/20", expect: 7.5 },
+    { label: "Price at about 9x", expr: "((9.0625*20+50)*0.8-50)/15", expect: 9 },
+    { label: "Price at about 11x", expr: "((10.9375*20+50)*0.8-50)/15", expect: 11 },
+    { label: "Left over at C$11", expr: "5-3", expect: 2 },
+    { label: "Cover at C$10", expr: "9/5", expect: 1.8 },
+    { label: "Cover at C$9", expr: "14/5", expect: 2.8 },
+    { label: "New investors' slice", expr: "5/20*100", expect: 25 },
+    { label: "Old owners' slice", expr: "15/20*100", expect: 75 },
+    { label: "Old owners after", expr: "15*12.5", expect: 187.5 },
+    { label: "Old owners' cost", expr: "205-187.5", expect: 17.5 },
+    { label: "Fees", expr: "3+2", expect: 5 },
+    { label: "Left on the table", expr: "5*(12.5-10)", expect: 12.5 },
+    { label: "Cost adds up", expr: "5+12.5", expect: 17.5 },
+    { label: "First-day jump %", expr: "(12.5/10-1)*100", expect: 25 },
+    { label: "Sale value of the business", expr: "12*20", expect: 240 },
+    { label: "Sale value of the shares", expr: "240+5", expect: 245 },
+    { label: "Quiz slice", expr: "5/25*100", expect: 20 },
+    { label: "Quiz wrong: old shares only", expr: "5/20*100", expect: 25 },
+    { label: "Quiz money paid", expr: "5*8", expect: 40 },
+    { label: "Quiz trading value", expr: "25*10", expect: 250 },
+    { label: "Quiz wrong: trading value", expr: "40/250*100", expect: 16 },
+    { label: "Quiz pricing value", expr: "25*8", expect: 200 },
+    { label: "Quiz slice by value", expr: "40/200*100", expect: 20 }
+  ]
+});
+
+IBP.q({
+  id: "cm-primary-secondary",
+  topic: "cm",
+  tier: 2,
+  order: 635,
+  ask: "Who gets the money, the company or the sellers?",
+  alsoAsked: ["What is the difference between primary and secondary shares?", "What is an over-allotment option, or greenshoe, and what is it for?"],
+  testing: "Whether you can follow the cash and the share count through an offering, and explain the over-allotment option as a fix for a real problem.",
+  prereq: ["cm-ipo", "cm-bought-vs-agency"],
+  learn: [
+    { type: "p", html: "When you read that a company \"raised C$60 million\", stop and ask one thing: <i>who handed over the shares?</i> Whoever hands over the shares gets the cash. If the company creates new shares and sells them, the money is the company's. If an owner sells shares they already hold, the money is theirs, and the company sees none of it." },
+    { type: "p", html: "Take <b>PaddleCo</b>, a made-up canoe maker about to sell shares to the public for the first time (an <b>IPO</b>). It has 15 million shares: the founders hold 12 million and an early investor holds 3 million. PaddleCo needs C$50 million for a factory. The price agreed with the new investors is C$10 a share, so it must create 50 ÷ 10 = 5 million new shares. In the IPO lesson that was the whole deal. Here is one change: the early investor put money in years ago, wants some of it back, and asks to sell 1 million of their own shares at the same time. PaddleCo agrees." },
+    { type: "table", caption: "One deal, two kinds of shares", head: ["", "Primary shares", "Secondary shares"], rows: [
+      ["What they are", "New shares, created for the deal", "Old shares an owner already held"],
+      ["In this deal", "5M", "1M"],
+      ["Who gets the cash", "PaddleCo: 5M × 10 = C$50M", "The early investor: 1M × 10 = C$10M"],
+      ["Total share count", "Goes up", "Doesn't move"]
+    ], note: "Before fees. The buyers can't tell the two apart: they get the same shares at the same price." },
+    { type: "example", title: "Count the shares, and be careful which ones you add", lines: [
+      { label: "Shares sold in the whole deal: 5M new + 1M old", math: "5M + 1M", result: "6M" },
+      { label: "Size of the deal, the number in the headline", math: "6M × 10", result: "C$60M" },
+      { label: "Cash that reaches PaddleCo: the new shares only", math: "5M × 10", result: "C$50M" },
+      { label: "Shares that exist afterwards: add the new shares only", math: "15M + 5M", result: "20M" },
+      { label: "Slice the new investors own: every share they bought", math: "6M ÷ 20M", result: "30%" }
+    ], note: "The usual slip is to add all 6M and get 21M. The 1M old shares were already in the 15M." },
+    { type: "bars", caption: "Who owns PaddleCo", rows: [
+      { label: "Before: 15M shares", parts: [{ name: "Founders", value: 80, show: "80%" }, { name: "Early investor", value: 20, show: "20%" }] },
+      { label: "After: 20M shares", parts: [{ name: "Founders", value: 60, show: "60%" }, { name: "Early investor", value: 10, show: "10%" }, { name: "New investors", value: 30, show: "30%" }] }
+    ], note: "The founders still hold 12M shares: 12 ÷ 20 = 60%. The early investor kept 2M: 2 ÷ 20 = 10%." },
+    { type: "why", title: "Why did the founders drop from 80% to 60%?", html: "Only because of the 5 million new shares. Try the deal without the early investor's sale: the founders still have 12M out of 20M, which is 60%. A secondary sale just moves shares from one pocket to another. It brings the company no cash and dilutes nobody." },
+    { type: "why", title: "Why do the new investors care who is selling?", html: "Because the two sales say different things. Primary money goes to work: here it builds a factory they'll own a piece of. Secondary money leaves with the seller, so buyers ask, <i>if this company has such a future, why is someone who knows it well getting out?</i><br><br>Often the answer is innocent. An early fund has to give its own investors their money back, or an owner holds a block far too big to sell bit by bit on the exchange. But if most of an offering is secondary, expect the question." },
+
+    { type: "p", html: "<b>Now the over-allotment option.</b> Forget its name and start with the problem. The dealers have placed 6 million shares at C$10. On the first few days, some buyers sell again quickly. If more people sell than buy, the price slips under C$10, new shareholders get nervous, and more of them sell. Somebody should be standing there buying. The natural candidates are the dealers. But if they buy shares they have no use for, they're stuck with them." },
+    { type: "p", html: "The way out is to <b>sell more shares than there are</b>. If the dealers start out owing shares, they'll need to buy some anyway. Here is how that works, one move at a time." },
+    { type: "steps", title: "The over-allotment, move by move", steps: [
+      { title: "Sell 15% too many", html: "There are 6M shares in the deal, but the dealers sell 6.9M. The extra is 15% × 6M = 0.9M. Canadian rules cap the option at 15% of the deal, and dealers usually ask for all of it. Selling the extra shares is the <b>over-allotment</b>." },
+      { title: "Borrow the missing shares", html: "The buyers of all 6.9M expect their shares at closing. So the dealers borrow 0.9M from a large holder, and promise to return them. They've collected 0.9M × 10 = <b>C$9M</b> for those shares, and they owe 0.9M shares back. Owing shares like this is called being <b>short</b>." },
+      { title: "If the price falls to C$9: buy in the market", html: "The dealers buy 0.9M shares on the exchange, which costs 0.9M × 9 = C$8.1M. They return them and are 9 − 8.1 = C$0.9M ahead. More importantly, their buying was the support the price needed." },
+      { title: "If the price rises to C$12: a problem", html: "No support is needed, but the dealers still owe 0.9M shares. On the exchange those now cost 0.9M × 12 = C$10.8M. They collected only 9, so they'd lose C$1.8M for doing the company a favour. No dealer would oversell on those terms." },
+      { title: "The option solves it", html: "So before the deal, PaddleCo gives the dealers a right: <i>you may buy up to 0.9M extra shares from us at C$10.</i> That right is the <b>over-allotment option</b>. They pay PaddleCo C$9M, exactly what they collected, get 0.9M new shares, and return what they borrowed. No loss." }
+    ] },
+    { type: "table", caption: "Three endings (C$ millions, before fees)", head: ["Price afterwards", "Dealers buy the 0.9M from", "Dealers' result", "Extra cash for PaddleCo"], rows: [
+      ["Falls to C$9", "The market", "9 − 8.1 = +0.9", "0"],
+      ["Stays at C$10", "Either one", "9 − 9 = 0", "0 or 9"],
+      ["Rises to C$12", "PaddleCo", "9 − 9 = 0", "9"]
+    ], note: "So the option is used when the price is up, and left unused when it's down." },
+    { type: "p", html: "<b>Another way to see it</b>, from the company's side: it's a way to sell more when demand is strong. You planned to sell 100 shares, buyers want more, and you can sell 115. If demand is weak, you sell the 100 you planned. Both descriptions are true. The first explains why the dealers want it. The second explains what it does for the company." },
+    { type: "why", title: "Why would PaddleCo agree to this?", html: "It gets a buyer for its shares in the shaky first days, and C$9M more if things go well. The cost: when the price is C$12, it is selling 0.9M shares at C$10, which gives away 0.9M × 2 = <span class=\"num\">C$1.8M</span> of value. That is the C$1.8M the dealers didn't lose. PaddleCo's owners carry it instead." },
+    { type: "example", title: "If the option is used in full, all with new shares", lines: [
+      { label: "Shares that exist: the 20M plus the 0.9M extra", math: "20M + 0.9M", result: "20.9M" },
+      { label: "Cash for PaddleCo", math: "50 + 9", result: "C$59M" },
+      { label: "Cash for the early investor: no change", math: "", result: "C$10M" },
+      { label: "New investors' slice", math: "6.9M ÷ 20.9M", result: "33.0%" }
+    ], note: "The extra shares can also come from a selling owner, or from both. Then only the new ones among them add to the share count and to the company's cash." },
+    { type: "p", html: "<b>The rules in Canada.</b> In a prospectus offering, the option can cover at most 15% of the deal, can be used only to fill shares that were really oversold, and must end within 60 days of closing. Many deals set 30. Bankers often call it the <b>greenshoe</b>, after the shoe company whose offering first used one." },
+
+    { type: "quiz", q: ["A listed company has 36 million shares.", "It announces a C$60 million offering at C$10: 4 million new shares, and 2 million sold by its founder.", "What does the company receive, and how many shares exist afterwards?"], options: ["C$60M, and 42M shares", "C$40M, and 42M shares", "C$40M, and 40M shares"], a: 2, why: "Only primary shares bring the company cash (4M × 10 = C$40M) and only primary shares add to the count (36 + 4 = 40M). The founder's 2M are secondary: the C$20M is the founder's, and those shares were already in the 36M. The first option treats the whole headline as company money. The second gets the cash right but counts the founder's shares twice." }
+  ],
+  skeleton: [
+    "Ask who hands over the shares: they get the cash.",
+    "Primary: new shares, cash to the company, share count up, others diluted.",
+    "Secondary: an owner's old shares, cash to that owner, share count unchanged.",
+    "Over-allotment: dealers sell up to 15% extra, so they owe shares.",
+    "Price falls: they buy in the market, which supports it. Price rises: they use the option and buy from the company at the offer price."
+  ],
+  say: [
+    "It depends on whose shares are being sold. Primary shares are new: the company gets the cash, the share count goes up and the existing owners are diluted. Secondary shares already belong to someone, so that owner gets the cash and the share count doesn't change. Many deals mix the two, so I'd never read the headline size as money raised by the company.",
+    "The over-allotment option sits on top. The dealers sell up to 15% more shares than the deal has, so they start out owing shares. If the price falls, they buy those shares in the market, which supports the price. If it rises, buying in the market would lose them money, so they use the option and buy new shares from the company at the offer price. The company then raises up to 15% more."
+  ],
+  followUps: [
+    { ask: "The dealers use the over-allotment option in full. What does that tell you?", say: "That the shares traded at or above the offer price. If they'd traded below it, the dealers would have bought more cheaply in the market and let the option run out." },
+    { ask: "Does a secondary sale change the company's enterprise value?", say: "No, and it doesn't change equity value either. The company gets no cash and issues no shares. One owner swaps shares for cash with another." },
+    { ask: "Isn't every trade on the exchange a secondary sale?", say: "In a sense, yes. The secondary market is where investors trade existing shares with each other, and the company gets nothing from it. A secondary offering is the same idea in one large, organized sale. Some people also say \"secondary\" for any offering after the IPO, so I'd check which one they mean." }
+  ],
+  traps: [
+    "Treating the headline size as the company's cash. Only the primary part is.",
+    "Adding secondary shares to the share count. They were already in it.",
+    "Saying the dealers use the over-allotment option to support a falling price. They support it by buying in the market. The option is for when the price rises."
+  ],
+  terms: [
+    { term: "Primary shares", def: "New shares a company creates and sells. The company gets the cash, and the share count goes up." },
+    { term: "Secondary shares", def: "Existing shares sold by an owner. The owner gets the cash, and the share count doesn't change." },
+    { term: "Over-allotment", def: "The dealers selling more shares than the deal contains, so that they start out owing some." },
+    { term: "Over-allotment option", def: "The underwriters' right to buy up to 15% more securities from the issuer, or from a selling owner, at the offer price to cover the shares they oversold. In a Canadian prospectus offering it lasts at most 60 days after closing. Also called the greenshoe." },
+    { term: "Short", def: "Owing shares you've sold but don't have, so you must buy them later. You gain if the price falls and lose if it rises." }
+  ],
+  checks: [
+    { label: "New shares for the factory", expr: "50/10", expect: 5 },
+    { label: "Early investor's cash", expr: "1*10", expect: 10 },
+    { label: "Shares sold", expr: "5+1", expect: 6 },
+    { label: "Deal size", expr: "6*10", expect: 60 },
+    { label: "Shares after", expr: "15+5", expect: 20 },
+    { label: "Wrong count", expr: "15+6", expect: 21 },
+    { label: "New investors' slice", expr: "6/20*100", expect: 30 },
+    { label: "Founders before", expr: "12/15*100", expect: 80 },
+    { label: "Early investor before", expr: "3/15*100", expect: 20 },
+    { label: "Founders after", expr: "12/20*100", expect: 60 },
+    { label: "Early investor's shares left", expr: "3-1", expect: 2 },
+    { label: "Early investor after", expr: "2/20*100", expect: 10 },
+    { label: "Extra shares", expr: "0.15*6", expect: 0.9 },
+    { label: "Shares sold by the dealers", expr: "6+0.9", expect: 6.9 },
+    { label: "Collected for the extra shares", expr: "0.9*10", expect: 9 },
+    { label: "Cost at C$9", expr: "0.9*9", expect: 8.1 },
+    { label: "Gain at C$9", expr: "9-8.1", expect: 0.9 },
+    { label: "Cost at C$12", expr: "0.9*12", expect: 10.8 },
+    { label: "Loss at C$12 without the option", expr: "10.8-9", expect: 1.8 },
+    { label: "Value given up by PaddleCo", expr: "0.9*(12-10)", expect: 1.8 },
+    { label: "Shares with the option used", expr: "20+0.9", expect: 20.9 },
+    { label: "PaddleCo cash with the option used", expr: "50+9", expect: 59 },
+    { label: "New investors with the option used", expr: "6.9/20.9*100", expect: 33.0, tol: 0.05 },
+    { label: "100 plus 15%", expr: "100*1.15", expect: 115 },
+    { label: "Quiz: company cash", expr: "4*10", expect: 40 },
+    { label: "Quiz: founder's cash", expr: "2*10", expect: 20 },
+    { label: "Quiz: deal size", expr: "6*10", expect: 60 },
+    { label: "Quiz: shares after", expr: "36+4", expect: 40 },
+    { label: "Quiz: wrong count", expr: "36+6", expect: 42 }
   ]
 });
 // FILE-COMPLETE

@@ -136,70 +136,137 @@ IBP.q({
   alsoAsked: [
     "Does borrowing money change enterprise value?",
     "What happens to equity value and enterprise value if a company pays a $100 dividend?",
-    "What if the company spends the $100 on equipment?"
+    "A company borrows and buys a factory. What changes?"
   ],
-  testing: "Whether you can run the bridge through a financing event and explain that enterprise value measures the operations, which idle cash doesn't change.",
+  testing: "Whether you can say, for any event, if the owners' claim changed, if the business changed, and by how much, and back it up with the bridge.",
   prereq: ["ev-bridge"],
   learn: [
-    { type: "example", title: "Case 1: borrow $100 and keep it as cash", lines: [
-      { label: "Equity value", math: "shareholders gain 100 cash but owe 100 more", result: "+0" },
-      { label: "Debt", math: "added in the bridge", result: "+100" },
-      { label: "Cash", math: "subtracted in the bridge", result: "+100" },
-      { label: "Enterprise value", math: "0 + 100 − 100", result: "+0" }
-    ], note: "Northfield borrowing C$20M: debt 50 + 20 = 70 and cash 40 + 20 = 60, so 300 + 70 − 60 = 310, unchanged.", refs: ["nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev"], hi: ["nf.mk.debt", "nf.mk.cash"] },
-    { type: "example", title: "Case 2: sell $100 of new shares at the market price", lines: [
-      { label: "Equity value", math: "more shares at the same price", result: "+100" },
-      { label: "Debt", math: "unchanged", result: "+0" },
-      { label: "Cash", math: "subtracted in the bridge", result: "+100" },
-      { label: "Enterprise value", math: "100 + 0 − 100", result: "+0" }
-    ], note: "Northfield selling 2M shares at C$15 raises C$30M, so cash goes from 40 to 70: equity value 22 × 15 = 330; 330 + 50 − 70 = 310, unchanged.", refs: ["nf.mk.price", "nf.mk.shares", "nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev"], hi: ["nf.mk.eqv", "nf.mk.cash"] },
-    { type: "why", title: "Why doesn't enterprise value move?", html: "Enterprise value measures the operating business: what the operations can earn. Cash sitting in the bank doesn't change that. Raising money only changes <b>who</b> has a claim (lenders or new shareholders) and how much spare cash there is, and the new claim is exactly offset by the new cash. Interviews assume the market price doesn't react; in reality tax savings on interest or extra risk can move it a little." },
-    { type: "tool", id: "evbridge", preset: "borrow", caption: "Northfield borrows and keeps the cash: debt and cash rise together, enterprise value stays put." },
-    { type: "tool", id: "evbridge", preset: "raise", caption: "Northfield sells new shares: equity value and cash rise together, enterprise value stays put." },
-    { type: "steps", title: "The variations interviewers chain on", steps: [
-      { title: "Pay a $100 dividend", html: "Cash of 100 leaves the company, so equity value falls 100 and cash falls 100. Enterprise value change: −100 + 0 − (−100) = 0. A share buyback (the company buying its own shares back) works the same way." },
-      { title: "Repay $100 of debt with cash", html: "Debt −100 and cash −100: enterprise value unchanged, equity value unchanged." },
-      { title: "Spend the $100 on equipment", html: "Cash −100, so enterprise value <b>rises</b> 100: the cash has become part of the operations. Equity value is unchanged at the moment of purchase, because one asset was swapped for another." }
+    { type: "p", html: "Start with what Northfield looks like today, in C$ millions. The market prices one share at C$15 and there are 20 million shares, so all the shares together cost 15 × 20 = <span class=\"num\">300</span>. That is <b>equity value</b>: what the owners' part is worth. Northfield also owes its lenders 50. So owners and lenders together have a claim worth 300 + 50 = <span class=\"num\">350</span>.<br><br>A claim on what? Northfield has 40 in the bank. The other 350 − 40 = <span class=\"num\">310</span> has to be the business itself. That is <b>enterprise value</b>.", lines: ["nf.mk.price", "nf.mk.shares", "nf.mk.debt", "nf.mk.cash"], hi: ["nf.mk.debt", "nf.mk.cash"] },
+    { type: "bars", caption: "Northfield today: two ways to split the same 350", rows: [
+      { label: "What there is", parts: [{ name: "The business", value: 310, show: "310" }, { name: "Cash", value: 40, show: "40" }] },
+      { label: "Who has a claim on it", parts: [{ name: "Owners", value: 300, show: "300" }, { name: "Lenders", value: 50, show: "50" }] }
+    ], note: "The <b>bridge</b> is this picture written as a sum: 300 + 50 − 40 = 310. Add up everyone's claim, take out the cash, and the business is what's left." },
+
+    { type: "p", html: "Now something happens: the company borrows, sells shares, pays a dividend, buys a machine. Which of the two values moves, and by how much? People try to memorize ten cases. You need <b>two questions, not ten cases</b>." },
+    { type: "p", html: "<b>Question 1. Did the owners' claim change?</b> The owners' claim is what the company has, minus what it owes. If it changed, <b>equity value</b> moves by that amount." },
+    { type: "p", html: "<b>Question 2. Did the business itself change?</b> The business is what the company uses to operate: machines, inventory, unpaid customer bills, less what it owes suppliers. Cash and loans don't count. They only pay for the business. If the business changed, <b>enterprise value</b> moves by that amount." },
+    { type: "why", title: "Why isn't cash part of the business?", html: "Ask what would happen if it were gone tomorrow. Take away a machine and Northfield makes fewer products. Take away the 40 sitting in the bank and it makes and delivers exactly as many as before. So spare cash sits <i>beside</i> the business, not inside it. Someone who buys the whole company gets that cash and can spend it on day one.<br><br>The same goes for <b>financial investments</b>, such as government bonds a company buys to park its cash. (Strictly, a company needs a little cash to run day to day. Interviewers ignore that, so treat all of it as spare.)" },
+    { type: "why", title: "Why can we work this out at all, if the market sets the share price?", html: "Because of an assumption nobody says out loud: <b>the share price doesn't react to the news</b>. In real life investors might hear about a big loan, get nervous and sell. Interview questions leave that out. A loan or a share sale leaves the price at C$15, and a machine is worth what it cost. Say so in your answer." },
+
+    { type: "p", html: "<b>Event 1. Northfield borrows 100 and keeps the cash.</b><br><b>Owners' claim?</b> The company has 100 more in the bank, and it owes 100 more. The two cancel. No change.<br><b>The business?</b> Same machines, same inventory, same customers. No change.<br><br>So both values stay put. The usual mistake is to stop halfway: \"debt is added in the bridge, so enterprise value goes up 100\". But the borrowed money didn't vanish. It's in the bank, and cash is subtracted." },
+    { type: "example", title: "Event 1 checked with the bridge", lines: [
+      { label: "Equity value: same price, same number of shares", math: "15 × 20", result: "300" },
+      { label: "Plus debt: the old 50 and the new 100", math: "50 + 100", result: "150" },
+      { label: "Less cash: the old 40 and the borrowed 100", math: "40 + 100", result: "140" },
+      { label: "Enterprise value", math: "300 + 150 − 140", result: "310, no change" }
     ] },
-    { type: "quiz", q: "Northfield borrows C$20M and keeps it in the bank. What happens to enterprise value?", options: ["Up 20", "Down 20", "No change"], a: 2, why: "Debt +20 is added and cash +20 is subtracted, so they cancel. Funding changed; the business didn't." }
+
+    { type: "p", html: "<b>Event 2. Instead of borrowing, Northfield sells 100 of new shares.</b> At C$15 each, that means creating 100 ÷ 15 = 6.67 million new shares.<br><b>Owners' claim?</b> The company has 100 more in the bank and owes nobody anything extra for it. Up 100.<br><b>The business?</b> Same machines, same customers. No change." , lines: ["nf.mk.price", "nf.mk.eqv", "nf.mk.ev"], hi: ["nf.mk.eqv"] },
+    { type: "example", title: "Event 2 checked with the bridge", lines: [
+      { label: "Shares now: the old 20M and the new 6.67M", math: "20 + 6.67", result: "26.67M" },
+      { label: "Equity value: more shares at the same price", math: "15 × 26.67", result: "400" },
+      { label: "Plus debt: untouched", math: "", result: "50" },
+      { label: "Less cash: the old 40 and the 100 raised", math: "40 + 100", result: "140" },
+      { label: "Enterprise value", math: "400 + 50 − 140", result: "310, no change" }
+    ] },
+    { type: "why", title: "Why does equity value go up if no owner got richer?", html: "Because there are more owners. The new ones paid 100 and hold shares worth 100. The old ones still hold 20 million shares at C$15, worth 300. Equity value counts all of them together: 300 + 100 = <span class=\"num\">400</span>.", noStrip: "restates its figures" },
+    { type: "p", html: "<b>Another way to see it.</b> Look at what the bridge did both times. When a company raises money, two numbers move together: somebody's claim goes up (debt or equity, which are added) and the cash goes up (which is subtracted). The cash cancels the claim, whoever the money came from. That's why raising money never moves enterprise value by itself." },
+
+    { type: "p", html: "<b>Events 3 and 4 need 100 to spend</b>, and Northfield has only 40. So start both from where event 1 left it: debt 150, cash 140, equity value 300, enterprise value 310.", noStrip: "restates its figures" },
+    { type: "p", html: "<b>Event 3. It pays a 100 dividend.</b> A <b>dividend</b> is cash the company hands to its owners.<br><b>Owners' claim?</b> The company has 100 less and still owes the same. Down 100.<br><b>The business?</b> No change.<br><br>Check: 200 + 150 − 40 = <span class=\"num\">310</span>. Here the share price does move: 200 ÷ 20 million shares is C$10, down from C$15. The missing C$5 a share is in the owners' pockets, so they aren't poorer. It just isn't in the company any more.", noStrip: "starts from event 1, restated just above" },
+    { type: "p", html: "<b>Event 4. It spends the 100 on a machine instead.</b><br><b>Owners' claim?</b> 100 less cash, 100 more machine. No change.<br><b>The business?</b> It has a machine it didn't have before. Up 100.<br><br>Check: 300 + 150 − 40 = <span class=\"num\">410</span>. Nobody made a profit here. The 100 moved out of the pile that doesn't count as the business and into the pile that does.", noStrip: "starts from event 1, restated just above" },
+    { type: "table", caption: "The four events, from the two questions", head: ["Event", "Equity value", "Enterprise value", "What happened"], rows: [
+      ["Borrow 100, keep the cash", "0", "0", "Has 100 more, owes 100 more"],
+      ["Sell 100 of new shares", "+100", "0", "Has 100 more, owes nothing more"],
+      ["Pay a 100 dividend", "−100", "0", "Cash went to the owners"],
+      ["Buy a 100 machine with cash", "0", "+100", "Cash became part of the business"]
+    ], note: "They run backwards too. Repaying 100 of debt is 0 and 0. Buying back 100 of its own shares is −100 and 0, the same as a dividend." },
+
+    { type: "p", html: "<b>Another way to see it: a house.</b> A house costs C$800,000. You can pay for it with any mix of your own money and a mortgage. Your own money in the house is like equity value. The house itself is like enterprise value." },
+    { type: "table", caption: "One house, three ways to pay for it", head: ["", "Your money", "Mortgage", "The house"], rows: [
+      ["Big mortgage", "C$200,000", "C$600,000", "C$800,000"],
+      ["Half and half", "C$400,000", "C$400,000", "C$800,000"],
+      ["No mortgage", "C$800,000", "0", "C$800,000"]
+    ], note: "To you, the number keeps changing. To anyone who wants to buy the house from you, it's C$800,000 every time." },
+
+    { type: "p", html: "<b>Now a harder one: two things at once.</b> Go back to Northfield as it is today. It borrows 60, spends 40 of it on a machine and keeps 20 in the bank.<br><b>Owners' claim?</b> It has a machine worth 40 and 20 of cash, so 60 more. It owes 60 more. No change: equity value stays at 300.<br><b>The business?</b> Only the machine counts. Up 40: enterprise value goes from 310 to <span class=\"num\">350</span>.", lines: ["nf.mk.eqv", "nf.mk.debt", "nf.mk.cash", "nf.mk.ev"], hi: ["nf.mk.ev"] },
+    { type: "example", title: "The harder one checked with the bridge", lines: [
+      { label: "Equity value: same price, same shares", math: "15 × 20", result: "300" },
+      { label: "Plus debt: the old 50 and the new 60", math: "50 + 60", result: "110" },
+      { label: "Less cash: the old 40 and the 20 it kept", math: "40 + 20", result: "60" },
+      { label: "Enterprise value", math: "300 + 110 − 60", result: "350, up 40" }
+    ] },
+    { type: "p", html: "<b>Some changes undo themselves.</b> Starting again from today, Northfield buys 20 of inventory with cash. The owners' claim hasn't changed, but the business has 20 more in it: enterprise value 330. Then it sells that inventory for 32 in cash. The inventory is gone, so enterprise value drops back to 310. The owners keep the gain: 32 − 20 = 12 of profit, less 3 of tax at 25%, is 9. Equity value 309.<br><br>That makes sense. Buying goods and selling them is an ordinary week, and it doesn't make the business itself worth more. An unpaid customer bill behaves the same way: it's part of the business until the customer pays, then it turns into cash and drops out.", lines: ["nf.mk.eqv", "nf.mk.cash", "nf.mk.ev", "nf.mk.tax"], hi: ["nf.mk.ev"] },
+
+    { type: "quiz", q: ["A company sells 80 of new shares and borrows 50.", "It spends 90 on a warehouse and puts the other 40 into government bonds.", "By how much does each value move?"], options: ["Equity value +130, enterprise value +130", "Equity value +80, enterprise value +130", "Equity value +80, enterprise value +90"], a: 2, why: "Owners' claim: it has 130 more and owes 50 more, so equity value is up 80. The business: only the warehouse counts, so enterprise value is up 90. The bonds are parked cash. (+130 for equity value forgets that the 50 has to be paid back. +130 for enterprise value counts the bonds as part of the business.)", noStrip: "its own made-up company" },
+    { type: "tool", id: "evbridge", preset: "borrow", caption: "Try other amounts. Northfield borrows 20 and keeps it: debt and cash rise together, enterprise value stays put. Then tap the share issue." }
   ],
   skeleton: [
-    "Rule: cash that just sits on the balance sheet doesn't change enterprise value.",
-    "Debt: debt +100, cash +100, they cancel; equity value unchanged too.",
-    "Shares: equity value +100, cash +100, they cancel.",
-    "Why: EV measures the operations; raising money only changes who has a claim.",
-    "EV moves only when the cash is spent on something operating."
+    "Two questions. Did the owners' claim change? That moves equity value. Did the business itself change? That moves enterprise value.",
+    "Borrow 100 and keep it: has 100 more, owes 100 more. 0 and 0.",
+    "Sell 100 of shares: has 100 more, owes nothing more. +100 and 0.",
+    "In the bridge, the new cash cancels the new debt or equity.",
+    "Enterprise value moves only when the cash goes into the business, such as a machine."
   ],
   say: [
-    "In both cases, as long as the money just sits on the balance sheet as cash, enterprise value doesn't change.",
-    "If the company borrows $100, debt goes up 100 and cash goes up 100, and since the bridge adds debt and subtracts cash, they cancel. Equity value doesn't change either: shareholders have 100 more cash but owe 100 more. If it issues $100 of shares, equity value goes up 100, because there are more shares at the same price, but cash also goes up 100, so enterprise value is flat again.",
-    "The reason underneath is that enterprise value measures the operating business, and putting cash in the bank doesn't change what the operations can earn. It only changes who has a claim on them. Enterprise value would change once the cash is spent on something operating, like equipment."
+    "Enterprise value doesn't change in either case, as long as the money just sits in the bank. I'd ask two questions.",
+    "First, did the owners' claim change? If the company borrows 100, it has 100 more cash but owes 100 more, so equity value doesn't move. If it issues 100 of shares, it has the cash and owes nothing extra, so equity value goes up 100.",
+    "Second, did the business itself change? In both cases no: same machines, same customers. So enterprise value is flat. You can see it in the bridge too, because the new cash we subtract cancels the new debt or equity we add.",
+    "That assumes the share price doesn't react to the news. Enterprise value would move once the cash is spent on something the business uses. If it buys a factory for 100, enterprise value goes up 100."
   ],
   followUps: [
-    { ask: "What if it pays a $100 dividend?", say: "Cash falls 100 and goes to shareholders, so equity value falls 100. Enterprise value doesn't change, because the cash that left was subtracted anyway: the business is the same." },
-    { ask: "What if it uses the $100 to buy equipment?", say: "Then enterprise value goes up 100, because cash, which is subtracted, has turned into an operating asset. Equity value doesn't change at that moment; it's just one asset swapped for another." }
+    { ask: "What if the company issues $100 of preferred shares?", say: "Neither one changes. Preferred shares are paid ahead of the common shareholders, so they aren't part of equity value, which counts common shareholders only. In the bridge, preferred goes up 100 and cash goes up 100, so enterprise value is flat too." },
+    { ask: "Do the multiples change when it borrows the $100?", say: "EV to EBITDA doesn't: enterprise value and EBITDA are both the same. P/E usually does. Equity value hasn't moved, but the new interest lowers net income, so the P/E goes up. That's one reason bankers prefer EV to EBITDA for comparing companies with different debt." },
+    { ask: "Is it really true that funding never changes enterprise value?", say: "In an interview, yes. In real life it can move a little: interest saves some tax, and too much debt makes a company riskier, so investors may pay less. But it moves far less than equity value does." }
   ],
   traps: [
-    "Saying enterprise value rises when the company borrows: the new cash offsets the new debt.",
-    "Saying equity value falls when the company borrows: the shareholders also got the cash."
+    "Saying enterprise value rises when the company borrows. The debt is added, but the borrowed cash is subtracted.",
+    "Saying equity value falls when the company borrows. The owners owe more, but the company also has the cash.",
+    "Counting everything the company buys as part of the business. A machine counts. Government bonds don't."
   ],
   terms: [
+    { term: "Owners' claim", def: "What the company has, minus what it owes. When it changes, equity value changes by the same amount." },
     { term: "Share issuance", def: "Selling new shares to raise money. Raises equity value and cash by the same amount." },
-    { term: "Dividend", def: "Cash paid out to shareholders. Lowers cash and equity value by the same amount; enterprise value doesn't change." }
+    { term: "Share buyback", def: "The company uses its cash to buy its own shares from people who want to sell. Lowers cash and equity value by the same amount, like a dividend." },
+    { term: "Dividend", def: "Cash paid out to shareholders. Lowers cash and equity value by the same amount; enterprise value doesn't change." },
+    { term: "Financial investments", def: "Bonds or shares a company buys to park its spare cash. Treated like cash: not part of the business, so subtracted in the bridge." }
   ],
   checks: [
-    { label: "Case 1 EV change", expr: "0+100-100", expect: 0 },
-    { label: "Case 2 EV change", expr: "100+0-100", expect: 0 },
-    { label: "Northfield after borrowing 20: debt", expr: "50+20", expect: 70 },
-    { label: "Northfield after borrowing 20: cash", expr: "40+20", expect: 60 },
-    { label: "Northfield after borrowing 20: EV", expr: "300+70-60", expect: 310 },
-    { label: "New shares for C$30M at C$15", expr: "30/15", expect: 2 },
-    { label: "Equity value after raise", expr: "(20+2)*15", expect: 330 },
-    { label: "Cash after raise", expr: "40+30", expect: 70 },
-    { label: "EV after raise", expr: "330+50-70", expect: 310 },
-    { label: "Dividend EV change", expr: "-100+0-(-100)", expect: 0 },
-    { label: "Repay debt with cash: EV change", expr: "0+(-100)-(-100)", expect: 0 },
-    { label: "Buy equipment with cash: EV change", expr: "0+0-(-100)", expect: 100 }
+    { label: "Northfield equity value", expr: "15*20", expect: 300 },
+    { label: "Owners' and lenders' claims", expr: "300+50", expect: 350 },
+    { label: "Business = claims less cash", expr: "350-40", expect: 310 },
+    { label: "Bridge today", expr: "300+50-40", expect: 310 },
+    { label: "Event 1 debt", expr: "50+100", expect: 150 },
+    { label: "Event 1 cash", expr: "40+100", expect: 140 },
+    { label: "Event 1 enterprise value", expr: "300+150-140", expect: 310 },
+    { label: "Event 2 new shares", expr: "100/15", expect: 6.67 },
+    { label: "Event 2 shares in all", expr: "20+100/15", expect: 26.67 },
+    { label: "Event 2 equity value", expr: "15*(20+100/15)", expect: 400 },
+    { label: "Event 2 old owners plus new owners", expr: "20*15+100", expect: 400 },
+    { label: "Event 2 enterprise value", expr: "400+50-140", expect: 310 },
+    { label: "Event 3 equity value", expr: "300-100", expect: 200 },
+    { label: "Event 3 cash", expr: "140-100", expect: 40 },
+    { label: "Event 3 enterprise value", expr: "200+150-40", expect: 310 },
+    { label: "Event 3 share price", expr: "200/20", expect: 10 },
+    { label: "Event 3 dividend per share", expr: "100/20", expect: 5 },
+    { label: "Event 4 enterprise value", expr: "300+150-40", expect: 410 },
+    { label: "Event 4 change in enterprise value", expr: "(300+150-40)-310", expect: 100 },
+    { label: "House: big mortgage", expr: "200000+600000", expect: 800000 },
+    { label: "House: half and half", expr: "400000+400000", expect: 800000 },
+    { label: "Harder one: machine and cash kept", expr: "40+20", expect: 60 },
+    { label: "Harder one: debt", expr: "50+60", expect: 110 },
+    { label: "Harder one: enterprise value", expr: "300+(50+60)-(40+20)", expect: 350 },
+    { label: "Harder one: change", expr: "350-310", expect: 40 },
+    { label: "Inventory bought: enterprise value", expr: "300+50-(40-20)", expect: 330 },
+    { label: "Inventory sold: profit before tax", expr: "32-20", expect: 12 },
+    { label: "Inventory sold: tax", expr: "12*0.25", expect: 3 },
+    { label: "Inventory sold: gain for the owners", expr: "12-3", expect: 9 },
+    { label: "Inventory sold: equity value", expr: "300+9", expect: 309 },
+    { label: "Inventory sold: enterprise value", expr: "309+50-(40-20+32-3)", expect: 310 },
+    { label: "Quiz: money raised", expr: "80+50", expect: 130 },
+    { label: "Quiz: money spent", expr: "90+40", expect: 130 },
+    { label: "Quiz: equity value change", expr: "130-50", expect: 80 },
+    { label: "Quiz: enterprise value change", expr: "80+50-40", expect: 90 }
   ]
 });
 

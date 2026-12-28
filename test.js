@@ -4,7 +4,7 @@
 // Loads every finished content file (last non-empty line "// FILE-COMPLETE", plus content/00-core.js)
 // with a stand-in IBP, the same way the phone would, and then checks:
 //   - the schema, strictly: required fields and their types, tier and topic values, unique ids, unique
-//     `order` inside each topic's range, only the ten block types with their fields, only the allowed
+//     `order` inside each topic's range, only the eleven block types with their fields, only the allowed
 //     inline HTML tags, the spoken answer at 60 to 170 words, list lengths from docs/SPEC.md
 //   - Foundations lessons (tier 0, topic fnd; docs/FOUNDATIONS.md sections 3 and 7): tier 0 only with
 //     topic fnd and the other way round; first block `predict` with exactly one right option and a
@@ -114,7 +114,7 @@ const positions = { "Foundations predict": [], "Foundations quiz": [], "Tier 1-3
 
 // ---------- helpers ----------
 const ALLOWED_TAGS = new Set(["b", "i", "em", "strong", "br", "code", "sup", "sub", "span"]);
-const BLOCK_TYPES = new Set(["p", "why", "steps", "example", "table", "quiz", "tool", "predict", "try", "sort"]);
+const BLOCK_TYPES = new Set(["p", "why", "steps", "example", "table", "bars", "quiz", "tool", "predict", "try", "sort"]);
 // Blocks only a Foundations lesson may use: the page's prediction gate and fast path are built for
 // Foundations pages, so keeping them there keeps the interview pages exactly as they were.
 const FND_BLOCKS = new Set(["predict", "try", "sort"]);
@@ -370,6 +370,20 @@ for (const { def: q, file } of qs) {
         });
         break;
       }
+      case "bars":
+        if (!isArr(b.rows) || !b.rows.length) err(w2, "needs rows");
+        else b.rows.forEach((r, k) => {
+          const parts = r && r.parts;
+          if (!r || !isStr(r.label) || !isArr(parts) || !parts.length) { err(`${w2} row ${k + 1}`, "needs a label and parts"); return; }
+          if (parts.length > 6) err(`${w2} row ${k + 1}`, `has ${parts.length} parts; at most 6 can be told apart`);
+          parts.forEach((p) => { if (!p || !isStr(p.name) || !isStr(p.show) || !(p.value >= 0)) err(`${w2} row ${k + 1}`, "each part needs name, value (0 or more) and show"); });
+          // Percent bars must add up to 100, or the picture lies.
+          if (parts.every((p) => p && /%$/.test(p.show))) {
+            const sum = parts.reduce((n, p) => n + parseFloat(p.show), 0);
+            if (Math.abs(sum - 100) > 0.11) err(`${w2} row ${k + 1}`, `parts add up to ${sum}%, not 100%`);
+          }
+        });
+        break;
       case "quiz":
         checkQ(w2, b.q, "the question");
         if (!isArr(b.options) || b.options.length < 2) err(w2, "needs at least 2 options");
@@ -683,7 +697,7 @@ for (const { def: q, file } of qs) {
       // Tables and examples show their figures themselves (an example tagged with refs is tagged too).
       // A block marked `noStrip: "reason"` has been looked at and needs none (it restates its figures,
       // or they are its own made-up numbers): reviewed, so quiet.
-      if (!b || typeof b !== "object" || b.type === "table" || b.type === "example" || refsOf(b, false).length || isStr(b.noStrip)) return;
+      if (!b || typeof b !== "object" || b.type === "table" || b.type === "bars" || b.type === "example" || refsOf(b, false).length || isStr(b.noStrip)) return;
       const flag = (sub, s) => { const nums = citedFigures(s, cid); if (nums.length >= 2) lint.push({ lesson: q.id, file, company: co[cid].def.name, where: `learn[${i}] ${b.type}${sub}`, nums: nums.map((x) => x.n + x.pct) }); };
       if (b.type === "steps" && isArr(b.steps)) b.steps.forEach((s, k) => { if (s && !refsOf(s, false).length && !isStr(s.noStrip)) flag(` step ${k + 1}`, noEnum(strings([s.title, s.html]))); });
       else flag("", blockText(b));

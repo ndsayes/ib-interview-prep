@@ -504,4 +504,233 @@ IBP.q({
     { label: "Maximum total price", expr: "80+20", expect: 100 }
   ]
 });
+
+IBP.q({
+  id: "ma-tax-losses",
+  topic: "ma",
+  tier: 3,
+  order: 590,
+  ask: "What are a company's past tax losses worth to a buyer?",
+  alsoAsked: ["What is an NOL, and would you pay for it?", "A target has C$40M of tax losses. How much does that add to the price?"],
+  testing: "Whether you know that a tax loss is worth only the tax it saves, that waiting and doubt shrink it further, and that a change of control can limit its use.",
+  prereq: ["acct-deferred-tax", "ev-bridge"],
+  learn: [
+    { type: "p", html: "<b>You are buying SproutCo</b>, a food start-up. In its first three years it spent more than it earned: it lost C$1M, then C$3M, then C$4M (given), 1 + 3 + 4 = <span class=\"num\">C$8 million</span> in all. The seller says: <i>\"We also have eight million of tax losses. You should pay for those too.\"</i>" },
+    { type: "p", html: "It sounds odd. Why would anyone pay for losses? But the seller has a point. The question is how much, and the answer is well under C$8 million." },
+
+    { type: "p", html: "<b>Step 1. What happens when a company loses money.</b> Tax is charged on profit. At 25%, a company with a profit of C$4M pays C$1M. So does a company with a <i>loss</i> of C$4M get a cheque for C$1M from the tax office? Generally not. It just pays nothing that year." },
+    { type: "p", html: "But look at a company that loses 4 one year and makes 4 the next. Over the two years it has made nothing, and yet it would owe 1 of tax. So the rules let it keep the loss on record and set it against a later profit. That is a <b>loss carried forward</b>. In American material it is called an NOL (net operating loss). In Canada the ordinary business kind is called a <b>non-capital loss</b>." },
+
+    { type: "p", html: "<b>Step 2. Watch it being used.</b> After the sale, you expect SproutCo to turn profitable: C$2M in the first year, C$3M in the second and C$5M in the third (your forecast). Each year the old losses cancel some of that profit before tax is worked out, until they run out." },
+    { type: "table", caption: "SproutCo's 8 of losses at work (C$ millions, 25% tax)", head: ["Year", "Profit", "Losses used (left)", "Tax bill"], rows: [
+      ["1", "2", "2 (6 left)", "0, not 0.50"],
+      ["2", "3", "3 (3 left)", "0, not 0.75"],
+      ["3", "5", "3 (0 left)", "0.50, not 1.25"],
+      ["<b>Total</b>", "<b>10</b>", "<b>8</b>", "<b>0.50, not 2.50</b>"]
+    ], note: "Year 3: only 3 of losses remain, so 5 − 3 = 2 of profit is taxed, and 2 × 25% = 0.50." },
+    { type: "why", title: "Why are C$8 million of losses worth only C$2 million?", html: "Because a loss doesn't give you its own amount. It takes that much profit off the tax return, and what you save is the <i>tax</i> on that profit. Over the three years you save 2.50 − 0.50 = <span class=\"num\">C$2 million</span>, and that is 8 × 25%. So the rule is: <b>losses × tax rate</b>." },
+    { type: "p", html: "<b>Another way to see it.</b> In years 1 to 3 SproutCo pays less tax in cash than its income statement shows. The accountants record that future saving as an asset, a <b>deferred tax asset</b>. It goes on the balance sheet at C$2M at most, not C$8M. The C$8M itself appears only in the notes to the accounts. So when someone gives you a figure, ask which one it is. If it is already the tax saved, don't multiply by the tax rate again." },
+
+    { type: "p", html: "<b>Step 3. You have to wait for it.</b> The C$2M doesn't arrive today. It comes as 0.50, 0.75 and 0.75, one, two and three years from now. Money later is worth less than money today, because today's money could be earning a return. Say you want 10% a year (given)." },
+    { type: "example", title: "What the saving is worth today (C$ millions)", lines: [
+      { label: "Tax saved in year 1, one year of waiting", math: "0.50 ÷ 1.10", result: "0.45" },
+      { label: "Tax saved in year 2, two years of waiting", math: "0.75 ÷ 1.10²", result: "0.62" },
+      { label: "Tax saved in year 3, three years of waiting", math: "0.75 ÷ 1.10³", result: "0.56" },
+      { label: "Worth today, before asking whether it will happen", math: "0.45 + 0.62 + 0.56", result: "about 1.64" }
+    ], note: "The rounded lines add to 1.63. Unrounded, it is 1.64." },
+    { type: "p", html: "<b>Step 4. And it may not come at all.</b> No profit, no tax. No tax, nothing to save. So the losses are only as good as the profits that follow them. Test the ends:" },
+    { type: "table", caption: "The same C$8M of losses in four futures (C$ millions)", head: ["What happens next", "Tax saved", "Worth today"], rows: [
+      ["Profit of 8 or more in year 1", "2.00", "1.82"],
+      ["Your forecast: 2, 3 and 5 in years 1 to 3", "2.00", "1.64"],
+      ["The same profits, but three years later", "2.00", "1.23"],
+      ["It never makes a profit", "0", "0"]
+    ], note: "Row 1 is 2.00 ÷ 1.10. Row 3 is 1.64 ÷ 1.10³, for three more years of waiting." },
+    { type: "p", html: "SproutCo has never made a profit, so the last row is a real possibility. If you think it's as likely as your forecast, the losses are worth about half of 1.64, or C$0.82M. The company's own accounts give you a clue. Accountants record the asset only as far as they expect it to be used, so if the notes show C$8M of losses and little or no asset, the company itself doubts it." },
+
+    { type: "p", html: "<b>Step 5. The rules can take it away.</b> If losses could be freely bought, a profitable company could buy a dead one just to stop paying tax. So most countries limit what happens to old losses when a company gets a new owner." },
+    { type: "why", title: "Why might a Canadian buyer be able to use only some of the losses, or none?", html: "In Canada, a non-capital loss can generally be carried back 3 years and forward 20, and then it expires. (SproutCo had no earlier profits, so going back doesn't help it.) After control of the company changes, there is a further test. The old losses can be used only if the business that produced them is still being run for profit, or with a reasonable expectation of it. And they can be set only against income from that business or a similar one.<br><br>So a food company that keeps SproutCo's business going can probably use them. A software company that buys it, closes the food business and uses the shell for something else can't. This is a point for tax counsel early on, not after the price is agreed." },
+
+    { type: "p", html: "<b>Step 6. Put it in the price.</b> Value the business first as if it paid full tax on every dollar of profit. Say that comes to C$40M (given). Then add the losses as a separate item: 40 + 1.64 = <span class=\"num\">C$41.64M</span>, or less if you doubt the profits. Not 48. It is the same way you treat spare cash. The losses come with the company and have value to a buyer, but they aren't part of making and selling food. That is also why analysts take the tax value of losses off, like cash, when they go from equity value to enterprise value." },
+    { type: "why", title: "Why value the business \"as if it paid full tax\"?", html: "To avoid counting the losses twice. If your forecast already shows low tax bills in the first three years because of the old losses, their value is already in the 40. Adding 1.64 on top would pay for them again." },
+    { type: "quiz", q: ["A target has C$40M of tax losses. The seller wants C$40M added to the price for them.", "You expect it to earn enough to use them all over the next few years, and the change-of-control rules are met. Tax is 25%. What is the most they could be worth to you?"], options: ["C$40M: that is the amount of the losses", "A bit less than C$10M", "Nothing: past losses are gone"], a: 1, why: "Losses × tax rate: 40 × 25% = C$10M of tax saved. It arrives over a few years, so today it is worth a little less than 10. C$40M mixes up the loss with the tax on it. And the losses aren't gone: carried forward, they cut future tax bills." }
+  ],
+  skeleton: [
+    "A loss carried forward lets a company set past losses against future profits, so it pays less tax later.",
+    "Worth the tax saved: losses × tax rate, not the full amount.",
+    "Less for waiting (present value), and only if profits come.",
+    "Change of control: rules limit use. In Canada, the loss-making business has to carry on, and only its income or a similar business's counts.",
+    "Value it separately and add it, like cash. Don't count it twice."
+  ],
+  say: [
+    "They're worth the tax they'll save, not the amount of the losses. If a company has 8 million of past losses and the tax rate is 25%, the most they can save is 2 million, because each dollar of loss cancels the tax on one dollar of future profit.",
+    "Then I'd mark that down for two things. Timing: the saving arrives only as profits arrive, so I'd discount it. And probability: if the company never makes a profit, the losses are worth nothing.",
+    "I'd also check the rules, because most countries restrict losses after a change of control. In Canada, broadly, the business that made the losses has to keep going, and they can only be used against income from that business or a similar one. Whatever is left, I'd value separately and add to the price of the business, and make sure my forecast hasn't already counted it."
+  ],
+  followUps: [
+    { ask: "Can the buyer use the target's losses against its own profits?", say: "Not directly. In Canada each corporation files its own tax return, so the losses first shelter the target's own profits. The buyer can sometimes get at them by merging the two companies or winding the target up into itself, but the same-or-similar-business limit still follows the losses. I'd bring in tax counsel." },
+    { ask: "What if the buyer buys the assets and not the shares?", say: "Then the losses stay behind. They belong to the company that made them, and in an asset deal the seller keeps that company. A buyer who wants the losses has to buy the shares." },
+    { ask: "Where would you find the number?", say: "In the income tax note to the financial statements, under deferred tax assets, often called unused tax losses. I'd check whether the figure is the losses themselves or the tax saved, when they expire, and how much the company itself expects to use." }
+  ],
+  traps: [
+    "Valuing the losses at their full amount. C$8M of losses saves at most C$2M of tax at 25%.",
+    "Treating the saving as certain. It needs future profits, and in time: losses expire.",
+    "Counting them twice: once in a forecast with low tax bills, and again as a separate item."
+  ],
+  terms: [
+    { term: "Loss carried forward", def: "A past tax loss kept on record so it can be set against a later year's profit and cut that year's tax." },
+    { term: "NOL (net operating loss)", def: "The American name for a business loss that can be carried to other tax years." },
+    { term: "Non-capital loss", def: "The Canadian tax name for an ordinary business loss. It can generally be carried back 3 years and forward 20." },
+    { term: "Deferred tax asset", def: "Tax a company expects to save in future, recorded on its balance sheet. For losses, it is the losses × the tax rate, and only the part likely to be used." },
+    { term: "Change of control", def: "A company getting a new controlling owner. Tax rules often limit what happens to its old losses when it does." }
+  ],
+  checks: [
+    { label: "Total losses", expr: "1+3+4", expect: 8 },
+    { label: "Tax on a profit of 4", expr: "4*0.25", expect: 1 },
+    { label: "Year 1: tax without losses", expr: "2*0.25", expect: 0.5 },
+    { label: "Year 2: tax without losses", expr: "3*0.25", expect: 0.75 },
+    { label: "Year 3: tax without losses", expr: "5*0.25", expect: 1.25 },
+    { label: "Losses left after year 1", expr: "8-2", expect: 6 },
+    { label: "Losses left after year 2", expr: "8-2-3", expect: 3 },
+    { label: "Year 3: profit still taxed", expr: "5-3", expect: 2 },
+    { label: "Year 3: tax paid", expr: "(5-3)*0.25", expect: 0.5 },
+    { label: "Total profit", expr: "2+3+5", expect: 10 },
+    { label: "Total tax without losses", expr: "10*0.25", expect: 2.5 },
+    { label: "Tax saved over three years", expr: "2.5-0.5", expect: 2 },
+    { label: "Losses × tax rate", expr: "8*0.25", expect: 2 },
+    { label: "Year 3: tax saved", expr: "1.25-0.5", expect: 0.75 },
+    { label: "Year 1 saving today", expr: "0.5/1.1", expect: 0.45 },
+    { label: "Year 2 saving today", expr: "0.75/Math.pow(1.1,2)", expect: 0.62 },
+    { label: "Year 3 saving today", expr: "0.75/Math.pow(1.1,3)", expect: 0.56 },
+    { label: "Rounded lines add to", expr: "0.45+0.62+0.56", expect: 1.63 },
+    { label: "Worth today", expr: "0.5/1.1+0.75/Math.pow(1.1,2)+0.75/Math.pow(1.1,3)", expect: 1.64 },
+    { label: "All used in year 1", expr: "2/1.1", expect: 1.82 },
+    { label: "Three years later", expr: "(0.5/1.1+0.75/Math.pow(1.1,2)+0.75/Math.pow(1.1,3))/Math.pow(1.1,3)", expect: 1.23 },
+    { label: "Half a chance", expr: "1.64/2", expect: 0.82 },
+    { label: "Price with the losses", expr: "40+1.64", expect: 41.64 },
+    { label: "Price if the losses were counted in full", expr: "40+8", expect: 48 },
+    { label: "Quiz: tax saved", expr: "40*0.25", expect: 10 }
+  ]
+});
+
+IBP.q({
+  id: "ma-true-price",
+  topic: "ma",
+  tier: 2,
+  order: 567,
+  ask: "What does the buyer really pay?",
+  alsoAsked: ["Is the true price of a deal the equity value or the enterprise value?", "What is a cash-free, debt-free deal?", "Why is there a working capital adjustment?"],
+  testing: "Whether you can go from the cheque the shareholders receive to the full cost of the business, and explain what happens to the target's debt, cash and working capital at closing.",
+  prereq: ["ev-bridge", "acct-working-capital"],
+  learn: [
+    { type: "p", html: "<b>Start with a house.</b> You buy one from an owner who still owes C$200,000 on his mortgage. You agree on C$600,000. At closing, C$200,000 goes to his bank and he walks away with 600,000 − 200,000 = <span class=\"num\">C$400,000</span>. You don't have C$600,000 either, so you put down C$150,000 and your own bank lends you the other C$450,000." },
+    { type: "p", html: "A friend asks what you paid for the house. Would you say 150,000, because that's what left your savings? Or 400,000, because that's what the seller kept? Of course not. You'd say <span class=\"num\">C$600,000</span>. How the seller had paid for it, and how you paid for it, don't change the price of the house." },
+    { type: "p", html: "A company works the same way. There is what the owners walk away with, the <b>equity price</b>. And there is what the whole business costs, the <b>enterprise price</b>. In a deal they are also called the purchase equity value and the purchase enterprise value. If someone asks for the \"true price\", it's the second one. Let's build it with Northfield, one piece at a time." },
+
+    { type: "p", html: "<b>Step 1. Pay the shareholders.</b> Northfield has 20 million shares trading at C$15. A buyer wants all of them. Its shareholders won't sell at the price they can already get on the market, so the two sides bargain and settle on <span class=\"num\">C$17.50</span> a share. The equity price is 17.50 × 20M = <span class=\"num\">C$350M</span>. They are paid for the shares and nothing else, because the shares are all they own. Northfield's debt is owed to its lenders, and the buyer has to deal with them separately.", lines: ["nf.mk.price", "nf.mk.shares"] },
+    { type: "p", html: "<b>Step 2. Add the debt: + C$50M.</b> The buyer can do one of three things with it. It can repay the lenders at closing. It can <b>refinance</b>: take a new loan of the same size and pay off the old one with it. That is the most common, because lenders usually insist on being repaid when a company changes hands. Or, now and then, it can leave the old loan in place. For the price, the choice doesn't matter. In all three the C$50M is now the buyer's to repay, today or later, so it is part of what Northfield costs.", lines: ["nf.mk.debt"] },
+    { type: "p", html: "<b>Step 3. Take off the cash: − C$40M.</b> Northfield has C$40M in the bank. One of two things happens to it, and they end in the same place.", lines: ["nf.mk.cash"] },
+    { type: "table", caption: "Two things that can happen to Northfield's C$40M (C$ millions)", head: ["", "Buyer gets it", "Sellers take it out first"], rows: [
+      ["Paid for the shares", "350", "310"],
+      ["Cash found in the company after closing", "40", "0"],
+      ["Real cost of the shares", "350 − 40 = 310", "310"]
+    ], note: "If the sellers pay the cash out to themselves just before closing, like a dividend, the company they hand over is worth 40 less, so the price drops by 40. Either way the shares really cost the buyer 310." },
+    { type: "example", title: "The same deal as an equity price and as an enterprise price (C$ millions)", lines: [
+      { label: "<b>Equity price</b>: what the shareholders are paid", math: "17.50 × 20", result: "350" },
+      { label: "Plus the debt the buyer now has to repay or refinance", math: "350 + 50", result: "400" },
+      { label: "Less the cash that comes with the company", math: "400 − 40", result: "360" },
+      { label: "<b>Enterprise price</b>: what the whole business costs", math: "", result: "360" },
+      { label: "As a multiple of Northfield's EBITDA of 30", math: "360 ÷ 30", result: "12.0x" }
+    ], note: "EBITDA is profit before interest, tax, depreciation and amortization: roughly what the business earns before lenders and the tax office take their share. Because lenders haven't been paid yet, it goes with the enterprise price." },
+
+    { type: "why", title: "Why do some people say it is a bit more than that?", html: "Two reasons. First, <b>fees</b>: bankers, lawyers, accountants and lenders all charge for the deal. Say C$8M here (given). Second, a business can't run on an empty bank account. Say Northfield needs C$10M in the bank to pay staff and suppliers from day to day (given). That is its <b>minimum cash</b>. The buyer can really take out only 40 − 10 = 30.<br><br>All in: 350 + 50 − 30 + 8 = <span class=\"num\">C$378M</span>. That's how much money the deal takes. In practice the \"true price\" people quote is still the 360, because fees are small next to the price and are often not disclosed.", lines: ["nf.mk.debt", "nf.mk.cash"] },
+
+    { type: "p", html: "<b>Now suppose Northfield were private.</b> There is no share price to add a premium to. So the two sides bargain over the whole business and settle on a multiple: 12 times EBITDA, 12 × 30 = <span class=\"num\">C$360M</span>. Most private deals are then done <b>cash-free, debt-free</b>. That means the C$360M is the price of the business as if it had no cash and no debt. The sellers keep the company's cash and clear its debt.", lines: ["nf.mk.ebitda"] },
+    { type: "steps", title: "A cash-free, debt-free closing (C$ millions)", steps: [
+      { title: "1. Start from the headline price: 360", html: "The buyer has 360 ready for the business. Northfield still has 40 in the bank and owes 50.", lines: ["nf.mk.debt", "nf.mk.cash"] },
+      { title: "2. Northfield's own cash goes to its lenders", html: "All 40 is paid to them. The cash is now 0, and 50 − 40 = 10 is still owed.", lines: ["nf.mk.debt", "nf.mk.cash"] },
+      { title: "3. The rest of the debt comes out of the price", html: "10 of the buyer's 360 goes to the lenders. The debt is now 0." },
+      { title: "4. The sellers get what is left", html: "360 − 10 = 350, exactly what the shareholders got in the first deal. (Had Northfield held 60 of cash, 60 − 50 = 10 would have been left over, and the sellers would have received 370.)", lines: ["nf.mk.debt", "nf.mk.cash"] },
+      { title: "5. The company is filled up again", html: "It has no cash, so the buyer puts in the minimum of 10 on the same day. And if the buyer is borrowing to pay for the deal, new debt goes on." }
+    ] },
+    { type: "p", html: "This is what trips people up. \"Cash-free, debt-free\" sounds as if the company will have no cash and no debt from now on. It is true only for a moment at closing. Then both are filled up again." },
+    { type: "table", caption: "Looks different, costs the same (C$ millions)", head: ["", "Offer per share", "Cash-free, debt-free"], rows: [
+      ["Bargaining starts from", "Equity price, 350", "Enterprise price, 360"],
+      ["The sellers receive", "350", "350"],
+      ["The old lenders receive", "50", "40 + 10 = 50"],
+      ["Money the deal takes, all in", "350 + 50 − 30 + 8 = 378", "360 + 10 + 8 = 378"]
+    ], note: "Last row, right: the price, the minimum cash the buyer puts back, and the same fees." },
+
+    { type: "p", html: "<b>One more thing moves before closing: working capital.</b> That is the money tied up in running the business from day to day: what customers owe, plus inventory, minus what is owed to suppliers. For Northfield it is 15 + 10 − 8 = <span class=\"num\">C$17M</span>. The buyer expects to find about that much in place, because a business can't sell from empty shelves.", lines: ["nf.bs.rec", "nf.bs.inv", "nf.bs.pay"] },
+    { type: "why", title: "Why adjust the price for working capital?", html: "Because in a cash-free deal every extra dollar of cash at closing goes to the sellers, and they still run the company until that day. They could chase customers to pay early, let the shelves run down, or stop paying suppliers. Cash goes up, and the buyer gets a business that needs money put in on its first morning.<br><br>So the contract sets a normal level, called the <b>target</b> or the <b>peg</b>, based on what the business has usually carried. Here both sides agree on 17. If there is less at closing, the sellers get less by the same amount. If there is more, they get more." },
+    { type: "table", caption: "The sellers collect 4 from customers early (C$ millions)", head: ["", "Left alone", "Collected early"], rows: [
+      ["Price of the business", "360", "360"],
+      ["Less debt", "−50", "−50"],
+      ["Plus cash in the bank at closing", "+40", "+44"],
+      ["Working capital at closing, against the agreed 17", "17: no change", "13: −4"],
+      ["<b>The sellers receive</b>", "<b>350</b>", "<b>350</b>"]
+    ], note: "Without the adjustment they would have received 354. The buyer comes out even too: it pays 4 less to the sellers and puts 4 back into the business. The figures are estimated at closing and settled some weeks later, once they've been counted." },
+
+    { type: "why", title: "Why do bankers still talk about the equity price, then?", html: "Because it is the cheque the shareholders receive, so it's what they vote on. And it is the part that moves. If the buyer has to offer more, the equity price goes up while Northfield's debt of 50 and cash of 40 stay where they are. That is why accretion/dilution uses the equity price: it decides how much new cash, debt or shares the buyer needs.", lines: ["nf.mk.debt", "nf.mk.cash"] },
+    { type: "quiz", q: ["A private company is sold for C$500M, cash-free and debt-free.", "At closing it has C$120M of debt, C$30M of cash and a normal level of working capital. What do the sellers receive?"], options: ["C$500M", "C$410M", "C$380M", "C$590M"], a: 1, why: "C$500M is the enterprise price, for the business alone. The company's 30 of cash repays part of the debt, and the other 120 − 30 = 90 comes out of the price: 500 − 90 = C$410M. (500 forgets the lenders. 380 forgets that the company's own cash helps pay them. 590 adds the debt: that is the direction from equity price to enterprise price, and here we're going the other way.)" }
+  ],
+  skeleton: [
+    "House: you say you paid the full price, not your down payment.",
+    "Equity price: what the shareholders receive. Add debt (now the buyer's to repay), subtract cash (it comes with the company) = enterprise price, the true price.",
+    "Strictly, add fees and leave the minimum cash in.",
+    "Cash-free, debt-free: agree the enterprise price; cash repays debt, the rest comes out of the price, sellers get the equity price. Same economics.",
+    "Working capital target: stops the sellers turning it into cash before closing."
+  ],
+  say: [
+    "The real price is the enterprise price, not the cheque the shareholders get. It's like a house: if you put 150 down and borrow 450, you tell people you paid 600.",
+    "So I start with the equity price, add the target's debt, because the buyer now has to repay or refinance it, and subtract its cash, because that comes with the company. If the shares cost 350, with 50 of debt and 40 of cash, the business cost 360. Strictly, you'd add fees and leave in the cash it needs to operate.",
+    "Private deals usually start from the other end: 360, cash-free and debt-free. The company's cash pays down its debt, the rest comes out of the price, and the sellers still get 350. There's also a working capital target, so the sellers can't squeeze cash out of the business before closing."
+  ],
+  followUps: [
+    { ask: "A headline says a company was bought for \"C$360 million, debt included\". Which price is that?", say: "Usually the enterprise price: what the shareholders got, plus the debt the buyer took on, less the cash. But people use these phrases loosely. \"Transaction value\" can mean either one, so I'd check what the number covers before comparing it with another deal." },
+    { ask: "Is a cash-free, debt-free deal better or worse for the sellers?", say: "Neither, in almost every case. It's the same economics written differently. The sellers get the enterprise price minus net debt, which is the equity price. What matters to them is the detail: what counts as debt, and where the working capital target is set." },
+    { ask: "Working capital at closing is C$20M against a target of C$17M. What happens?", say: "The sellers get C$3M more. They left more in the business than was agreed, in unpaid invoices or stock, and the buyer will turn it into cash." }
+  ],
+  traps: [
+    "Saying the price is what the shareholders receive. That leaves out the lenders and the cash.",
+    "Thinking the price changes depending on whether the buyer repays, refinances or keeps the debt. It is the buyer's to repay in every case.",
+    "Going the wrong way: equity price to enterprise price adds debt and subtracts cash; enterprise price to equity price does the reverse."
+  ],
+  terms: [
+    { term: "Equity price (purchase equity value)", def: "What the target's shareholders are paid for their shares: offer price × number of shares." },
+    { term: "Enterprise price (purchase enterprise value)", def: "What the whole business costs: the equity price plus the target's debt minus its cash." },
+    { term: "Refinance", def: "Take a new loan and use it to pay off an old one." },
+    { term: "Minimum cash", def: "The cash a business has to keep in the bank to pay its staff and suppliers from day to day." },
+    { term: "Cash-free, debt-free", def: "A price agreed for the business as if it had no cash and no debt. The company's cash goes towards its debt, any debt left comes out of the price, and any cash left goes to the sellers." },
+    { term: "Working capital target (peg)", def: "The normal level of working capital agreed in the contract. If the business has less at closing the sellers are paid less, and if it has more they are paid more." },
+    { term: "EBITDA", def: "Profit before interest, tax, depreciation and amortization: roughly what the business earns before lenders and the tax office take their share." }
+  ],
+  checks: [
+    { label: "House: seller keeps", expr: "600000-200000", expect: 400000 },
+    { label: "House: your loan", expr: "600000-150000", expect: 450000 },
+    { label: "Equity price", expr: "17.5*20", expect: 350 },
+    { label: "Plus debt", expr: "350+50", expect: 400 },
+    { label: "Enterprise price", expr: "350+50-40", expect: 360 },
+    { label: "Real cost of the shares", expr: "350-40", expect: 310 },
+    { label: "Multiple of EBITDA", expr: "360/30", expect: 12 },
+    { label: "Private: price from the multiple", expr: "12*30", expect: 360 },
+    { label: "Cash the buyer can take out", expr: "40-10", expect: 30 },
+    { label: "All in", expr: "350+50-30+8", expect: 378 },
+    { label: "All in, cash-free debt-free", expr: "360+10+8", expect: 378 },
+    { label: "Debt left after the company's cash", expr: "50-40", expect: 10 },
+    { label: "Sellers receive", expr: "360-10", expect: 350 },
+    { label: "Lenders receive", expr: "40+10", expect: 50 },
+    { label: "If cash were 60: left over", expr: "60-50", expect: 10 },
+    { label: "If cash were 60: sellers receive", expr: "360+10", expect: 370 },
+    { label: "Working capital", expr: "15+10-8", expect: 17 },
+    { label: "Working capital after collecting 4 early", expr: "17-4", expect: 13 },
+    { label: "Cash after collecting 4 early", expr: "40+4", expect: 44 },
+    { label: "Sellers, collected early, adjusted", expr: "360-50+44-4", expect: 350 },
+    { label: "Sellers, collected early, no adjustment", expr: "360-50+44", expect: 354 },
+    { label: "Quiz: debt left", expr: "120-30", expect: 90 },
+    { label: "Quiz: right answer", expr: "500-120+30", expect: 410 },
+    { label: "Quiz: forgets cash", expr: "500-120", expect: 380 },
+    { label: "Quiz: wrong direction", expr: "500+120-30", expect: 590 },
+    { label: "Follow-up: 20 against 17", expr: "20-17", expect: 3 }
+  ]
+});
 // FILE-COMPLETE

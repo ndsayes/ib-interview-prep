@@ -744,7 +744,7 @@
     ]);
   }
 
-  // One teaching block. Only these ten types exist (the last three, predict, try and sort, are for
+  // One teaching block. Only these eleven types exist (the last three, predict, try and sort, are for
   // Foundations lessons); anything else is skipped (test.js reports it).
   // A block that carries `lines` or `refs` (references into the statements, section 7b) gets the strip of those
   // lines above its text, below its title if it has one, and the class has-stmt on its outer element
@@ -765,6 +765,7 @@
       case "steps": return stepsBlock(b, q, i);
       case "example": return exampleBlock(b);
       case "table": return tableBlock(b);
+      case "bars": return barsBlock(b);
       case "quiz": return quizBlock(b, q, i);
       case "tool": return toolBlock(b, "q:" + q.id + ":" + i, b.preset);
       // A predict block that is not the first block has no gate in front of the page; it still locks
@@ -860,6 +861,33 @@
         head.length ? h("thead", null, h("tr", null, head.map((c) => rich("th", c)))) : null,
         h("tbody", null, (b.rows || []).map((row) => h("tr", null, (row || []).map((c) => rich("td", c == null ? "" : String(c)))))),
       ])),
+      b.note ? rich("p.note", b.note) : null,
+    ]);
+  }
+
+  // Who owns what, or who gets what, drawn as bars: one bar per row, each split into named parts sized by
+  // `value`. The name and figure are always written out (under each part, or in a list), so nothing rests on colour
+  // alone. A name keeps its colour from bar to bar (first come, first served).
+  function barsBlock(b) {
+    const strip = blockStrip(b);
+    const names = [];
+    (b.rows || []).forEach((r) => (r.parts || []).forEach((p) => { if (names.indexOf(p.name) < 0) names.push(p.name); }));
+    return h("figure.bars", { class: strip ? "has-stmt" : null }, [
+      b.caption ? rich("figcaption", b.caption) : null,
+      strip,
+      (b.rows || []).map((r) => {
+        const parts = (r.parts || []).filter((p) => p.value > 0);
+        const total = parts.reduce((t, p) => t + p.value, 0);
+        const colour = (p) => h("i.bars-c" + (names.indexOf(p.name) % 6), { "aria-hidden": "true" });
+        // On a phone a letter takes about 2.1% of the bar. A word that does not fit under its part would
+        // break mid-word, so then the names go in a list under the bar.
+        const tight = parts.some((p) => Math.max(...(p.name + " " + p.show).split(/\s+/).map((w) => w.length)) * 2.1 > 100 * p.value / total);
+        const text = (p) => [rich("span", p.name), rich("b", p.show)];
+        const row = h("div.bars-row", null, parts.map((p) => h("div.bars-part", null, [colour(p), tight ? null : text(p)])));
+        row.style.gridTemplateColumns = parts.map((p) => "minmax(0, " + p.value + "fr)").join(" ");
+        return [rich("p.bars-label", r.label), row,
+          tight ? h("div.bars-key", null, parts.map((p) => h("div", null, [colour(p), text(p)]))) : null];
+      }),
       b.note ? rich("p.note", b.note) : null,
     ]);
   }

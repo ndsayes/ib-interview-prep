@@ -130,7 +130,7 @@ when a new version arrives, it offers a Reload, which returns to the same screen
 
 Questions live in `content/`, one topic and tier per file (`10-accounting.js` is Tier 1 accounting,
 `11-accounting-t2.js` Tier 2, and so on; `01-` to `03-foundations-*.js` are the Foundations lessons).
-`content/00-core.js` lists the seven topics. Each file only calls `IBP.q({...})`; the fields are
+`content/00-core.js` lists the eight topics. Each file only calls `IBP.q({...})`; the fields are
 described in `docs/SPEC.md`, section 3, and for Foundations in `docs/FOUNDATIONS.md`, section 3.
 A Foundations problem (`try`) can be laid out in parts: `prompt` (string or list of short paragraphs),
 `facts` (bulleted, under `factsLabel`), `same`, numbered `asks`, and on reveal numbered `answers` (steps

@@ -287,4 +287,210 @@ IBP.q({
     { label: "Gap (%)", expr: "(27/23-1)*100", expect: 17, tol: 0.5 }
   ]
 });
+
+IBP.q({
+  id: "val-drug-company",
+  topic: "val",
+  tier: 2,
+  order: 345,
+  ask: "How do you value a drug company before approval?",
+  alsoAsked: ["Walk me through a risk-adjusted DCF for a biotech.", "Why is there no terminal value in a biotech DCF?", "Would you use a higher discount rate for a drug that might fail?"],
+  testing: "Whether you can build revenue from patients and price, put the risk of failure in one place only, and explain why the value ends with the patent.",
+  prereq: ["fnd-risk-return", "dcf-forever", "val-unprofitable"],
+  learn: [
+    { type: "p", html: "A drug company before approval sells nothing, and may sell nothing for years. Yet it's easier to forecast than most start-ups. For a new app, nobody knows how many people want it. For a drug, health agencies already count how many people have the disease, and similar drugs already have a price. The big unknown is a different one: <i>will this drug ever be approved?</i>" },
+    { type: "p", html: "So split the work in two. First, forecast the drug as if everything goes well. Then deal with the chance that it doesn't. We'll do it for a made-up company, <b>DrugCo</b>, with one drug for a long-lasting skin disease. It has 25 million shares, C$30 million of cash and no debt." },
+    { type: "p", html: "<b>Where the drug stands today.</b> A new drug is tested on people in three rounds. <b>Phase I</b>: is it safe? <b>Phase II</b>: does it seem to work, in a few hundred patients? <b>Phase III</b>: does it really work, in a much larger group? Then a government regulator says yes or no. DrugCo is in Phase II. Year 1 finishes it, years 2 and 3 are Phase III and the regulator's decision, and year 4 would be the first year of sales." },
+
+    { type: "p", html: "<b>Step 1. Patients, price, share of the market, revenue.</b> Start with everyone who has the disease and narrow it down." },
+    { type: "example", title: "Revenue in a peak year, if the drug is approved", lines: [
+      { label: "People with the disease where DrugCo plans to sell (health statistics)", math: "", result: "1,000,000" },
+      { label: "Those who are diagnosed and open to treatment: 20%", math: "1,000,000 × 20%", result: "200,000" },
+      { label: "Price per patient per year (what similar drugs cost)", math: "", result: "C$20,000" },
+      { label: "Patients who take DrugCo's drug and not a rival's: 10% at its best", math: "200,000 × 10%", result: "20,000" },
+      { label: "<b>Peak revenue</b> in a year", math: "20,000 × C$20,000", result: "C$400M" }
+    ], note: "All the inputs are made up. The order is the real one." },
+    { type: "why", title: "Why would anyone pay C$20,000 a year for a pill?", html: "Two reasons. The patient mostly isn't the one paying: an insurance company or a government health plan is. And for a while nobody else may sell the same drug. A <b>patent</b> is a legal right to be the only seller, and it's there so companies will risk years of costly trials." },
+    { type: "why", title: "Why 10% of the market, and not 50%?", html: "This is the softest number on the page, so test it. At 50%, DrugCo would treat 100,000 patients and sell C$2 billion a year. Does any drug for this disease sell that much, with several rivals already there? If not, the number is wrong, however good the story sounds. Lower it until the revenue looks like what similar drugs really sell." },
+    { type: "p", html: "Sales don't reach the peak in one day either, because doctors have to hear about the drug and trust it. Say DrugCo gets half its peak in year 4 (C$200M) and the full C$400M in years 5, 6 and 7. In year 8 the patent runs out. Other companies may now sell copies, called <b>generics</b>, and we assume the price falls 90%: C$400M becomes C$40M." },
+
+    { type: "p", html: "<b>Step 2. Costs.</b> There are two very different periods. Before approval there is only spending: C$10M to finish Phase II, then C$30M in each of the two years of Phase III. (Real trials can cost hundreds of millions.) After approval, a pill is cheap to make, so the main costs are selling it and running the company. Say all of them together take 40% of revenue." },
+    { type: "example", title: "From peak revenue to cash, in one year", lines: [
+      { label: "Revenue", math: "", result: "C$400M" },
+      { label: "All running costs, 40% of revenue", math: "400 × 40%", result: "C$160M" },
+      { label: "Operating profit: a 60% margin", math: "400 − 160", result: "C$240M" },
+      { label: "Tax at 25%", math: "240 × 25%", result: "C$60M" },
+      { label: "Cash the drug produces", math: "240 − 60", result: "C$180M" }
+    ], note: "So C$0.45 of every revenue dollar ends up as cash. Year 4: 200 × 0.45 = 90. Year 8: 40 × 0.45 = 18. Margins of 50 to 80% are normal for a patented drug. Equipment and working capital are small, so we leave them out." },
+
+    { type: "p", html: "<b>Step 3. The chance of approval.</b> Everything so far assumed the drug gets there. Most don't. People have studied thousands of past trials and published how often drugs pass each phase, by type of disease. Say those studies give DrugCo's kind of drug a 40% chance of passing Phase II, and then a 50% chance of passing Phase III and being approved. It has to clear both: 40% × 50% = <span class=\"num\">20%</span>." },
+    { type: "table", caption: "Count each year's cash by the chance it happens (C$ millions)", head: ["Year", "If it happens", "Chance", "Cash to count"], rows: [
+      ["1: finish Phase II", "−10", "100%", "−10"],
+      ["2: Phase III", "−30", "40%", "−12"],
+      ["3: Phase III, decision", "−30", "40%", "−12"],
+      ["4: first sales", "90", "20%", "18"],
+      ["5: peak", "180", "20%", "36"],
+      ["6: peak", "180", "20%", "36"],
+      ["7: peak", "180", "20%", "36"],
+      ["8: generics arrive", "18", "20%", "3.6"]
+    ] },
+    { type: "why", title: "Why do the first three years get different chances?", html: "Ask of each year: <i>what has to go right before this money moves?</i> For year 1, nothing. DrugCo is already in Phase II and will pay for it whatever the result, so it counts in full. Phase III only happens if Phase II works, so its cost counts at 40%. If Phase II fails, that money is never spent. Sales need both, so they count at 20%." },
+
+    { type: "p", html: "<b>Step 4. Today's money.</b> Cash in year 5 is worth less than cash now, so divide each amount by 1.10 for every year you wait. The 10% is the <b>discount rate</b>: the yearly return investors want from listed drug companies at this stage (given here)." },
+    { type: "table", caption: "What each year is worth today (C$ millions)", head: ["Year", "Cash to count", "Divide by", "Today"], rows: [
+      ["1", "−10", "1.100", "−9.09"],
+      ["2", "−12", "1.210", "−9.92"],
+      ["3", "−12", "1.331", "−9.02"],
+      ["4", "18", "1.464", "12.29"],
+      ["5", "36", "1.611", "22.35"],
+      ["6", "36", "1.772", "20.32"],
+      ["7", "36", "1.949", "18.47"],
+      ["8", "3.6", "2.144", "1.68"],
+      ["<b>Total</b>", "", "", "<b>47.1</b>"]
+    ], note: "C$47.1M is the value of the drug today: DrugCo's enterprise value. This method is called a risk-adjusted DCF." },
+    { type: "why", title: "Why not just use a higher discount rate, since the drug might fail?", html: "You could. Some people skip the chances, start with a very high rate during the trials, and lower it once the drug is on the market. It's one way or the other, <b>never both</b>. We've already cut the sales to a fifth because the drug might fail. Raise the rate to 20% for that same reason and the value drops from 47.1 to <span class=\"num\">22.5</span>. You've charged DrugCo twice for one risk.<br><br>The chance is also the cleaner tool. A trial fails or passes once, by year 3. A high rate would go on punishing years 5, 6 and 7 for a question that was already settled. The 10% still has a job: it pays investors for waiting, and for the ordinary ups and downs that a company with an approved drug has too." },
+    { type: "p", html: "<b>Another way to see it.</b> Stand at the end of year 1, when the Phase II result comes in. If it failed, the drug is worth nothing. If it worked, Phase III is now certain to be paid for, and sales have a 50% chance instead of 20%. So the cash to count from there is −30, −30, 45, 90, 90, 90 and 9. Divide each by 1.10 for every year after that date, add them up, and the drug is worth <span class=\"num\">C$154.5M</span>." },
+    { type: "example", title: "The same C$47.1M, as a fork in the road", lines: [
+      { label: "40% chance of a drug worth C$154.5M", math: "40% × 154.5", result: "C$61.8M" },
+      { label: "60% chance of a drug worth nothing", math: "60% × 0", result: "C$0" },
+      { label: "Take off year 1's trial cost, paid either way", math: "61.8 − 10", result: "C$51.8M" },
+      { label: "Bring it back one year at 10%", math: "51.8 ÷ 1.10", result: "C$47.1M" }
+    ], note: "So 47.1 is an average of two very different futures. DrugCo will never be worth 47 once the result is known. That is why drug shares can double or collapse in one morning." },
+
+    { type: "why", title: "Why is there no terminal value?", html: "In a normal DCF the forecast stops after a few years and one big number, the <b>terminal value</b>, stands for all the cash after that. It assumes the business keeps going, usually growing a little every year. A drug doesn't. When the patent ends, copies arrive and the price collapses. This is the <b>patent cliff</b>.<br><br>See what happens if you forget it. C$36M a year for ever is worth 36 ÷ 10% = C$360M at the end of year 7, or 360 ÷ 1.949 = <span class=\"num\">C$184.7M</span> today. That's nearly four times the whole drug, made of cash that will never exist. So forecast every year up to the cliff, and then use zero, or close to it.<br><br>A patent lasts 20 years, but the clock starts when it's filed, and the trials use up much of that. Often 10 to 15 years of sales are left. That's why real models run for about 20 years. Ours is squeezed into eight so that every sum fits." },
+
+    { type: "p", html: "<b>Step 5. From the drug to one share.</b> Shareholders own the drug and the cash in the bank." },
+    { type: "example", title: "DrugCo's share price", lines: [
+      { label: "Value of the drug (enterprise value)", math: "", result: "C$47.1M" },
+      { label: "Plus cash, less debt", math: "+ 30 − 0", result: "C$30M" },
+      { label: "Value of all the shares (equity value)", math: "47.1 + 30", result: "C$77.1M" },
+      { label: "Per share", math: "77.1 ÷ 25M", result: "C$3.08" }
+    ], note: "Of that C$3.08, 30 ÷ 25 = C$1.20 is simply cash." },
+    { type: "why", title: "Why add the cash, if the trials are about to eat it?", html: "Because the trial costs are already in the 47.1, as the minus signs in years 1 to 3. Leave the cash out as well and you'd count them twice." },
+    { type: "p", html: "But watch how fast the cash goes. The amount a company uses up in a year is its <b>burn</b>. DrugCo has 30 and burns 10 in year 1, so 20 is left. Phase III costs 60. It will be <b>C$40M short</b>, and with no sales, it can only sell new shares. <i>When</i> it sells them matters a lot. If it sells now, at C$3.08, it needs 13.0M new shares, and the new holders own 34% of the company. If it waits for a good Phase II result, the shares are worth (154.5 + 20) ÷ 25M = C$6.98. Then 5.7M shares are enough, and they own 19%. But if it waits and the result is bad, nobody will buy. And once everyone can see the bank account is nearly empty, buyers ask for a steep discount." },
+
+    { type: "p", html: "<b>Step 6. Several drugs.</b> Do all of this once per drug, because each has its own patients, price, phase, chance and patent date. Then add them up. That's a <b>sum of the parts</b>. Suppose DrugCo had a second drug worth C$20M on its own sums, and head office costs that belong to neither drug, worth −C$12M today. The company would be worth 47.1 + 20 − 12 = <span class=\"num\">C$55.1M</span> before cash. The chance must go on each drug separately, never on the total. And a company that keeps launching new drugs to replace old ones may deserve a terminal value after all, though a cautious one." },
+
+    { type: "p", html: "<b>Step 7. Don't stop at one number.</b> Nobody knows the right market share. So change one input at a time and see which ones matter." },
+    { type: "table", caption: "What moves the value?", head: ["Change one thing", "Drug worth", "Per share"], rows: [
+      ["As above", "C$47.1M", "C$3.08"],
+      ["Peak share 5%, not 10%", "C$9.5M", "C$1.58"],
+      ["Peak share 15%", "C$84.7M", "C$4.59"],
+      ["Generics one year later", "C$63.7M", "C$3.75"],
+      ["Discount rate 12%", "C$40.8M", "C$2.83"]
+    ], note: "Each row redoes the tables above with that one input changed." },
+    { type: "p", html: "Now you can use it. If somebody offers you DrugCo shares at C$6, ask what you'd have to believe. Even 15% of the market only gets you to C$4.59. You'd need several good surprises at once." },
+
+    { type: "quiz", q: ["A drug has just started Phase III, which will cost C$50 million this year.", "If it works, the drug earns C$200 million of cash next year. The chance of that is 60%.", "What cash do you count for each year, before discounting?"], options: ["−50 and 120", "−30 and 120", "−50 and 200, with a higher discount rate and a 60% chance on top"], a: 0, why: "Phase III has already started, so its cost is certain: count all 50. The sales depend on it working: 60% × 200 = 120. The second answer puts the chance on money that will be spent either way. The third counts the same risk twice, once in the rate and once in the chance." }
+  ],
+  skeleton: [
+    "Revenue: patients × diagnosed × market share × price.",
+    "Costs: trials first, then about 40% of revenue. Take off tax.",
+    "Chance: weight each year by the odds of getting that far. The current phase counts in full.",
+    "Today's money at a normal rate, about 10%. Don't raise it for the same risk.",
+    "No terminal value after the patent cliff. Add cash, divide by shares, do it once per drug, show a range."
+  ],
+  say: [
+    "I'd forecast the drug as if it's approved, then adjust for the chance that it isn't.",
+    "Revenue is the number of patients, times the share who are diagnosed and treated, times our market share, times the price. I'd take off the trial costs before launch, and running costs and tax after it. Then I'd weight each year's cash by the odds of getting that far. The current phase counts in full, because that money is spent either way.",
+    "I'd discount at a normal rate, say 10%. Raising it for the risk of failure as well would count that risk twice. I'd stop when the patent ends, because generics take the price down, so there's usually no terminal value.",
+    "Then I'd add cash, subtract debt and divide by the shares. With several drugs, I'd value each one separately, add them up, and show a range."
+  ],
+  followUps: [
+    { ask: "Would you use comparable companies or past deals too?", say: "As a check. There's no profit, so I'd compare enterprise value with peak sales, or with sales expected about five years after launch, for companies in the same trial phase. Two problems: those forecasts are hard to find, and you often can't tell if they were already cut for the chance of failure. So here the DCF carries more weight, which is unusual for a company with no revenue." },
+    { ask: "What about the losses it makes during the trials?", say: "They can cut tax later. DrugCo loses 70 million over the three years. If the drug is approved, that saves about 17.5 million of tax at 25%. Weighted at 20% and brought back to today, it's worth about 2.4 million, or 10 cents a share. A full model includes it." },
+    { ask: "Do you put the chance on revenue or on the final cash flow?", say: "With one drug it makes no difference, as long as every line after launch gets the same chance. 20% of 400 million of revenue is 80, and 45% of that is the same 36. With several drugs I'd put it on each drug's own lines, because the chances differ." }
+  ],
+  traps: [
+    "Weighting the cash flows by the chance of approval and also raising the discount rate for the same risk.",
+    "Multiplying the current phase's cost by a chance. It is being spent whatever happens.",
+    "Adding a terminal value that grows for ever to a drug whose patent runs out."
+  ],
+  terms: [
+    { term: "Phase I, II and III", def: "The three rounds of testing a drug on people: is it safe, does it seem to work, and does it really work in a large group. A regulator then decides on approval." },
+    { term: "Risk-adjusted DCF", def: "A DCF where each year's cash is multiplied by the chance the project gets that far, then discounted at a normal rate." },
+    { term: "Peak sales", def: "The highest yearly revenue a drug is expected to reach, usually some years after launch." },
+    { term: "Patent", def: "A legal right to be the only seller of an invention for a limited time: 20 years from the day it was filed." },
+    { term: "Generic", def: "A copy of a drug, sold by other companies once the patent has ended, at a much lower price." },
+    { term: "Patent cliff", def: "The sudden drop in a drug's revenue when its patent ends and generics arrive." },
+    { term: "Burn", def: "How much cash a company uses up in a period, when it spends more than it brings in." }
+  ],
+  checks: [
+    { label: "Diagnosed", expr: "1000000*0.2", expect: 200000 },
+    { label: "Peak patients", expr: "200000*0.1", expect: 20000 },
+    { label: "Peak revenue (M)", expr: "20000*20000/1000000", expect: 400 },
+    { label: "Patients at 50%", expr: "200000*0.5", expect: 100000 },
+    { label: "Revenue at 50% (M)", expr: "100000*20000/1000000", expect: 2000 },
+    { label: "Half of peak", expr: "400/2", expect: 200 },
+    { label: "After the cliff", expr: "400*(1-0.9)", expect: 40 },
+    { label: "Running costs", expr: "400*0.4", expect: 160 },
+    { label: "Operating profit", expr: "400-160", expect: 240 },
+    { label: "Margin %", expr: "240/400*100", expect: 60 },
+    { label: "Tax", expr: "240*0.25", expect: 60 },
+    { label: "Peak cash", expr: "240-60", expect: 180 },
+    { label: "Cash per revenue dollar", expr: "180/400", expect: 0.45 },
+    { label: "Year 4 cash", expr: "200*0.45", expect: 90 },
+    { label: "Year 8 cash", expr: "40*0.45", expect: 18 },
+    { label: "Chance of approval %", expr: "0.4*0.5*100", expect: 20 },
+    { label: "Weighted Phase III", expr: "-30*0.4", expect: -12 },
+    { label: "Weighted year 4", expr: "90*0.2", expect: 18 },
+    { label: "Weighted peak", expr: "180*0.2", expect: 36 },
+    { label: "Weighted year 8", expr: "18*0.2", expect: 3.6 },
+    { label: "Factor 2", expr: "Math.pow(1.1,2)", expect: 1.21 },
+    { label: "Factor 3", expr: "Math.pow(1.1,3)", expect: 1.331 },
+    { label: "Factor 4", expr: "Math.pow(1.1,4)", expect: 1.464 },
+    { label: "Factor 5", expr: "Math.pow(1.1,5)", expect: 1.611 },
+    { label: "Factor 6", expr: "Math.pow(1.1,6)", expect: 1.772 },
+    { label: "Factor 7", expr: "Math.pow(1.1,7)", expect: 1.949 },
+    { label: "Factor 8", expr: "Math.pow(1.1,8)", expect: 2.144 },
+    { label: "PV year 1", expr: "-10/1.1", expect: -9.09 },
+    { label: "PV year 2", expr: "-12/Math.pow(1.1,2)", expect: -9.92 },
+    { label: "PV year 3", expr: "-12/Math.pow(1.1,3)", expect: -9.02 },
+    { label: "PV year 4", expr: "18/Math.pow(1.1,4)", expect: 12.29 },
+    { label: "PV year 5", expr: "36/Math.pow(1.1,5)", expect: 22.35 },
+    { label: "PV year 6", expr: "36/Math.pow(1.1,6)", expect: 20.32 },
+    { label: "PV year 7", expr: "36/Math.pow(1.1,7)", expect: 18.47 },
+    { label: "PV year 8", expr: "3.6/Math.pow(1.1,8)", expect: 1.68 },
+    { label: "Value of the drug", expr: "-10/1.1-12/Math.pow(1.1,2)-12/Math.pow(1.1,3)+18/Math.pow(1.1,4)+36/Math.pow(1.1,5)+36/Math.pow(1.1,6)+36/Math.pow(1.1,7)+3.6/Math.pow(1.1,8)", expect: 47.1 },
+    { label: "Double counting: 20% rate as well", expr: "-10/1.2-12/Math.pow(1.2,2)-12/Math.pow(1.2,3)+18/Math.pow(1.2,4)+36/Math.pow(1.2,5)+36/Math.pow(1.2,6)+36/Math.pow(1.2,7)+3.6/Math.pow(1.2,8)", expect: 22.5, tol: 0.05 },
+    { label: "After Phase II works: year 4", expr: "90*0.5", expect: 45 },
+    { label: "After Phase II works: peak", expr: "180*0.5", expect: 90 },
+    { label: "After Phase II works: year 8", expr: "18*0.5", expect: 9 },
+    { label: "Drug after Phase II works", expr: "-30/1.1-30/Math.pow(1.1,2)+45/Math.pow(1.1,3)+90/Math.pow(1.1,4)+90/Math.pow(1.1,5)+90/Math.pow(1.1,6)+9/Math.pow(1.1,7)", expect: 154.5, tol: 0.05 },
+    { label: "40% of it", expr: "0.4*154.5", expect: 61.8 },
+    { label: "Less year 1", expr: "61.8-10", expect: 51.8 },
+    { label: "Back one year", expr: "51.8/1.1", expect: 47.1, tol: 0.05 },
+    { label: "Mistaken terminal value", expr: "36/0.10", expect: 360 },
+    { label: "Mistaken terminal value today", expr: "360/Math.pow(1.1,7)", expect: 184.7, tol: 0.05 },
+    { label: "Times the drug's value", expr: "184.7/47.1", expect: 3.92 },
+    { label: "Equity value", expr: "47.1+30", expect: 77.1 },
+    { label: "Per share", expr: "77.1/25", expect: 3.08 },
+    { label: "Cash per share", expr: "30/25", expect: 1.2 },
+    { label: "Cash after year 1", expr: "30-10", expect: 20 },
+    { label: "Phase III cost", expr: "30+30", expect: 60 },
+    { label: "Shortfall", expr: "60-20", expect: 40 },
+    { label: "New shares now", expr: "40/3.08", expect: 13.0, tol: 0.05 },
+    { label: "New holders' slice now %", expr: "(40/3.08)/(25+40/3.08)*100", expect: 34, tol: 0.5 },
+    { label: "Share price after a good result", expr: "(154.5+20)/25", expect: 6.98 },
+    { label: "New shares later", expr: "40/6.98", expect: 5.7, tol: 0.05 },
+    { label: "New holders' slice later %", expr: "(40/6.98)/(25+40/6.98)*100", expect: 19, tol: 0.5 },
+    { label: "Two drugs", expr: "47.1+20-12", expect: 55.1 },
+    { label: "Share 5%", expr: "-10/1.1-12/Math.pow(1.1,2)-12/Math.pow(1.1,3)+0.5*(18/Math.pow(1.1,4)+36/Math.pow(1.1,5)+36/Math.pow(1.1,6)+36/Math.pow(1.1,7)+3.6/Math.pow(1.1,8))", expect: 9.5, tol: 0.05 },
+    { label: "Share 5%, per share", expr: "(9.5+30)/25", expect: 1.58 },
+    { label: "Share 15%", expr: "-10/1.1-12/Math.pow(1.1,2)-12/Math.pow(1.1,3)+1.5*(18/Math.pow(1.1,4)+36/Math.pow(1.1,5)+36/Math.pow(1.1,6)+36/Math.pow(1.1,7)+3.6/Math.pow(1.1,8))", expect: 84.7, tol: 0.05 },
+    { label: "Share 15%, per share", expr: "(84.7+30)/25", expect: 4.59 },
+    { label: "Generics a year later", expr: "-10/1.1-12/Math.pow(1.1,2)-12/Math.pow(1.1,3)+18/Math.pow(1.1,4)+36/Math.pow(1.1,5)+36/Math.pow(1.1,6)+36/Math.pow(1.1,7)+36/Math.pow(1.1,8)+3.6/Math.pow(1.1,9)", expect: 63.7, tol: 0.05 },
+    { label: "Generics a year later, per share", expr: "(63.7+30)/25", expect: 3.75 },
+    { label: "Rate 12%", expr: "-10/1.12-12/Math.pow(1.12,2)-12/Math.pow(1.12,3)+18/Math.pow(1.12,4)+36/Math.pow(1.12,5)+36/Math.pow(1.12,6)+36/Math.pow(1.12,7)+3.6/Math.pow(1.12,8)", expect: 40.8, tol: 0.05 },
+    { label: "Rate 12%, per share", expr: "(40.8+30)/25", expect: 2.83 },
+    { label: "Quiz: sales", expr: "0.6*200", expect: 120 },
+    { label: "Quiz: wrong cost", expr: "0.6*-50", expect: -30 },
+    { label: "Trial losses", expr: "10+30+30", expect: 70 },
+    { label: "Tax saved", expr: "70*0.25", expect: 17.5 },
+    { label: "Tax saved, weighted, today", expr: "17.5*0.2/Math.pow(1.1,4)", expect: 2.4, tol: 0.05 },
+    { label: "Tax saved per share", expr: "2.4/25", expect: 0.1 },
+    { label: "Weighted revenue", expr: "0.2*400", expect: 80 },
+    { label: "Weighted cash from the top", expr: "80*0.45", expect: 36 }
+  ]
+});
 // FILE-COMPLETE

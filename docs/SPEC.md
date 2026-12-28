@@ -62,7 +62,8 @@ content/20-ev.js / 21-ev-t2.js
 content/30-valuation.js / 31-valuation-t2.js
 content/40-dcf.js / 41-dcf-t2.js
 content/50-ma.js / 51-ma-t2.js
-content/60-capital-markets.js (Tier 3)
+content/60-capital-markets.js
+content/70-venture.js   venture rounds and cap tables (Tier 2)
 tools/sync-content.js   rewrites the content <script> tags in index.html and the service worker's
                         file list and version from whatever files exist in content/
 sw.js                   service worker
@@ -87,7 +88,7 @@ Each content file only calls `IBP.topic(...)` and `IBP.q(...)`. They must also l
 ```js
 IBP.q({
   id: "acct-dep-10",            // unique, kebab-case, starts with the topic id
-  topic: "acct",                // acct | ev | val | dcf | ma | cm
+  topic: "acct",                // acct | ev | val | dcf | ma | cm | vc
   tier: 1,                      // 1 must-know, 2 likely, 3 stretch
   order: 130,                   // position in the path; ranges are assigned in section 5
   ask: "If depreciation goes up by $10, what happens to the three statements?",
@@ -113,6 +114,7 @@ IBP.q({
 | `steps` | `title`, `steps: [{ title, html }]` | a tap-through sequence, one idea per step (position is saved) |
 | `example` | `title`, `lines: [{ label, math, result }]`, `note` | a worked numeric example, one line of arithmetic per row |
 | `table` | `caption`, `head: []`, `rows: [[]]`, `note` | max 4 columns, short cells |
+| `bars` | `caption`, `rows: [{ label, parts: [{ name, value, show }] }]`, `note` | who owns what, or who gets what: one bar per row, split into named parts (`value` sizes the part, `show` is the printed figure, such as `51.2%`); at most 6 names |
 | `quiz` | `q`, `options: []`, `a` (index), `why` | one quick check, answered before moving on |
 | `tool` | `id`, `preset`, `caption` | embeds an interactive tool (ids in section 6); the page must still make sense if the tool is missing |
 
@@ -146,8 +148,8 @@ The reader is smart but does NOT remember accounting. He has to say these answer
    is the same answer as 3 to 5 beats.
 6. **Honest nuance.** Where guides disagree (for example which method gives the highest value), give the
    consensus answer first, then the nuance in one sentence.
-7. Tight. A Tier 1 page teaches in roughly 300 to 600 words plus examples; Tier 2 in 150 to 350 and
-   leans on `prereq`. No motivational filler, no "great question".
+7. As long as the idea needs and no longer. No step is skipped to save space, and nothing is said twice
+   unless it is a second way of seeing the same idea (section 8). No motivational filler, no "great question".
 8. Conventions: Canadian dollars written `C$` in company examples (the classic "$10 of depreciation"
    questions keep a bare `$` as interviewers say them); tax rate 25% unless the question changes it
    (note once, where relevant, that Canadian combined corporate rates are roughly 26 to 27% and that
@@ -200,6 +202,7 @@ A fictional, generic Canadian manufacturer. Use these numbers exactly (C$ millio
 - T2 `acct-writedown` 180: Walk me through a $100 asset write-down.
 - T2 `acct-sbc` 185: How does stock-based compensation flow through the statements, and is it a real cost?
 - T2 `acct-one-statement` 190: If you could only have one statement (or two) to judge a company, which and why?
+- T2 `acct-ratios` 192: Which ratios tell you whether a company is healthy?
 - T2 `acct-deferred-tax` 195: What are deferred tax liabilities and assets?
 
 **Enterprise value (`ev`, order 200 to 299)**: file `content/20-ev.js`
@@ -219,6 +222,7 @@ A fictional, generic Canadian manufacturer. Use these numbers exactly (C$ millio
 - T1 `val-precedents` 320: Walk me through precedent transactions. Why are they usually higher than comps?
 - T1 `val-highest` 330: Which method gives the highest valuation?
 - T1 `val-unprofitable` 340: How do you value a company with no profits, or no revenue?
+- T2 `val-drug-company` 345: How do you value a drug company before approval?
 - T2 `val-football-field` 350: What is a football field and how do you use it?
 - T2 `val-ltm-ntm` 355: Trailing or forward multiples? What is LTM and how do you calculate it?
 - T2 `val-private` 360: How is valuing a private company different?
@@ -226,7 +230,9 @@ A fictional, generic Canadian manufacturer. Use these numbers exactly (C$ millio
 - T2 `val-sotp` 370: What is a sum-of-the-parts valuation and when is it used?
 
 **DCF (`dcf`, order 400 to 499)**: file `content/40-dcf.js`
-- T1 `dcf-walk` 400: Walk me through a DCF.
+- T1 `dcf-forever` 400: What would you pay today for C$10 a year, forever? (present value, discount rate, cash ÷ (rate − growth))
+- T2 `dcf-npv-irr` 404: What are NPV and IRR, and how do they tell you yes or no?
+- T1 `dcf-walk` 408: Walk me through a DCF.
 - T1 `dcf-ufcf` 410: How do you get from revenue to unlevered free cash flow?
 - T1 `dcf-wacc` 420: What is WACC and how do you calculate it?
 - T1 `dcf-cost-of-equity` 430: How do you calculate the cost of equity? What is beta?
@@ -249,24 +255,55 @@ A fictional, generic Canadian manufacturer. Use these numbers exactly (C$ millio
 - T1 `ma-walk-deal` 551: Tell me about a recent deal you followed. (teach the structure of a good answer: who bought or raised what, the price and how it was paid or the security sold, the rationale, the valuation multiple, your view; use a clearly fictional worked illustration, and tell the reader to prepare one real public deal of their own)
 - T2 `ma-sell-side-process` 560: Walk me through a sell-side M&A process.
 - T2 `ma-premium` 565: Why do buyers pay a premium, and how do you judge whether it is reasonable?
+- T2 `ma-true-price` 567: What does the buyer really pay? (debt, cash, working capital, fees; cash-free debt-free)
 - T2 `ma-exchange-ratio` 570: In an all-share merger, how is the exchange ratio set and who ends up owning what?
 - T2 `ma-strategic-vs-financial` 575: Who pays more, a strategic buyer or a financial buyer, and why?
 - T2 `ma-ppa-dtl` 580: What happens to the balance sheet in an acquisition? (purchase price allocation, write-ups, deferred tax)
 - T2 `ma-fairness-earnout` 585: What is a fairness opinion? What is an earnout and when is it used?
+- T3 `ma-tax-losses` 590: What are a company's past tax losses worth to a buyer?
 - T2 `ma-lbo-walk` 552: Walk me through an LBO. (what it is, why debt raises the buyer's return, the five steps, where returns come from; embed tool `lbo`)
 - T2 `ma-lbo-candidate` 554: What makes a good LBO candidate, and why does an LBO usually give the lowest valuation?
 
 **Small-cap capital markets and associate-level (`cm`, order 600 to 699)**: file `content/60-capital-markets.js` (all Tier 3 unless marked)
-- `cm-private-placement` 600: What is a private placement and why would a small company choose one over a public offering?
-- `cm-units-warrants` 610: A company sells units of one share and half a warrant. What is the investor buying and what does it do to dilution?
-- `cm-pre-post-money` 620: Pre-money versus post-money: a company raises C$5M at a C$20M pre-money. What does the investor own?
-- `cm-bought-vs-agency` 630: Bought deal versus best-efforts (agency) offering: who carries the risk and how is the dealer paid?
+- T2 `cm-private-placement` 600: What is a private placement and why would a small company choose one over a public offering?
+- T2 `cm-units-warrants` 610: A company sells units of one share and half a warrant. What is the investor buying and what does it do to dilution?
+- T2 `cm-ipo` 622: Walk me through an IPO.
+- T2 `cm-follow-on` 626: A listed company sells new shares below the market price. What happens to the price and the owners?
+- T2 `cm-bought-vs-agency` 630: Bought deal versus best-efforts (agency) offering: who carries the risk and how is the dealer paid?
+- T2 `cm-primary-secondary` 635: Who gets the money, the company or the sellers? (primary, secondary, over-allotment)
 - `cm-debt-basics` 640: Senior secured debt, mezzanine and convertibles: how do they rank and what does each cost the company?
 - `cm-preferred` 650: What are preferred shares and why would a company issue them instead of common shares or debt?
 - `cm-pre-revenue` 660: How would you value and finance a development-stage company with contracted but not yet earned revenue?
 - `cm-go-public` 670: IPO versus reverse takeover: how does a small Canadian company go public?
 - `cm-ifrs` 680: What changes under IFRS that matters for these answers? (leases and EBITDA, where interest sits in the cash flow statement, capitalized development costs)
-- `cm-debt-vs-equity-raise` 690: A growing company needs C$10M. How do you decide between debt and equity?
+- T2 `cm-debt-vs-equity-raise` 690: A growing company needs C$10M. How do you decide between debt and equity?
+
+**Venture rounds and cap tables (`vc`, order 700 to 799)**: file `content/70-venture.js` (all Tier 2)
+- `vc-cap-table` 700: Walk me through a cap table.
+- `vc-pre-post-money` 705: Pre-money versus post-money: a company raises C$5M at a C$20M pre-money. What does the investor own?
+- `vc-option-pool` 710: Who pays for the option pool?
+- `vc-liquidation-preference` 720: What is a liquidation preference, and when does the investor give it up?
+- `vc-exit-waterfall` 730: A company with three rounds is sold. Who gets what?
+- `vc-participating` 740: What is participating preferred?
+- `vc-safe-notes` 750: How do SAFEs and convertible notes turn into shares?
+- `vc-down-round` 760: What happens to everyone in a down round?
+- `vc-runway` 770: How long will the cash last, and how much should the company raise?
+- `vc-walk-financing` 780: Walk me through a financing you worked on.
+
+### SproutCo, the venture example
+
+One made-up food start-up runs through every `vc` lesson. Use these numbers exactly (C$ and shares in millions):
+
+| Event | Agreed | Works out to |
+|---|---|---|
+| Founding | two founders take 8 shares (4 each) | 100% founders |
+| Option pool, before the seed round | 20% of the company before the cash | 8 ÷ 80% = 10 shares, so a pool of 2 |
+| Seed | C$3 for 20% | post 15, pre 12, price 12 ÷ 10 = C$1.20, 2.5 new shares, 12.5 in all: founders 64%, pool 16%, seed 20% |
+| Series A | C$10 for 20% | post 50, pre 40, price 40 ÷ 12.5 = C$3.20, 3.125 new shares, 15.625 in all: founders 51.2%, pool 12.8%, seed 16%, Series A 20% |
+| Series B | C$20 for 20% | post 100, pre 80, price 80 ÷ 15.625 = C$5.12, 3.90625 new shares, 19.53125 in all: founders 40.96%, pool 10.24%, seed 12.8%, Series A 16%, Series B 20% |
+| Down round (instead of that Series B) | C$8 at a C$25 pre-money | price 25 ÷ 15.625 = C$1.60, half the Series A price; 5 new shares, 20.625 in all |
+
+Seed, Series A and Series B each hold preferred shares with a 1x liquidation preference (3, 10 and 20).
 
 ## 6. Tool ids (for `tool` blocks)
 
@@ -307,3 +344,26 @@ for (const q of qs) {
 console.log(qs.length + " questions, " + bad + " problems");
 process.exit(bad ? 1 : 0);
 ```
+
+## 8. How lessons explain (binding for new and rewritten lessons)
+
+Added after the reader said the first explanations were confusing and that these habits made ideas click.
+
+1. **No number appears before the reader knows where it came from.** The first time a figure is used, say
+   which of three things it is: somebody **agreed** it (say who, and what each side wanted), it is
+   **given** (a fact of the example), or it is **worked out** (show the sum). "The investor says the
+   company is worth C$12M" fails. "They agree C$3M for 20%, so the whole company is priced at 3 ÷ 20% =
+   C$15M; that price is a negotiated opinion, not a calculation from profits" passes. The same goes for
+   conditions: say who asked for it and why they want it.
+2. **Every table or example row reads on its own.** A label says what the row is in words ("Shares that
+   exist just before the cash arrives: 8M founders + 2M set aside for staff"), never a bare "8M + 2M".
+3. **Start from a choice a person faces**, then give it its finance name. Name the concept every time.
+4. **One business, one change at a time.** Do the step, look at what moved, then the next step. If an
+   effect reverses later, show the reversal.
+5. **A question to ask yourself beats a list to memorise.**
+6. **Say the reader's doubt out loud, then answer it.** Say what people usually get wrong.
+7. **Two ways of seeing it.** Where an idea has a good second analogy or wording, give both, the second
+   introduced as "Another way to see it". A second way must add a new angle. Never invent one for show.
+8. **Test the ends.** When a term or rule matters only sometimes, show a bad, a middling and a great case.
+9. **Replace, don't stack.** A rewritten lesson is one explanation from start to finish. Keep a part of
+   the old one only if it is useful and not already covered, and fit it into the flow.

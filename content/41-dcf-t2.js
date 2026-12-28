@@ -1,4 +1,4 @@
-// DCF, Tier 2: seven likely follow-up questions (order 450 to 480).
+// DCF, Tier 2: eight likely questions (NPV and IRR at 404, then follow-ups, order 450 to 480).
 // EV to share price, unlevering and relevering beta, unlevered vs levered cash flow, sensitivities,
 // WACC as debt rises, the mid-year convention, and discount rates for small or early-stage companies.
 // Numbers use the shared Northfield Co. base case (docs/SPEC.md section 5, C$ millions). Free cash flow
@@ -411,6 +411,132 @@ IBP.q({
     { label: "PV at 10%", expr: "10/Math.pow(1.10,5)", expect: 6.21 },
     { label: "PV at 15.1%", expr: "10/Math.pow(1.151,5)", expect: 4.95 },
     { label: "PV at 30%", expr: "10/Math.pow(1.30,5)", expect: 2.69 }
+  ]
+});
+
+IBP.q({
+  id: "dcf-npv-irr",
+  topic: "dcf",
+  tier: 2,
+  order: 404,
+  ask: "What are NPV and IRR, and how do they tell you yes or no?",
+  alsoAsked: ["Would you rather have a high NPV or a high IRR?", "Where does an IRR come from?", "How do you decide whether an investment is worth making?"],
+  testing: "Whether you can compare a price with what something is worth, compare a return with what you could earn elsewhere, and explain why the two tests agree.",
+  prereq: ["dcf-forever"],
+  learn: [
+    { type: "p", html: "A parking space is for sale. Should you buy it? There are two ways to decide, and both are ordinary common sense:<br><br><b>1. Price against worth.</b> What are they asking, and what is it worth to me? Buy if they're asking less than it's worth.<br><b>2. Return against return.</b> What will it earn me, and what could I earn elsewhere? Buy if it earns more.<br><br>The first is called <b>NPV</b>, the second <b>IRR</b>. We'll run both on the same space, and see why they give the same answer." },
+    { type: "example", title: "The deal, and where each number comes from", lines: [
+      { label: "Asking price: what the seller wants today", math: "", result: "C$40,000" },
+      { label: "Rent: tenants in this garage pay C$300 a month", math: "300 × 12", result: "C$3,600 a year" },
+      { label: "Your own guess: you keep it 3 years, then sell it for what you paid", math: "", result: "C$40,000" },
+      { label: "What you could earn a year on something about as risky", math: "", result: "8%" }
+    ], note: "To keep it simple, each year's rent arrives at the end of the year, and there are no taxes or fees. That 8% is your <b>opportunity cost</b>, what you give up by choosing this instead. Used on future money, it's called the <b>discount rate</b>." },
+
+    { type: "p", html: "<b>Way 1, step 1. What is the space worth to you today?</b> You'll collect C$3,600, then C$3,600, then C$43,600 (the last rent plus the sale). You can't just add those up, because of the <b>time value of money</b>: a dollar you have now can be invested, so a dollar that comes later is worth less. At 8%, C$1 becomes C$1.08 in a year. So bring each payment back by dividing by 1.08, once for every year you wait." },
+    { type: "example", title: "Each payment in today's money, at 8%", lines: [
+      { label: "Rent after 1 year: divide once", math: "3,600 ÷ 1.08", result: "C$3,333.33" },
+      { label: "Rent after 2 years: divide twice", math: "3,600 ÷ 1.08 ÷ 1.08", result: "C$3,086.42" },
+      { label: "Rent and sale after 3 years: divide three times", math: "43,600 ÷ 1.08³", result: "C$34,611.09" },
+      { label: "What the space is worth to you today", math: "add the three", result: "C$41,030.84" }
+    ], note: "Dividing by 1.08 twice is usually written ÷ 1.08². The total is the <b>present value</b>, also called the <b>intrinsic value</b>: what the space is worth because of the cash it brings in, whatever anyone is asking for it." },
+    { type: "p", html: "<b>Way 1, step 2. Compare it with the price.</b> It's worth C$41,030.84 to you and they want C$40,000. The difference, 41,030.84 − 40,000 = <span class=\"num\">C$1,030.84</span>, is the <b>net present value</b>, or <b>NPV</b>. \"Net\" means after taking off what you pay. It's above zero, so buy. In words: this space earns you your 8% <b>and</b> about C$1,031 on top, in today's money. If they were asking C$43,000, the NPV would be 41,030.84 − 43,000 = −C$1,969.16. Below zero, so walk away." },
+
+    { type: "p", html: "<b>Way 2. What will it earn you?</b> The 8% is what you're <b>asking for</b>. It isn't what the space will actually <b>pay</b>. To find that, turn the question round. Leave the price at C$40,000 and look for the yearly rate at which the space is worth exactly C$40,000. Except in very simple cases there's no neat formula for this, so you do what a spreadsheet does: try a rate, look, and try again." },
+    { type: "p", html: "<b>Try 8%.</b> We just did. It's worth C$1,030.84 more than the price, so it must earn more than 8%.<br><br><b>Try 10%.</b> Now divide by 1.10 for each year: 3,600 ÷ 1.10 = 3,272.73, then 3,600 ÷ 1.10² = 2,975.21 (that's ÷ 1.10 twice), then 43,600 ÷ 1.10³ = 32,757.33. Total C$39,005.26. That's C$994.74 less than the price, so it earns less than 10%.<br><br><b>Try 9%.</b> 8% was too low and 10% too high, so go in between. 3,302.75 + 3,030.05 + 33,667.20 = C$40,000, exactly the price. That's the one." },
+    { type: "table", caption: "Looking for the rate", head: ["Rate you try", "Worth today", "Less the price", "So it earns"], rows: [
+      ["6%", "C$43,207.61", "+3,207.61", "more than 6%"],
+      ["8%", "C$41,030.84", "+1,030.84", "more than 8%"],
+      ["10%", "C$39,005.26", "−994.74", "less than 10%"],
+      ["<b>9%</b>", "<b>C$40,000.00</b>", "<b>0</b>", "<b>exactly 9%</b>"]
+    ], note: "The higher the rate you demand, the less the same cash is worth to you." },
+    { type: "p", html: "That 9% is the <b>internal rate of return</b>, or <b>IRR</b>: <b>the discount rate that makes the NPV zero</b>. Now compare the two rates. You want 8%, you expect to get 9%, so buy. The discount rate is your target; the IRR is what you think you'll really earn." },
+    { type: "why", title: "Why does an NPV of zero tell you what you earn?", html: "Because discounting asks: <i>how much would I need in a deposit paying this rate to get the same cash?</i> At 9% the answer is C$40,000, which is what you're paying. So buying the space is just like putting C$40,000 in a deposit at 9%.<br><br><b>Another way to see it</b> is to run that deposit forward. C$40,000 earns 40,000 × 9% = <span class=\"num\">C$3,600</span> in a year. Take the C$3,600 out, and C$40,000 is still there to earn C$3,600 again. After the third year you take out the last C$3,600 and your C$40,000. That is exactly what the space pays you. So an IRR is the yearly interest rate your investment works out to." },
+    { type: "why", title: "Why do the two ways agree?", html: "A higher rate makes the same cash worth less today. At 8% the space is worth more than its price. To bring its worth down to the price, you have to raise the rate, and you land on 9%. So whenever NPV is above zero, IRR is above your discount rate, and whenever NPV is below zero, IRR is below it. It's one test, seen from two sides. (This holds for the usual pattern: you pay first and collect later.)" },
+
+    { type: "p", html: "<b>What would change your mind?</b> Four things feed the decision, so any of them can turn a yes into a no. Change one at a time and put it back." },
+    { type: "table", caption: "From yes to no", head: ["Change", "NPV", "IRR", "You want"], rows: [
+      ["Nothing", "+C$1,031", "9.0%", "8%: yes"],
+      ["You can only sell for C$36,000", "−C$2,144", "5.9%", "8%: no"],
+      ["No tenant in the first year", "−C$2,302", "5.8%", "8%: no"],
+      ["Asking price is C$43,000", "−C$1,969", "6.2%", "8%: no"],
+      ["You find 10% elsewhere", "−C$995", "9.0%", "10%: no"]
+    ], note: "Look at the last row. The space still earns 9%. It's a no because your other options got better. Companies work the same way: a lower sale value, weaker cash, a higher price or better options elsewhere can each kill a deal." },
+
+    { type: "p", html: "<b>When the highest IRR is the wrong choice.</b> Two cases catch people out.<br><br><b>Different risk.</b> BigCo can spend C$100 million on one of two projects, each for 3 years, getting its C$100 million back at the end. A brand-new product should bring in 14 a year. As with the parking space, you get back what you put in, so the IRR is simply 14 ÷ 100 = 14%. Expanding an existing factory should bring in 10 a year, an IRR of 10%. The new product looks better. But say investors want 17% for a risk like that, and only 8% for the factory. At 17%, the new product's cash (14, 14, then 114) is worth C$93.4 million today, an NPV of −6.6. At 8%, the factory's (10, 10, then 110) is worth C$105.2 million, an NPV of +5.2. Choose the factory. Each project is measured against the rate for <b>its own</b> risk." },
+    { type: "p", html: "<b>Different size.</b> You can do only one of these, and want 8%. C$100 that becomes C$150 in a year has an IRR of 50%, but its NPV is 150 ÷ 1.08 − 100 = <span class=\"num\">C$38.89</span>. C$10,000 that becomes C$12,000 has an IRR of only 20%, but its NPV is 12,000 ÷ 1.08 − 10,000 = <span class=\"num\">C$1,111.11</span>. IRR is a percentage. NPV is an amount of money. When you must choose one and they rank the choices differently, follow <b>NPV</b>, because it counts the dollars you end up with." },
+    { type: "quiz", q: ["You're offered C$1,100 in one year. The price today is C$1,000.", "You could earn 12% a year on something about as risky.", "Should you buy?"], options: ["Yes, you get back more than you pay", "Yes, the NPV is C$100", "No, the NPV is −C$17.86"], a: 2, why: "Worth today: 1,100 ÷ 1.12 = 982.14, which is less than the C$1,000 price, so NPV = −17.86. The IRR says the same: you'd earn 10%, and you want 12%. Getting back more than you paid isn't enough, because it ignores the opportunity cost. And C$100 is the gain before discounting, not the NPV." }
+  ],
+  skeleton: [
+    "Two tests: price against worth, and return against what I could earn elsewhere.",
+    "NPV = present value of the cash at my discount rate − the price. Above zero, yes.",
+    "IRR = the discount rate that makes NPV zero: what I expect to earn. Above my discount rate, yes.",
+    "Same test from two sides: if it's worth more than the price at 8%, it earns more than 8%.",
+    "Ranking projects: use each one's own rate for risk, and follow NPV, because it counts dollars."
+  ],
+  say: [
+    "They're two ways of asking whether an investment is worth its price.",
+    "For NPV, I bring all the future cash back to today at my discount rate, which is what I could earn elsewhere at similar risk, and subtract the price. If the answer is above zero, I invest. IRR turns that round: it's the discount rate that makes the NPV zero, so it's the yearly return I expect to earn. If it beats my discount rate, I invest.",
+    "For one ordinary investment they always agree. A positive NPV means the IRR is above the discount rate.",
+    "They can disagree on ranking. A small project can have a high IRR but add very few dollars, so if I can only do one, I'd go with the higher NPV. And I'd hold each project to a rate that fits its own risk."
+  ],
+  followUps: [
+    { ask: "Can you work out an IRR by hand?", say: "Only in simple cases, like one payment in and one out. If 10,000 becomes 14,641 after four years, that's 1.4641 times, and the fourth root of that is 1.10, so 10% a year. With cash in between, you try rates until the NPV is zero, or let a spreadsheet do it." },
+    { ask: "When does IRR mislead you?", say: "When you compare projects of different sizes or lengths, and when cash goes out again at the end, like a mine that has to be cleaned up. Then there can be two IRRs, or none. NPV still works in all of those cases." },
+    { ask: "What discount rate would a company use?", say: "Usually its WACC, the blended return its lenders and shareholders want. If a project is much riskier or safer than the company as a whole, I'd use a rate that fits the project." }
+  ],
+  traps: [
+    "Mixing up the two rates. The discount rate is what you want; the IRR is what you expect to get.",
+    "Picking the highest IRR without asking how risky and how big each project is.",
+    "Trusting the NPV function in a spreadsheet to be \"net\". It gives you the present value of the cash you feed it, so you still have to subtract the price."
+  ],
+  terms: [
+    { term: "Present value", def: "What future cash is worth today: each payment divided by (1 + discount rate) once for every year you wait, then added up." },
+    { term: "Intrinsic value", def: "What something is worth because of the cash it will produce, whatever price anyone is asking." },
+    { term: "NPV (net present value)", def: "The present value of the cash an investment brings in, minus what you pay for it. Above zero means it earns more than your discount rate." },
+    { term: "IRR (internal rate of return)", def: "The yearly return an investment works out to: the discount rate at which its NPV is exactly zero." },
+    { term: "Discount rate", def: "What you could earn elsewhere at similar risk (your opportunity cost), used to turn future money into today's money." }
+  ],
+  checks: [
+    { label: "Rent a year", expr: "300*12", expect: 3600 },
+    { label: "Year 3 cash", expr: "3600+40000", expect: 43600 },
+    { label: "Year 1 at 8%", expr: "3600/1.08", expect: 3333.33 },
+    { label: "Year 2 at 8%", expr: "3600/1.08/1.08", expect: 3086.42 },
+    { label: "Year 3 at 8%", expr: "43600/Math.pow(1.08,3)", expect: 34611.09 },
+    { label: "PV at 8%", expr: "3600/1.08+3600/Math.pow(1.08,2)+43600/Math.pow(1.08,3)", expect: 41030.84 },
+    { label: "NPV at 8%", expr: "41030.84-40000", expect: 1030.84 },
+    { label: "NPV at a price of 43,000", expr: "41030.84-43000", expect: -1969.16 },
+    { label: "Year 1 at 10%", expr: "3600/1.10", expect: 3272.73 },
+    { label: "Year 2 at 10%", expr: "3600/1.10/1.10", expect: 2975.21 },
+    { label: "Year 3 at 10%", expr: "43600/Math.pow(1.10,3)", expect: 32757.33 },
+    { label: "PV at 10%", expr: "3600/1.10+3600/Math.pow(1.10,2)+43600/Math.pow(1.10,3)", expect: 39005.26 },
+    { label: "NPV at 10%", expr: "39005.26-40000", expect: -994.74 },
+    { label: "PV at 9%", expr: "3600/1.09+3600/Math.pow(1.09,2)+43600/Math.pow(1.09,3)", expect: 40000 },
+    { label: "Year 1 at 9%", expr: "3600/1.09", expect: 3302.75 },
+    { label: "Year 2 at 9%", expr: "3600/1.09/1.09", expect: 3030.05 },
+    { label: "Year 3 at 9%", expr: "43600/Math.pow(1.09,3)", expect: 33667.20 },
+    { label: "PV at 6%", expr: "3600/1.06+3600/Math.pow(1.06,2)+43600/Math.pow(1.06,3)", expect: 43207.61 },
+    { label: "NPV at 6%", expr: "43207.61-40000", expect: 3207.61 },
+    { label: "Deposit at 9%", expr: "40000*0.09", expect: 3600 },
+    { label: "Sell for 36,000: NPV", expr: "3600/1.08+3600/Math.pow(1.08,2)+39600/Math.pow(1.08,3)-40000", expect: -2144, tol: 0.5 },
+    { label: "Sell for 36,000: NPV is zero at 5.854%", expr: "3600/1.058544+3600/Math.pow(1.058544,2)+39600/Math.pow(1.058544,3)-40000", expect: 0, tol: 0.5 },
+    { label: "Empty first year: NPV", expr: "3600/Math.pow(1.08,2)+43600/Math.pow(1.08,3)-40000", expect: -2302, tol: 0.5 },
+    { label: "Empty first year: NPV is zero at 5.829%", expr: "3600/Math.pow(1.058285,2)+43600/Math.pow(1.058285,3)-40000", expect: 0, tol: 0.5 },
+    { label: "Price 43,000: NPV is zero at 6.185%", expr: "3600/1.061846+3600/Math.pow(1.061846,2)+43600/Math.pow(1.061846,3)-43000", expect: 0, tol: 0.5 },
+    { label: "New product: NPV is zero at 14%", expr: "14/1.14+14/Math.pow(1.14,2)+114/Math.pow(1.14,3)-100", expect: 0 },
+    { label: "New product: worth at 17%", expr: "14/1.17+14/Math.pow(1.17,2)+114/Math.pow(1.17,3)", expect: 93.4, tol: 0.05 },
+    { label: "New product: NPV at 17%", expr: "14/1.17+14/Math.pow(1.17,2)+114/Math.pow(1.17,3)-100", expect: -6.6, tol: 0.05 },
+    { label: "Factory: NPV is zero at 10%", expr: "10/1.10+10/Math.pow(1.10,2)+110/Math.pow(1.10,3)-100", expect: 0 },
+    { label: "Factory: worth at 8%", expr: "10/1.08+10/Math.pow(1.08,2)+110/Math.pow(1.08,3)", expect: 105.2, tol: 0.05 },
+    { label: "Factory: NPV at 8%", expr: "10/1.08+10/Math.pow(1.08,2)+110/Math.pow(1.08,3)-100", expect: 5.2, tol: 0.05 },
+    { label: "Small: IRR %", expr: "(150/100-1)*100", expect: 50 },
+    { label: "Small: NPV", expr: "150/1.08-100", expect: 38.89 },
+    { label: "Large: IRR %", expr: "(12000/10000-1)*100", expect: 20 },
+    { label: "Large: NPV", expr: "12000/1.08-10000", expect: 1111.11 },
+    { label: "Quiz: PV", expr: "1100/1.12", expect: 982.14 },
+    { label: "Quiz: NPV", expr: "1100/1.12-1000", expect: -17.86 },
+    { label: "Quiz: IRR %", expr: "(1100/1000-1)*100", expect: 10 },
+    { label: "Follow-up: multiple of money", expr: "14641/10000", expect: 1.4641, tol: 0.00001 },
+    { label: "Follow-up: IRR %", expr: "(Math.pow(1.4641,0.25)-1)*100", expect: 10 }
   ]
 });
 // FILE-COMPLETE

@@ -24,6 +24,12 @@
   --shaky: #b25000;
   --missed: #d70015;
   --none: #c7c7cc;
+  --bar-0: #2a78d6;        /* bars only: the parts of an ownership or payout bar */
+  --bar-1: #9a9aa0;
+  --bar-2: #d99000;
+  --bar-3: #0f9d8a;
+  --bar-4: #e34948;
+  --bar-5: #8a63d2;
   --num: var(--ink);       /* numbers in lesson text: bold, not coloured (blue means "tap me") */
   --tab-h: 58px;
   --radius: 18px;
@@ -243,6 +249,19 @@ th, td { padding: 9px 10px; border-top: 1px solid var(--rule); text-align: left;
 thead th { border-top: 0; color: var(--muted); font-size: 13px; font-weight: 600; background: var(--panel2); }
 td .num, th .num { white-space: nowrap; }
 .tbl .note { margin-top: 6px; }
+
+.bars { margin: 18px 0; }
+.bars figcaption { font-weight: 600; margin-bottom: 6px; }
+.bars-label { font-size: 15px; margin: 14px 0 5px; }
+.bars-row { display: grid; gap: 2px; }
+.bars-part { font-size: 13px; line-height: 1.25; overflow-wrap: break-word; }
+.bars-part i { display: block; height: 26px; border-radius: 4px; margin-bottom: 4px; }
+.bars-part span, .bars-part b { display: block; }
+.bars-key { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13px; line-height: 1.4; }
+.bars-key div { display: flex; align-items: center; gap: 5px; }
+.bars-key i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.bars-c0 { background: var(--bar-0); } .bars-c1 { background: var(--bar-1); } .bars-c2 { background: var(--bar-2); }
+.bars-c3 { background: var(--bar-3); } .bars-c4 { background: var(--bar-4); } .bars-c5 { background: var(--bar-5); }
 
 .quiz { background: var(--panel); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; margin: 18px 0; }
 .quiz-q { font-weight: 600; margin: 0 0 12px; }

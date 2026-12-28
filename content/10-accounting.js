@@ -157,49 +157,85 @@ IBP.q({
   testing: "Whether you can name the links and, more importantly, say why each one has to exist.",
   prereq: ["acct-three-statements", "fnd-level-flow", "fnd-two-moves", "fnd-goods-suppliers", "fnd-sale", "fnd-lasting", "fnd-where-profit-went"],
   learn: [
-    { type: "p", html: "Start with one line. Northfield's customers owed it 13 at the start of 2025 and 15 at the end. Those 2 of extra sales are inside net income, but no cash came in for them, so the cash flow statement subtracts 2. A balance sheet line rose 2; a cash flow line shows −2. That is a <b>link</b>.", lines: ["nf.bs0.rec", "nf.bs.rec", "nf.cf.rec"], hi: ["nf.bs.rec", "nf.cf.rec"] },
-    { type: "why", title: "Why does an asset going up mean cash went down?", html: "Because the two lists must stay equal. If every other line stays where it is, an asset can grow only by taking money out of cash; likewise a liability or equity going up (a loan, an unpaid supplier, profit kept) brings cash in. The cash flow statement gives each change its own line, so each line can be read this way: the 2 of sales already sit in net income at the top, and the receivables line takes them back out, because a customer's promise stands where the payment would be. The condition matters for a single event: goods bought on credit for 10 raise inventory and payables by 10 each, so the two lines, −10 and +10, cancel and cash does not move. As a formula, from assets = liabilities + equity: <b>change in cash = change in liabilities + change in equity − change in other assets</b>.", lines: ["nf.cf.ni", "nf.cf.rec"], hi: ["nf.cf.rec"] },
-    { type: "p", html: "Equity has two main parts: <b>share capital</b>, the money owners put in by buying new shares, and <b>retained earnings</b>, all the profit ever made minus <b>dividends</b> (cash paid out to owners). A dividend lowers cash and retained earnings and never touches the income statement. Northfield issued no shares and paid no dividends in 2025." },
-    { type: "steps", title: "The five links, each with its reason (Northfield 2025, C$M)", steps: [
-      { title: "1. Net income → top of the cash flow statement, and → retained earnings", html: "Net income of 15.75 opens the cash flow statement, because that statement corrects profit into cash. It also adds to retained earnings, because profit belongs to the owners: equity 66.25 + 15.75 = 82.", lines: ["nf.is.ni", "nf.cf.ni", "nf.bs0.eq", "nf.bs.eq"], hi: ["nf.is.ni", "nf.cf.ni", "nf.bs.eq"] },
-      { title: "2. Depreciation → added back, and → lower PP&E", html: "Depreciation of 5 is a non-cash charge: it lowered net income, but the cash left when the equipment was bought. So the cash flow statement adds it back, and property, plant and equipment (PP&E) falls by 5, the slice of its cost used up (with the 4 of capital spending in link 4, PP&E ends at 30).", lines: ["nf.is.da", "nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs.ppe"], hi: ["nf.is.da", "nf.cf.da", "nf.bs.ppe"] },
-      { title: "3. Working capital → operations, and → those balance sheet lines", html: "Receivables rose 2, so operations shows −2. Inventory and payables work the same way; with receivables they are <b>working capital</b>, the money tied up in day-to-day trading.", lines: ["nf.bs0.rec", "nf.bs.rec", "nf.cf.rec"], hi: ["nf.bs.rec", "nf.cf.rec"] },
-      { title: "4. Capital spending → investing, and → higher PP&E", html: "Spending 4 on equipment is an investing outflow and raises PP&E by 4. So PP&E's one change, 31 → 30, a fall of 1 (4 bought, 5 depreciated), shows on the cash flow statement as two lines: +5 added back and −4 of capital spending.", lines: ["nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs.ppe"], hi: ["nf.cf.capex", "nf.bs.ppe"] },
-      { title: "5. Financing → debt and equity; ending cash → the balance sheet", html: "Borrowing, repaying, issuing shares or paying dividends move debt and equity (Northfield: none in 2025). The cash flow statement's last number, 25.25 + 14.75 = 40, is the balance sheet's cash: the same bank account, as movements and as a balance.", lines: ["nf.cf.cff", "nf.cf.change", "nf.cf.open", "nf.cf.close", "nf.bs.cash"], hi: ["nf.cf.close", "nf.bs.cash"] }
+    { type: "p", html: "The way to see the links is to start with a business so simple that it hardly needs three statements, then add one complication at a time. After each one, look at what moved and where." },
+
+    { type: "p", html: "<b>Year 1. Everything happens in cash.</b> You put C$200 thousand of your own money into a window-cleaning company. In its first year it charges customers 100 and spends 60 on wages and supplies. (Those three numbers are given, and everything here is in C$ thousands.) Customers pay on the spot, and so do you." },
+    { type: "example", title: "Year 1 (C$ thousands)", lines: [
+      { label: "Revenue: what customers were charged", math: "", result: "100" },
+      { label: "Wages and supplies used up doing the work", math: "", result: "−60" },
+      { label: "Tax at 25% of the profit before tax", math: "(100 − 60) × 25%", result: "−10" },
+      { label: "<b>Net income</b>: the profit left for the owner", math: "100 − 60 − 10", result: "30" },
+      { label: "Cash at the end: what you put in, plus what the year brought in", math: "200 + 30", result: "230" },
+      { label: "<b>Equity</b>, the owner's claim: what you put in, plus the profit kept", math: "200 + 30", result: "230" }
+    ], note: "The first four rows are the income statement. The last two are the balance sheet: what the company has (cash 230) and who has a claim on it (you, 230)." },
+    { type: "p", html: "Two links are already there. <b>Net income adds to equity</b>, because profit belongs to the owner. And <b>net income adds to cash</b>, because in this business every dollar of profit went through the bank. If all companies worked like this, you could stop at an income statement and a bank balance." },
+    { type: "why", title: "Why do we need a cash flow statement, then?", html: "Because in a real company the second link breaks, and it breaks in two ways.<br><br><b>Some things count in profit when no cash moved.</b> You did the work, but the customer hasn't paid.<br><b>Some cash moves without counting in profit.</b> You bought a van, took a loan, or paid yourself.<br><br>To get onto the income statement, an item has to pass two tests. It belongs entirely to this period, and it changes how much is left for the owners. The <b>cash flow statement</b> starts from net income and corrects for both kinds of difference, until it lands on the real change in cash." },
+
+    { type: "p", html: "<b>Year 2. The same work, plus four new things.</b> The regular customers pay 100 again and the costs are 60 again, all in cash. For each new thing, ask: which lines does this touch?" },
+    { type: "p", html: "<b>Change 1. A customer who pays later.</b> In December an office tower agrees to pay 24 for a big clean. Its condition: send an invoice, and it will pay in 60 days, because it would rather hold on to its cash until then. You say yes, because it's a big customer. You do the work, so 24 goes into revenue. But no cash came, so the cash flow statement takes the 24 back out. What you have instead is the tower's promise to pay, called a <b>receivable</b>: +24 on the balance sheet." },
+    { type: "p", html: "<b>Change 2. A van.</b> On the first day of the year you pay 48 cash for a van you expect to use for four years. It fails the first test, because it doesn't belong only to this year. So the 48 isn't a cost on the income statement. It is <b>capital spending</b>: −48 on the cash flow statement, and +48 on the balance sheet in <b>PP&E</b> (property, plant and equipment, the things a company uses for years)." },
+    { type: "p", html: "Each year then carries its share of the van: 48 ÷ 4 = 12 of <b>depreciation</b>. That 12 lowers this year's profit. But no cash left for it this year, because you already paid for the van. So the cash flow statement adds the 12 back, and PP&E drops by 12." },
+    { type: "p", html: "<b>Change 3. A loan.</b> You want money ready to grow next year, so on the last day of the year the bank agrees to lend you 70. You aren't any richer: you have 70 more and you owe 70 more. So there is nothing on the income statement. The cash flow statement shows +70, and <b>debt</b> on the balance sheet goes up 70. (From next year the loan costs interest. That part is a cost, and it does go on the income statement.)", noStrip: "the window-cleaning company's own figures" },
+    { type: "p", html: "<b>Change 4. You take some money home.</b> You pay yourself 9, a <b>dividend</b>. It isn't a cost of cleaning windows. It is the owner being handed part of what is already the owner's, after net income has been worked out. So it never appears on the income statement: −9 on the cash flow statement, −9 in equity. (The part of equity it comes out of is called <b>retained earnings</b>: all the profit ever made, minus what has been paid out.)" },
+    { type: "example", title: "Year 2: from revenue to the change in cash (C$ thousands)", lines: [
+      { label: "Revenue: the regular customers, plus the tower", math: "100 + 24", result: "124" },
+      { label: "Profit before tax: after wages and supplies, and the van's yearly share", math: "124 − 60 − 12", result: "52" },
+      { label: "<b>Net income</b>, after tax at 25% (13)", math: "52 − 13", result: "39" },
+      { label: "Now the cash flow statement. Start from net income", math: "", result: "39" },
+      { label: "Add back depreciation: charged, but no cash left this year", math: "", result: "+12" },
+      { label: "Take out the tower's 24: in revenue, but not collected", math: "", result: "−24" },
+      { label: "<b>Cash from operations</b>: running the business", math: "39 + 12 − 24", result: "27" },
+      { label: "<b>Cash from investing</b>: the van", math: "", result: "−48" },
+      { label: "<b>Cash from financing</b>: the loan, less the dividend", math: "70 − 9", result: "+61" },
+      { label: "Change in cash", math: "27 − 48 + 61", result: "+40" }
     ] },
-    { type: "why", title: "Why does the cash flow statement have to tie out exactly?", html: "Because its lines together explain every balance sheet change other than cash. Most changes are one line; some split (PP&E's fall of 1 shows as +5 and −4; equity's +15.75 as net income at the top). Their total is the change in cash, by the formula above. So walk any event <b>income statement, then cash flow statement, then balance sheet</b>, each starting from the one before; if the balance sheet does not balance, a line was missed or counted twice.", lines: ["nf.cf.ni", "nf.cf.da", "nf.cf.capex", "nf.bs0.ppe", "nf.bs0.eq", "nf.bs.ppe", "nf.bs.eq"], hi: ["nf.cf.ni", "nf.cf.da", "nf.cf.capex"] },
-    { type: "tool", id: "links", caption: "Tap a row to see the matching rows light up in the other two statements." },
-    { type: "example", title: "Northfield: the links in numbers (C$M)", lines: [
-      { label: "Equity", math: "66.25 + 15.75 net income", result: "82" },
-      { label: "PP&E", math: "31 + 4 capex − 5 depreciation", result: "30" },
-      { label: "PP&E change, shown as +5 added back and −4 capex", math: "30 − 31 = 4 − 5", result: "−1" },
-      { label: "Receivables line", math: "13 → 15, a rise of 2", result: "−2 cash" },
-      { label: "Interest, a smaller link", math: "50 debt × 8%", result: "4 on the income statement" },
-      { label: "Cash", math: "25.25 opening + 14.75 change", result: "40" },
-      { label: "Balance check", math: "40 cash + 15 receivables + 10 inventory + 30 PP&E + 45 licences vs 8 payables + 50 debt + 82 equity", result: "140 = 140" }
-    ], note: "Interest is set by the debt on the balance sheet and charged on the income statement. Where interest paid sits in the cash flow statement depends on the rulebook: see the follow-up." },
-    { type: "quiz", q: "Northfield's payables rise by 3 next year. On the cash flow statement that is:", options: ["A 3 inflow in operations", "A 3 outflow in operations", "A 3 inflow in financing"], a: 0, why: "Payables are a liability. A rising liability means cash stayed in the account: the goods were received but not yet paid for." }
+    { type: "table", caption: "The balance sheet, and what moved each line (C$ thousands)", head: ["Line", "Start", "End", "What moved it"], rows: [
+      ["Cash", "230", "270", "+40 change in cash"],
+      ["Receivables", "0", "24", "+24 not collected"],
+      ["Van (PP&E)", "0", "36", "+48 bought, −12 used up"],
+      ["<b>Has, total</b>", "<b>230</b>", "<b>330</b>", ""],
+      ["Debt", "0", "70", "+70 borrowed"],
+      ["Equity", "230", "260", "+39 profit, −9 dividend"],
+      ["<b>Claims, total</b>", "<b>230</b>", "<b>330</b>", ""]
+    ], note: "Read the last column. Every move on the balance sheet comes from a line you have just seen. <b>That is what \"the statements link\" means.</b>" },
+
+    { type: "why", title: "Why is it a minus when an asset goes up?", html: "Ask where the cash is. If you have more on a shelf, cash went out to get it. If customers owe you more, cash that should have come in didn't. So <b>an asset going up pulls cash down</b>. A liability is the other way round: someone gave you cash, or is letting you hold on to it for now. So <b>a liability going up pushes cash up</b>. Read it one line at a time: goods bought on credit raise inventory and payables together, so the two cancel and cash doesn't move.<br><br><b>Another way to see it.</b> What the company has always equals the claims on it. Pull cash out on its own and you get: change in cash = change in debt and other liabilities + change in equity − change in the other assets. For year 2: 70 + 30 − 60 = 40.", noStrip: "the window-cleaning company's own figures" },
+    { type: "why", title: "Why does the balance sheet balance at the end?", html: "Because each change on the cash flow statement was carried to the balance sheet <b>once, and only once</b>. If the two sides don't match, you are definitely wrong: you left a change out, counted it twice, or flipped a sign. If they do match, you could still have put a number on the wrong line. So balancing is a check you must pass, not proof that everything is right." },
+    { type: "quiz", q: ["In year 3 the tower pays its 24, and the van takes another 12 of depreciation.", "How do those two show up on year 3's cash flow statement?"], options: ["+24 and +12", "Nothing for the tower, because the sale was counted last year, and +12", "+24 and −12, because depreciation is a cost"], a: 0, why: "The receivable falls by 24. The sale was already in last year's net income, so this year's net income doesn't have it, but the cash is here: +24. Last year's −24 has reversed. Depreciation did lower net income by 12 with no cash leaving, so it is added back, not taken off again." },
+
+    { type: "p", html: "<b>A shortcut for the three sections.</b> Operations mostly matches the short-term, day-to-day lines: receivables, inventory (goods waiting to be sold) and payables (unpaid supplier bills). Investing mostly matches long-lived assets such as PP&E. Financing mostly matches debt and equity, including money owners pay in for new shares (<b>share capital</b>). It's a rule of thumb, not a law. Net income moves equity too, and it sits in operations." },
+    { type: "table", caption: "The same links at Northfield, 2025 (C$ millions)", head: ["What happened", "Income", "Cash flow", "Balance sheet"], rows: [
+      ["Profit", "15.75", "15.75, the first line", "Equity 66.25 → 82"],
+      ["Depreciation", "−5", "+5 added back", "PP&E −5"],
+      ["Capital spending", "none", "−4 investing", "PP&E +4, so 31 → 30"],
+      ["Customers owe more", "in revenue", "−2 operations", "Receivables 13 → 15"],
+      ["Loans, dividends", "none", "0 financing", "Debt 50 → 50"],
+      ["The total", "", "+14.75", "Cash 25.25 → 40"]
+    ], note: "PP&E moved by only 1, but that hides two flows: 4 bought and 5 used up. And one link runs backwards: the debt on the balance sheet sets the interest on the income statement, 50 × 8% = 4." },
+    { type: "tool", id: "links", caption: "Tap a row on Northfield's statements to see the matching rows light up in the other two." }
   ],
   skeleton: [
-    "Net income: top of the cash flow statement and into retained earnings.",
-    "Depreciation: added back on cash flow, lowers PP&E.",
-    "Working capital and capex: cash flow lines that match balance sheet moves.",
-    "Financing moves debt and equity; ending cash becomes balance sheet cash."
+    "Net income: first line of the cash flow statement, and into equity.",
+    "Non-cash charges: depreciation is added back, and lowers PP&E.",
+    "Working capital: receivables, inventory and payables move, and operations shows the cash effect.",
+    "Capital spending raises PP&E. Loans, share issues and dividends move debt and equity.",
+    "The change in cash lands on the balance sheet, so it balances."
   ],
   say: [
-    "I'd start with net income. It's the first line of the cash flow statement, because that statement starts from profit and corrects it to cash, and it flows into retained earnings on the balance sheet, because profit belongs to the owners.",
-    "Then the non-cash items: depreciation is added back on the cash flow statement and reduces PP&E on the balance sheet.",
-    "Changes in working capital, like receivables, inventory and payables, show up in operating cash flow and match those balance sheet lines. Capital spending is an investing outflow that increases PP&E. Borrowing, repayments, share issues and dividends are financing and move debt and equity.",
-    "Finally, the ending cash from the cash flow statement becomes cash on the balance sheet, and that's what makes it balance."
+    "I'd start with net income. It's the first line of the cash flow statement, because that statement corrects profit back to cash. It also goes into equity, through retained earnings, because profit belongs to the owners.",
+    "Then the corrections. Depreciation lowered profit but no cash left, so it's added back, and it reduces PP&E. If receivables or inventory go up, that uses cash, and if payables go up, that saves cash. Each one matches its line on the balance sheet.",
+    "Next is the cash that never touched profit. Capital spending is an investing outflow that raises PP&E. Borrowing, issuing shares and paying dividends are financing, and they move debt and equity.",
+    "Add it all up and you get the change in cash. That becomes cash on the balance sheet, and the two sides match."
   ],
   followUps: [
-    { ask: "Where does depreciation show up on each statement?", say: "On the income statement it's an expense that lowers pre-tax income. On the cash flow statement it's added back because no cash moved. On the balance sheet it lowers PP&E, and through lower net income, retained earnings." },
-    { ask: "Under IFRS, where does interest paid go on the cash flow statement?", say: "Today it's a policy choice: operating or financing. US rules put it in operating. For years starting on or after January 1, 2027, the new standard, IFRS 18, requires financing for most companies, other than ones like banks whose main business is lending or investing. Either way the total change in cash is the same; only the subtotals shift." }
+    { ask: "Where does depreciation show up on each statement?", say: "On the income statement it's an expense that lowers pre-tax income. On the cash flow statement it's added back, because no cash moved. On the balance sheet it lowers PP&E and, through lower net income, retained earnings." },
+    { ask: "If the balance sheet balances, is the model right?", say: "Not necessarily. If it doesn't balance, something is definitely wrong. If it does, I could still have the right amount on the wrong line. So I'd also check that ending cash ties to the cash flow statement and that the signs make sense, for example that rising inventory uses cash." },
+    { ask: "Under IFRS, where does interest paid go on the cash flow statement?", say: "Today it's a policy choice: operating or financing. US rules put it in operating. For years starting on or after January 1, 2027, the new standard, IFRS 18, requires financing for most companies, other than ones like banks whose main business is lending or investing. Either way the total change in cash is the same. Only the subtotals shift." }
   ],
   traps: [
-    "Listing links without the reason for each one.",
-    "Forgetting that dividends reduce retained earnings but never touch the income statement.",
-    "Putting capital spending on the income statement: it is investing cash flow and PP&E."
+    "Listing the links without the reason for each one.",
+    "Putting capital spending, a loan or a dividend on the income statement. The van reaches it only through depreciation, the loan only through interest, and the dividend never does.",
+    "Counting one change twice, or leaving it out. Each cash flow line goes to one place on the balance sheet, once."
   ],
   terms: [
     { term: "Retained earnings", def: "Answers: how much of all the profit ever made has the company kept rather than paid out to its owners? The part of equity that grows with net income and shrinks with dividends." },
@@ -212,17 +248,32 @@ IBP.q({
     { term: "IFRS", def: "The accounting rulebook most Canadian public companies (for example, those whose shares trade on a stock exchange) report under; some also listed in the US use US GAAP instead. US companies follow US GAAP; the two differ on a few points, such as where the payments to lenders for the use of their money sit in the cash flow statement." }
   ],
   checks: [
-    { label: "Closing equity", expr: "66.25+15.75", expect: 82 },
-    { label: "Closing PP&E", expr: "31+4-5", expect: 30 },
-    { label: "Rise in receivables", expr: "15-13", expect: 2 },
-    { label: "Closing cash", expr: "25.25+14.75", expect: 40 },
-    { label: "Closing L+E", expr: "8+50+82", expect: 140 },
-    { label: "Closing assets", expr: "40+15+10+30+45", expect: 140 },
-    { label: "Interest", expr: "50*0.08", expect: 4 },
-    { label: "PP&E change", expr: "30-31", expect: -1 },
-    { label: "PP&E change as two flows", expr: "4-5", expect: -1 },
-    { label: "Equity change", expr: "82-66.25", expect: 15.75 },
-    { label: "Goods on credit: inventory and payables lines cancel", expr: "-10+10", expect: 0 }
+    { label: "Year 1 tax", expr: "(100-60)*0.25", expect: 10 },
+    { label: "Year 1 net income", expr: "100-60-10", expect: 30 },
+    { label: "Year 1 closing cash and equity", expr: "200+30", expect: 230 },
+    { label: "Van: yearly depreciation", expr: "48/4", expect: 12 },
+    { label: "Year 2 revenue", expr: "100+24", expect: 124 },
+    { label: "Year 2 pre-tax", expr: "124-60-12", expect: 52 },
+    { label: "Year 2 tax", expr: "52*0.25", expect: 13 },
+    { label: "Year 2 net income", expr: "52-13", expect: 39 },
+    { label: "Year 2 cash from operations", expr: "39+12-24", expect: 27 },
+    { label: "Year 2 financing", expr: "70-9", expect: 61 },
+    { label: "Year 2 change in cash", expr: "27-48+61", expect: 40 },
+    { label: "Year 2 closing cash", expr: "230+40", expect: 270 },
+    { label: "Year 2 van", expr: "48-12", expect: 36 },
+    { label: "Year 2 total assets", expr: "270+24+36", expect: 330 },
+    { label: "Year 2 equity", expr: "230+39-9", expect: 260 },
+    { label: "Year 2 claims", expr: "70+260", expect: 330 },
+    { label: "Year 2 change in equity", expr: "260-230", expect: 30 },
+    { label: "Year 2 change in other assets", expr: "24+36", expect: 60 },
+    { label: "Change in cash from the equation", expr: "70+30-60", expect: 40 },
+    { label: "Northfield closing equity", expr: "66.25+15.75", expect: 82 },
+    { label: "Northfield closing PP&E", expr: "31+4-5", expect: 30 },
+    { label: "Northfield PP&E change", expr: "31-30", expect: 1 },
+    { label: "Northfield rise in receivables", expr: "15-13", expect: 2 },
+    { label: "Northfield change in cash", expr: "15.75+5-2-4+0", expect: 14.75 },
+    { label: "Northfield closing cash", expr: "25.25+14.75", expect: 40 },
+    { label: "Northfield interest", expr: "50*0.08", expect: 4 }
   ]
 });
 
@@ -236,80 +287,105 @@ IBP.q({
   testing: "Whether you understand accrual accounting and can name the specific items that separate profit from cash.",
   prereq: ["acct-three-statements", "fnd-two-moves", "fnd-goods-suppliers", "fnd-timing", "fnd-lasting", "fnd-where-profit-went"],
   learn: [
-    { type: "p", html: "Profit is measured with <b>accrual accounting</b>: revenue counts (is recognized, or booked) when the goods are delivered, and a cost counts as an <b>expense</b> when it is used up to earn that revenue. Cash counts only when money changes hands. So anything that moves cash without touching profit, or profit without touching cash, opens a gap between the two." },
-    { type: "why", title: "Why not just measure profit in cash?", html: "Because cash timing is noisy. A company that buys a C$40 machine would show a huge loss the year it pays and fat profits for years after. Accrual accounting instead charges each year a slice of the machine's cost as it is used up, called <b>depreciation</b>; no cash leaves when that slice is charged. So each year's profit shows how the business actually performed. Cash tells you whether it can pay its bills. You need both." },
-    { type: "steps", title: "Where profit and cash part ways", steps: [
-      { title: "1. Customers pay late", html: "A sale on credit is profit today, cash later. Rising <b>receivables</b> (what customers owe for goods already delivered) eat cash." },
-      { title: "2. Inventory piles up", html: "Goods bought for sale, called <b>inventory</b>, are paid for now but become an expense only when sold. Rising inventory eats cash." },
-      { title: "3. Heavy capital spending", html: "Buying equipment (<b>capital spending</b>, or capex) is a large cash outflow but reaches profit only slowly, through depreciation." },
-      { title: "4. Paying back loans", html: "Repaying the <b>principal</b> of a loan (the amount borrowed) uses cash but is not an expense: only the interest, the lender's charge for lending, is. The repayment never touches profit." },
-      { title: "5. Dividends and buybacks", html: "Cash paid to owners, as <b>dividends</b> or by buying back the company's own shares (a <b>buyback</b>), is not a cost of running the business: it hands owners part of what is already theirs. It leaves cash without touching profit." }
-    ] },
-    { type: "example", title: "A fast-growing distributor: its bank balance through the year (C$M)", lines: [
-      { label: "Cash at the start of the year", math: "", result: "60" },
-      { label: "Brought in by trading: net income 20, plus depreciation 10 added back (charged, no cash left)", math: "20 + 10", result: "30" },
-      { label: "Receivables up 50 (customers pay 90 days after delivery)", math: "60 + 30 − 50", result: "40 left" },
-      { label: "Inventory up 30 (buying more goods to sell)", math: "40 − 30", result: "10 left" },
-      { label: "Capital spending 25 (new warehouse racks)", math: "10 − 25", result: "−15: it needs 15 it does not have" },
-      { label: "On its cash flow statement: operations", math: "20 net income + 10 depreciation − 50 receivables − 30 inventory", result: "−50" },
-      { label: "Change in cash, after −25 of investing", math: "−50 − 25", result: "−75" },
-      { label: "Closing cash", math: "60 − 75", result: "−15" }
-    ], note: "Every item here is a sign of success: more sales, more goods on hand, more capacity. Growth is the classic way a profitable company runs out of cash." },
-    { type: "why", title: "Why does growth in particular drain cash?", html: "Because the company pays for growth before it is paid for it. It buys goods and equipment, and gives new customers time to pay, today; the cash comes back months later. The faster it grows, the bigger that gap gets, until it borrows, sells new shares or slows down. That is why bankers look past net income to <b>free cash flow</b>, in its simplest form cash from operations minus capital spending: the cash left after running the business and investing in it. The distributor's is −50 − 25 = −75. (The DCF lessons use a version measured before interest, unlevered free cash flow.)" },
-    { type: "example", title: "Proof with Northfield: count the cash directly (C$M)", lines: [
-      { label: "Cash collected from customers", math: "100 revenue − 2 rise in receivables", result: "98" },
-      { label: "Paid for goods: inventory and payables did not change, so this equals cost of goods sold", math: "30 cost of goods sold", result: "30" },
-      { label: "Paid for operating costs", math: "25 selling and admin + 15 research", result: "40" },
-      { label: "Total paid out, with interest and tax (all paid within the year)", math: "30 + 40 + 4 interest + 5.25 tax", result: "79.25" },
-      { label: "Cash from operations", math: "98 − 79.25", result: "18.75" },
-      { label: "Net income, for comparison", math: "from the income statement", result: "15.75" }
-    ], note: "Same 18.75 as the cash flow statement gets by starting from net income: 15.75 + 5 depreciation − 2 receivables. Cash beats profit here because the 5 of depreciation lowered profit but moved no cash this year.", refs: ["nf.bs0.inv", "nf.bs0.pay", "nf.bs.inv", "nf.bs.pay"] },
-    { type: "quiz", q: "Which of these lowers cash but never touches net income?", options: ["Repaying C$10 of loan principal", "Paying C$10 of salaries", "Paying C$10 of interest"], a: 0, why: "Principal repayment just returns borrowed money: cash and debt both fall. Salaries and interest are expenses, so they reduce net income too." }
+    { type: "p", html: "If a business gets paid the moment it sells, and pays every bill the moment it arrives, profit and cash are the same thing. Most businesses don't work like that. There is a delay somewhere, and that delay is the whole answer to this question. Let's watch it happen to one business." },
+
+    { type: "p", html: "A coffee roaster sells bags of coffee to walk-in customers, who pay at the till. It has C$140 thousand in the bank. (That figure is given, and all numbers here are in C$ thousands.) The walk-in trade just about pays for itself, so we'll leave it out. Then a grocery chain calls." },
+    { type: "p", html: "<b>Step 1. The big order.</b> The chain wants a large batch of coffee, and the two sides agree a price of 180. The chain adds a condition: send us an invoice and we'll pay within 90 days. It wants the time so it can sell the coffee before it has to pay for it. The roaster says yes, because it has never had an order this big." },
+    { type: "p", html: "To fill the order the roaster needs beans and bags. Its supplier charges 100 and wants cash up front. So the bank balance goes from 140 to 140 − 100 = <span class=\"num\">40</span>. Profit so far is zero. Nothing has been delivered to a customer, so there is no sale yet and no cost yet. There is just 100 of <b>inventory</b>: goods waiting to be sold.", noStrip: "the coffee roaster's own figures" },
+
+    { type: "p", html: "<b>Step 2. The coffee is delivered.</b> Now the sale counts, and so does the cost of the beans that went into it." },
+    { type: "example", title: "Delivery day (C$ thousands)", lines: [
+      { label: "Revenue: the agreed price of what was delivered", math: "", result: "180" },
+      { label: "Cost of the beans and bags used up", math: "", result: "−100" },
+      { label: "Tax at 25% of the profit before tax, paid now", math: "(180 − 100) × 25%", result: "−20" },
+      { label: "<b>Net income</b>", math: "180 − 100 − 20", result: "60" },
+      { label: "Cash received from the chain so far", math: "", result: "0" },
+      { label: "<b>Bank balance</b>: what was left after the beans, less the tax", math: "40 − 20", result: "20" }
+    ], note: "The unpaid 180 sits on the balance sheet as a <b>receivable</b>: money a customer owes for something already delivered." },
+    { type: "p", html: "Put those two numbers side by side. The roaster has made a profit of 60, and its bank balance has dropped from 140 to 20. It has even paid tax on money it hasn't received. <b>That is a profitable company running out of cash.</b>", noStrip: "the coffee roaster's own figures" },
+    { type: "why", title: "Why count the sale if no money has come in?", html: "Because profit is meant to answer \"how did the business do this period?\", and the roaster did its part: the coffee was delivered. So revenue counts on delivery, and a cost counts when the thing is used up. Neither waits for cash. This is called <b>accrual accounting</b>.<br><br>The price of doing it this way is that profit can't tell you whether you can pay your bills on Friday. That's a different question, and it needs a different statement: the cash flow statement." },
+
+    { type: "p", html: "<b>Step 3. The chain pays.</b> Ninety days later the 180 arrives. Nothing happens on the income statement that day, because there is no new sale. It's just an old sale being collected. The bank goes to 20 + 180 = <span class=\"num\">200</span>.", noStrip: "the coffee roaster's own figures" },
+    { type: "table", caption: "The whole cycle, start to finish (C$ thousands)", head: ["Step", "Profit", "Cash", "Bank"], rows: [
+      ["Before the order", "", "", "140"],
+      ["Buy the beans", "0", "−100", "40"],
+      ["Deliver the coffee", "+60", "−20", "20"],
+      ["The chain pays", "0", "+180", "200"],
+      ["<b>Total</b>", "<b>+60</b>", "<b>+60</b>", ""]
+    ], note: "From start to finish, profit and cash are the same 60. The difference in between was only <b>timing</b>, and it reversed when the customer paid." },
+    { type: "why", title: "Why does a company run out, if the gap always closes?", html: "Because a growing company never gets to the end of the cycle. Before the first 180 arrives, the chain orders again, and more: this time the beans cost 150. The roaster has 20. It's profitable, its customer is good for the money, and it still can't pay its supplier. It's 130 short.<br><br>In real life these balances never go back to zero. One customer pays while two others order. A shop chain that keeps growing has to stock each new store before it sells a thing there. So the faster sales grow, the more cash gets stuck in receivables and inventory, and the further cash falls behind profit. <b>Growth is the classic way to go broke while making money.</b>" },
+
+    { type: "p", html: "<b>The second kind of gap has nothing to do with customers.</b> Some cash leaves and is not a cost of this year at all. For any payment, ask two questions. Does it belong entirely to this year? Does it use something up, so the owners are left with less? If either answer is no, the full amount won't be on the income statement, but the cash is still gone." },
+    { type: "table", caption: "Three payments the roaster might also make (C$ thousands)", head: ["Payment", "Cash now", "Cost this year", "Why"], rows: [
+      ["A roasting machine, good for 10 years", "−50", "5", "One-tenth a year, as <b>depreciation</b>"],
+      ["Paying back part of a bank loan", "−30", "0", "It hands back borrowed money"],
+      ["A <b>dividend</b> to the owners", "−10", "0", "It hands owners what is already theirs"]
+    ], note: "The amounts are made up for the example. Buying long-lived things like the machine is called <b>capital spending</b>. The amount borrowed is the loan's <b>principal</b>. Only the interest on it is a cost. Buying shares back from the owners (a <b>buyback</b>) works like a dividend." },
+
+    { type: "p", html: "So bankers read net income next to two cash figures. Say the roaster's year ended right after delivery, before the chain paid, and it wanted the machine too." },
+    { type: "example", title: "From profit to cash (C$ thousands)", lines: [
+      { label: "Net income", math: "", result: "60" },
+      { label: "Rise in receivables: the sale counted, the money hasn't come", math: "0 to 180", result: "−180" },
+      { label: "Change in inventory: 100 of beans came in and the same 100 went out", math: "100 − 100", result: "0" },
+      { label: "<b>Cash from operations</b>: what running the business really brought in", math: "60 − 180", result: "−120" },
+      { label: "Capital spending: the machine", math: "", result: "−50" },
+      { label: "<b>Free cash flow</b>: what is left after running the business and investing in it", math: "−120 − 50", result: "−170" }
+    ], note: "Check the −120 against the bank: 140 − 120 = 20, the same balance as after delivery. Paying for the machine would take it to 20 − 50 = −30, so the roaster can't buy it without borrowing. (No depreciation yet, because the machine is brand new.)" },
+    { type: "p", html: "<b>It can also go the other way.</b> Northfield earned 15.75, but its operations brought in 18.75. Depreciation took 5 off profit without any cash leaving, and customers owed 2 more at the end of the year: 15.75 + 5 − 2 = 18.75. In the same way, a company that is paid in advance, or that is slow to pay its suppliers, can have plenty of cash in a year when it loses money.", lines: ["nf.is.ni", "nf.cf.da", "nf.cf.rec", "nf.cf.cfo"], hi: ["nf.is.ni", "nf.cf.cfo"] },
+    { type: "quiz", q: ["A company's net income is 50, after 10 of depreciation.", "Its receivables rose by 40 and its inventory rose by 30.", "What is its cash from operations?"], options: ["−10", "50", "130"], a: 0, why: "50 + 10 − 40 − 30 = −10. Depreciation goes back on, because no cash left for it. The rises come off, because that money is with customers and on the shelf. (50 treats profit as if it were cash. 130 adds the rises, but more receivables and more inventory mean less cash, not more.)", noStrip: "the question's own figures" },
+    { type: "quiz", q: "Which of these lowers cash but never touches net income?", options: ["Repaying C$10 of loan principal", "Paying C$10 of salaries", "Buying a C$10 machine"], a: 0, why: "Repaying principal returns borrowed money: cash and debt both fall, and there is no cost. Salaries are used up this period, so they are a cost now. The machine does reach net income, a slice at a time, through depreciation." }
   ],
   skeleton: [
-    "Profit is accrual: booked when earned or used up, not when cash moves.",
-    "Gaps: rising receivables and inventory, heavy capex.",
-    "Also debt principal repayments and dividends: cash out, no expense.",
-    "Classic case: fast growth funded before customers pay."
+    "Profit counts a sale on delivery and a cost when used up. Cash moves at other times.",
+    "Timing gaps: customers pay late, inventory is bought before it is sold.",
+    "Cash that is never this year's full cost: capital spending, loan principal, dividends.",
+    "Growth makes it worse: the next order is paid for before the last one is collected.",
+    "So look at cash from operations and free cash flow, not only net income."
   ],
   say: [
-    "Because profit and cash are measured differently. Net income uses accrual accounting: revenue counts when it's earned and costs when they're used up, not when cash moves.",
-    "So a profitable company can run dry in a few ways. Customers pay slowly, so receivables build up. It piles up inventory before selling it. It spends heavily on equipment, which only hits profit gradually through depreciation. Or it has to repay debt principal or pays dividends, which use cash but aren't expenses at all.",
-    "The classic case is a fast-growing company: it pays for inventory, equipment and customer credit today and gets the cash months later. That's why you look at cash from operations and free cash flow, not just net income."
+    "It comes down to timing. Profit counts a sale when you deliver and a cost when you use it up, whether or not any cash has moved.",
+    "Say a coffee roaster lands a big grocery chain. It pays for the beans up front, delivers, and books a profit. But the chain pays in 90 days. So the profit is there and the cash isn't, and it may even have paid tax on that sale. When the chain pays, the gap closes. The trouble is growth: the next, bigger order has to be paid for before the first one is collected.",
+    "Then there's cash that isn't a cost of the year at all: buying equipment, repaying loan principal, paying dividends.",
+    "That's why I'd look at cash from operations and free cash flow next to net income. If profit is rising while operating cash is falling, I'd check receivables and inventory first."
   ],
   followUps: [
-    { ask: "Can it go the other way: cash-rich but unprofitable?", say: "Yes. A subscription company that collects a year up front has cash before it earns the revenue, and a company can sell assets or raise money. Cash can look healthy while the business itself loses money, so you need both statements." },
+    { ask: "Can it go the other way: cash-rich but unprofitable?", say: "Yes. A subscription company that collects a year up front has the cash before it earns the revenue, and a company that's slow to pay its suppliers holds on to cash too. It can also sell assets or raise money. Cash can look healthy while the business itself loses money, so you need both statements." },
     { ask: "What would warn you on the cash flow statement?", say: "Net income growing while cash from operations shrinks, usually because receivables or inventory are ballooning. Or a company that only stays afloat by borrowing or issuing shares year after year." }
   ],
   traps: [
-    "Saying only 'depreciation is non-cash': that actually makes cash higher than profit, not lower.",
-    "Forgetting debt principal repayments, which are cash out but never an expense."
+    "Saying only \"depreciation is non-cash\". On its own that makes cash higher than profit, not lower.",
+    "Forgetting loan principal, which is cash out but never an expense.",
+    "Thinking the gap means the profit is fake. Usually it is timing: the danger is running out before the cash arrives."
   ],
   terms: [
     { term: "Accrual accounting", def: "Answers: what did the business earn and use up this period, whatever the date cash moved? Revenue counts when goods or services are delivered; a cost counts when it is used up to earn revenue." },
     { term: "Expense", def: "A cost counted against this period's revenue because it was used up to earn it. Paying cash and having an expense are different events." },
     { term: "Receivables", def: "Money customers owe for goods already delivered. A rise means sales were counted in profit but not yet collected." },
     { term: "Inventory", def: "Goods bought or made to sell, not yet sold. Paid for when bought; counted as a cost (cost of goods sold) only when sold." },
+    { term: "Capital spending", def: "Cash paid for things the company will use for years, such as machines. The cash leaves at once; the cost reaches profit a slice at a time, as depreciation." },
     { term: "Cash from operations", def: "Answers: how much cash did running the business actually bring in? Net income, plus charges that moved no cash such as depreciation, corrected for the timing gaps in receivables, inventory and payables." },
     { term: "Principal", def: "The amount borrowed, which must be paid back. Repaying it uses cash but is not an expense; only the interest, the lender's charge for lending, reduces profit." },
     { term: "Buyback", def: "The company buying its own shares back from its owners. Like a dividend, it hands cash to owners and is not a cost of the business." },
     { term: "Free cash flow", def: "In its simplest form, cash from operations minus capital spending: the cash left after running the business and investing in it. The DCF lessons use unlevered free cash flow, measured before interest is paid." }
   ],
   checks: [
-    { label: "NI + depreciation", expr: "20+10", expect: 30 },
-    { label: "Cash from operations", expr: "20+10-50-30", expect: -50 },
-    { label: "Change in cash", expr: "-50-25", expect: -75 },
-    { label: "Closing cash", expr: "60-75", expect: -15 },
-    { label: "Collected from customers", expr: "100-2", expect: 98 },
-    { label: "Cash paid out", expr: "30+40+4+5.25", expect: 79.25 },
-    { label: "Direct-method CFO", expr: "98-79.25", expect: 18.75 },
-    { label: "Selling, admin and research", expr: "25+15", expect: 40 },
-    { label: "Bank balance after receivables", expr: "60+30-50", expect: 40 },
-    { label: "Bank balance after inventory", expr: "40-30", expect: 10 },
-    { label: "Bank balance after capital spending", expr: "10-25", expect: -15 },
-    { label: "Bank balance path ends at closing cash", expr: "60+20+10-50-30-25", expect: -15 },
-    { label: "Distributor free cash flow", expr: "-50-25", expect: -75 },
-    { label: "Northfield CFO from net income", expr: "15.75+5-2", expect: 18.75 }
+    { label: "Bank after the beans", expr: "140-100", expect: 40 },
+    { label: "Tax on the order", expr: "(180-100)*0.25", expect: 20 },
+    { label: "Net income on the order", expr: "180-100-20", expect: 60 },
+    { label: "Bank after delivery", expr: "40-20", expect: 20 },
+    { label: "Bank after the chain pays", expr: "20+180", expect: 200 },
+    { label: "Whole cycle: cash", expr: "-100-20+180", expect: 60 },
+    { label: "Whole cycle: bank less start", expr: "200-140", expect: 60 },
+    { label: "Short on the second order", expr: "150-20", expect: 130 },
+    { label: "Machine: yearly depreciation", expr: "50/10", expect: 5 },
+    { label: "Inventory in and out", expr: "100-100", expect: 0 },
+    { label: "Cash from operations", expr: "60-180", expect: -120 },
+    { label: "Bank from cash from operations", expr: "140-120", expect: 20 },
+    { label: "Bank if it paid for the machine", expr: "20-50", expect: -30 },
+    { label: "Free cash flow", expr: "-120-50", expect: -170 },
+    { label: "Northfield cash from operations", expr: "15.75+5-2", expect: 18.75 },
+    { label: "Quiz: cash from operations", expr: "50+10-40-30", expect: -10 },
+    { label: "Quiz: everything added", expr: "50+10+40+30", expect: 130 }
   ]
 });
 
@@ -323,91 +399,97 @@ IBP.q({
   testing: "Whether you can trace one event through all three statements, remember the tax effect, and keep the balance sheet balanced.",
   prereq: ["acct-three-statements", "acct-links", "fnd-lasting", "fnd-ladder"],
   learn: [
-    { type: "p", html: "<b>Depreciation</b> answers: how much of our equipment's cost did we use up this year? A C$100 machine that lasts 10 years costs 10 a year in depreciation. The cash left on the day the machine was bought; depreciation just charges each year its share. Always walk an event in the same order: <b>income statement, then cash flow, then balance sheet</b>, because each is built from the one before. Assume 25% tax and say so." },
-    { type: "example", title: "Income statement", lines: [
-      { label: "Depreciation expense", math: "up 10", result: "+10" },
-      { label: "Operating income (EBIT) and pre-tax income", math: "down 10", result: "−10" },
-      { label: "Tax", math: "−10 × 25%", result: "−2.50" },
-      { label: "Net income", math: "−10 + 2.50", result: "−7.50" }
+    { type: "p", html: "This is probably the oldest accounting question in interviews, and they still ask it. The answer is four numbers. What trips people up is <i>why</i> cash goes up when nobody paid the company anything. So let's start before the question does, with the day the money really left." },
+
+    { type: "p", html: "<b>Last year: the company buys a machine.</b> On the last day of last year it pays $50 cash for a machine it expects to use for five years. (Both figures are given.) Did last year's profit fall by 50? No. A cost goes on the income statement only if it belongs entirely to that period, and this machine will help for five years. So cash went down 50, and equipment went up 50. The company swapped one thing for another." },
+    { type: "p", html: "<b>This year: the machine starts to count.</b> The $50 still has to reach profit somehow, so it is shared out over the years the machine is used: 50 ÷ 5 = <span class=\"num\">$10 a year</span>. That yearly share is <b>depreciation</b>. This is where \"depreciation goes up by $10\" comes from. The cost arrives in profit now. The cash left last year.", noStrip: "the example machine's own figures" },
+    { type: "why", title: "Why is that like paying your insurance up front?", html: "Because it's the same idea with a longer clock. Say you pay $24 in January for a year of insurance. Your cash drops 24 that day, but you haven't used any cover yet. Each month you use up $2 of it. That's a real cost of the month, but no money leaves, because you already paid. A machine works the same way, over years instead of months." },
+
+    { type: "p", html: "Now the walk. Always go in the same order: <b>income statement, then cash flow statement, then balance sheet</b>. Each one starts from the one before. And say your tax rate before you start. We'll use 25%." },
+    { type: "example", title: "1. Income statement", lines: [
+      { label: "Depreciation goes up, and it is a cost", math: "", result: "+10" },
+      { label: "So profit before tax goes down", math: "", result: "−10" },
+      { label: "Tax is 25% of that profit, so tax goes down too", math: "10 × 25%", result: "−2.50" },
+      { label: "<b>Net income</b>: down by the 10, helped by the lower tax", math: "−10 + 2.50", result: "−7.50" }
     ] },
-    { type: "why", title: "Why does tax fall?", html: "Depreciation is a deductible expense: the tax office taxes profit after it. Ten less profit before tax means 25% of 10 = 2.50 less tax. That saving is called the <b>tax shield</b>, and it is the only real cash effect of the whole event." },
-    { type: "example", title: "Cash flow statement", lines: [
-      { label: "Net income", math: "from above", result: "−7.50" },
-      { label: "Add back depreciation", math: "non-cash", result: "+10" },
+    { type: "example", title: "2. Cash flow statement", lines: [
+      { label: "Start from net income", math: "", result: "−7.50" },
+      { label: "Add back the depreciation, because no cash left for it this year", math: "", result: "+10" },
       { label: "Cash from operations", math: "−7.50 + 10", result: "+2.50" },
-      { label: "Investing and financing", math: "unchanged", result: "0" },
-      { label: "Change in cash", math: "", result: "+2.50" }
+      { label: "Investing and financing: nothing bought, nothing borrowed", math: "", result: "0" },
+      { label: "<b>Change in cash</b>", math: "", result: "+2.50" }
     ] },
-    { type: "why", title: "Why add depreciation back, and why does cash go UP?", html: "The cash flow statement starts from net income, which already had the 10 subtracted. But no cash left this year for that 10, so we put it back. What remains is the tax: the company pays 2.50 less to the tax office, so it ends the year with 2.50 more cash. Depreciation does not create cash; lower tax does." },
-    { type: "example", title: "Balance sheet", lines: [
-      { label: "Cash", math: "from the cash flow statement", result: "+2.50" },
-      { label: "PP&E", math: "used up faster", result: "−10" },
-      { label: "Total assets", math: "2.50 − 10", result: "−7.50" },
-      { label: "Liabilities", math: "nothing owed changes", result: "0" },
-      { label: "Equity (retained earnings)", math: "net income", result: "−7.50" },
-      { label: "Check", math: "assets −7.50 = liabilities 0 + equity −7.50", result: "balances" }
-    ] },
-    { type: "why", title: "Why does equity fall by 7.50, not 10?", html: "Equity moves with net income, and net income fell by only 7.50 because the tax office absorbed 2.50 of the 10. The other side checks it: assets fell 10 in equipment but gained 2.50 in cash." },
+    { type: "why", title: "Why add the 10 back?", html: "Because net income already took it off, and that would only be right for cash if the company had paid 10 this year. It didn't. It paid for the whole machine last year. So the cash flow statement puts the 10 back." },
+    { type: "why", title: "Why does cash go up, if nobody paid us?", html: "It's all about taxes. The company tells the tax office that its profit is 10 lower, so it pays 2.50 less tax. It pays nothing for the depreciation itself. Put those two together and it ends the year with 2.50 more in the bank than it would have had.<br><br>So depreciation doesn't bring money in. It lets the company keep money it would have sent to the tax office. That saving is called the <b>tax shield</b>, and it's the only cash that moves in this question." },
+    { type: "example", title: "3. Balance sheet", lines: [
+      { label: "Cash, from the cash flow statement", math: "", result: "+2.50" },
+      { label: "The machine, part of <b>PP&E</b> (property, plant and equipment): one year of it is used up", math: "", result: "−10" },
+      { label: "<b>Total assets</b>", math: "2.50 − 10", result: "−7.50" },
+      { label: "Liabilities: the company doesn't owe anyone more or less", math: "", result: "0" },
+      { label: "<b>Equity</b>, the owners' claim: it moves with net income", math: "", result: "−7.50" },
+      { label: "Check: assets against liabilities plus equity", math: "−7.50 = 0 − 7.50", result: "balances" }
+    ], note: "The part of equity that moves is <b>retained earnings</b>: the profits kept in the business. Why 7.50 and not 10? Because the tax office absorbed 2.50 of the hit." },
+
+    { type: "p", html: "<b>Now run it to the end of the machine's life.</b> The same $10 repeats every year for five years, until the machine is on the books at zero. Look at what cash and profit do over the whole stretch." },
+    { type: "table", caption: "The machine from start to finish ($)", head: ["Line", "Day it's bought", "Each of 5 years", "In total"], rows: [
+      ["Cash", "−50", "+2.50", "−37.50"],
+      ["Machine (PP&E)", "+50", "−10", "0"],
+      ["Equity", "0", "−7.50", "−37.50"]
+    ], note: "In the end cash and profit agree: a $50 machine, less 5 × 2.50 = 12.50 of tax saved, cost the company 37.50. The only difference along the way was timing. Cash took the hit on day one, and profit took it over five years." },
+
+    { type: "p", html: "<b>The same walk works for every non-cash cost.</b> Profit falls. You add the cost back. Cash and equity change. Then exactly one other line on the balance sheet has to move, and the only thing to work out is which one." },
+    { type: "table", caption: "Same walk, different last line", head: ["Non-cash cost", "What else moves"], rows: [
+      ["Depreciation", "PP&E goes down"],
+      ["<b>Amortization</b>: the same idea for things you can't touch, such as a licence", "Intangible assets go down"],
+      ["<b>Write-down</b>: an asset has lost value, so the books are cut", "The asset written down goes down"],
+      ["Paying staff in shares", "Equity itself goes back up"]
+    ], note: "The simple walk assumes each cost lowers this year's tax bill. If one doesn't, cash doesn't move. See the follow-ups." },
     { type: "tool", id: "sim", preset: "dep10", caption: "Step through the same event on Northfield's statements. Predict the change in cash first." },
-    { type: "example", title: "The same event on Northfield 2025 (C$M)", lines: [
-      { label: "Pre-tax income", math: "21 − 10", result: "11" },
-      { label: "Net income", math: "11 × (1 − 25%)", result: "8.25 (was 15.75)" },
-      { label: "Cash from operations", math: "8.25 + 15 depreciation − 2 receivables", result: "21.25 (was 18.75)" },
-      { label: "Closing cash", math: "25.25 opening + 21.25 operations − 4 capex", result: "42.50 (was 40)" },
-      { label: "Total assets", math: "42.50 cash + 15 receivables + 10 inventory + 20 PP&E + 45 licences", result: "132.50" },
-      { label: "Liabilities + equity", math: "8 payables + 50 debt + equity (66.25 + 8.25)", result: "132.50" }
-    ], note: "Every change matches the walk: net income −7.50, cash +2.50, PP&E −10, assets and equity −7.50.", refs: ["nf.cf.da", "nf.bs.ppe", "nf.bs0.eq"], hi: ["nf.cf.da", "nf.bs.ppe"] },
-    { type: "p", html: "Canadian combined corporate tax rates are about 26 to 27%; interviewers usually accept 25%, or whatever rate they give you. Just state your rate before you start." },
-    { type: "quiz", q: "At a 40% tax rate, a $10 rise in depreciation changes cash by:", options: ["+4", "−6", "0"], a: 0, why: "Tax falls by 10 × 40% = 4, net income by 6; add back 10, so cash rises 4. Cash always rises by the tax saved." }
+    { type: "quiz", q: ["Depreciation goes up by $10 and the tax rate is 40%.", "What happens to cash?"], options: ["Up 4", "Down 6", "Up 10", "No change"], a: 0, why: "Cash rises by the tax saved: 10 × 40% = 4. The long way: net income falls by 6, add back 10, and cash is up 4. (Down 6 stops at net income and forgets the add-back. Up 10 forgets that net income fell first. No change forgets the tax: the depreciation itself moves no cash, but the tax bill does.)", noStrip: "the question's own figures" }
   ],
   skeleton: [
+    "Say the tax rate: 25%.",
     "Income statement: pre-tax −10, tax −2.50, net income −7.50.",
-    "Cash flow: −7.50 plus 10 added back = cash +2.50, the tax saved.",
-    "Balance sheet: cash +2.50, PP&E −10, assets −7.50.",
-    "Retained earnings −7.50, so it balances."
+    "Cash flow: −7.50, add back 10, cash +2.50. That is the tax saved.",
+    "Balance sheet: cash +2.50, PP&E −10, so assets −7.50. Equity −7.50. It balances."
   ],
   say: [
     "I'll assume a 25% tax rate.",
-    "On the income statement, operating income and pre-tax income fall by 10. Tax falls by 2.50, so net income falls by 7.50.",
-    "On the cash flow statement, net income is down 7.50, but depreciation is non-cash, so I add the 10 back. Cash from operations is up 2.50, which is just the tax saved.",
-    "On the balance sheet, cash is up 2.50 and PP&E is down 10, so total assets fall 7.50. On the other side, retained earnings fall by the 7.50 drop in net income, and liabilities don't change, so both sides are down 7.50 and it balances."
+    "On the income statement, pre-tax income falls by 10. Tax falls by 2.50, so net income is down 7.50.",
+    "On the cash flow statement I start with net income, down 7.50. Depreciation is non-cash, because the equipment was paid for when it was bought, so I add back the 10. Cash is up 2.50.",
+    "On the balance sheet, cash is up 2.50 and PP&E is down 10, so assets are down 7.50. On the other side, equity is down 7.50 because net income is, so it balances.",
+    "The intuition is the tax saving. The company records an expense it doesn't pay in cash this year, and it pays 2.50 less tax because of it."
   ],
   followUps: [
-    { ask: "What if the tax rate were 40%?", say: "Same shape. Tax falls by 4, so net income falls by 6. Add back 10 and cash is up 4. Balance sheet: cash plus 4, PP&E minus 10, assets down 6, retained earnings down 6." },
-    { ask: "What if it were $10 of amortization, or a $10 write-down?", say: "Same walk, as long as it's tax-deductible: net income down 7.50, cash up 2.50. The only difference is which asset falls: amortization reduces intangibles like licences; a write-down reduces whatever asset was written down. If the charge isn't deductible, as with most goodwill write-downs, there's no tax saving and cash doesn't change." },
-    { ask: "Does cash really go up in practice?", say: "The standard answer assumes the tax deduction rises with the depreciation, so cash is up 2.50. The nuance: in Canada the tax deduction for equipment follows its own schedule, called capital cost allowance, so if only the accounting depreciation changes, cash tax doesn't move, cash is unchanged, and the 2.50 shows up as deferred tax instead." }
+    { ask: "What if it were $10 of amortization, or a $10 write-down?", say: "Same walk, as long as it's tax-deductible: net income down 7.50, cash up 2.50. The only difference is which asset falls. Amortization reduces intangibles like licences, and a write-down reduces whatever asset was written down. If the charge isn't deductible now, there's no cash saving yet, so cash doesn't change. If it can be deducted later, a deferred tax asset goes up by the 2.50 instead. If it never can, as with most goodwill write-downs, net income falls by the full 10." },
+    { ask: "Does cash really go up in practice?", say: "The standard answer assumes the tax deduction rises with the depreciation, so cash is up 2.50. The nuance: in Canada the tax deduction for equipment follows its own schedule, called capital cost allowance. So if only the accounting depreciation changes, cash tax doesn't move, cash is unchanged, and the 2.50 shows up as deferred tax instead." },
+    { ask: "Which tax rate should you use?", say: "Whatever they give me. If they don't, I say 25% out loud and carry on. Canadian combined corporate rates are about 26 to 27%, so 25% is close, and it keeps the arithmetic clean." }
   ],
   traps: [
     "Forgetting the tax: net income falls 7.50, not 10.",
-    "Saying cash falls: no cash left; cash rises by the tax saved.",
-    "Double-counting the 10 on the balance sheet: PP&E falls 10, but equity falls only 7.50 because cash rose 2.50."
+    "Saying cash falls, or that depreciation creates cash. The cash left when the machine was bought. This year cash rises only by the tax saved.",
+    "Taking 10 off equity as well as PP&E. Equity falls only 7.50, because cash rose 2.50."
   ],
   terms: [
     { term: "Depreciation", def: "Answers: how much of our equipment's cost did we use up this year? It spreads the cost over the asset's life. No cash moves when it is charged." },
     { term: "Tax shield", def: "The tax saved because a cost can be subtracted from profit before tax is worked out: the cost × the tax rate. For $10 of depreciation at 25%, 2.50." },
-    { term: "EBIT", def: "Operating income: answers what the business earns from operations before paying lenders and the tax office." },
     { term: "Amortization", def: "The same idea as depreciation, for intangible assets such as licences or patents." },
+    { term: "Non-cash cost", def: "A cost that lowers profit in a period when no cash leaves for it. The cash flow statement adds it back." },
     { term: "Capital cost allowance", def: "Canada's tax-return version of depreciation. It follows set schedules, so it can differ from the depreciation in the accounts." },
     { term: "PP&E", def: "Property, plant and equipment: the long-lived physical assets a company operates with, shown at cost less depreciation so far." },
     { term: "Retained earnings", def: "The part of equity built from profits kept in the business. It moves with net income, so it carries the 7.50 drop." }
   ],
   checks: [
+    { label: "Yearly depreciation", expr: "50/5", expect: 10 },
+    { label: "Insurance: a month's share", expr: "24/12", expect: 2 },
     { label: "Tax change", expr: "-10*0.25", expect: -2.5 },
     { label: "Net income change", expr: "-10+2.5", expect: -7.5 },
     { label: "Cash from operations change", expr: "-7.5+10", expect: 2.5 },
     { label: "Total assets change", expr: "2.5-10", expect: -7.5 },
-    { label: "Northfield pre-tax", expr: "21-10", expect: 11 },
-    { label: "Northfield net income", expr: "11*(1-0.25)", expect: 8.25 },
-    { label: "Northfield D&A", expr: "5+10", expect: 15 },
-    { label: "Northfield CFO", expr: "8.25+15-2", expect: 21.25 },
-    { label: "Northfield closing cash", expr: "25.25+21.25-4", expect: 42.5 },
-    { label: "Northfield PP&E", expr: "31+4-15", expect: 20 },
-    { label: "Northfield assets", expr: "42.5+15+10+20+45", expect: 132.5 },
-    { label: "Northfield equity", expr: "66.25+8.25", expect: 74.5 },
-    { label: "Northfield L+E", expr: "8+50+74.5", expect: 132.5 },
-    { label: "NI change vs base", expr: "8.25-15.75", expect: -7.5 },
-    { label: "Cash change vs base", expr: "42.5-40", expect: 2.5 },
-    { label: "Assets change vs base", expr: "132.5-140", expect: -7.5 },
+    { label: "Whole life: tax saved", expr: "5*2.5", expect: 12.5 },
+    { label: "Whole life: cash", expr: "-50+5*2.5", expect: -37.5 },
+    { label: "Whole life: machine", expr: "50-5*10", expect: 0 },
+    { label: "Whole life: equity", expr: "5*-7.5", expect: -37.5 },
     { label: "40%: tax", expr: "10*0.4", expect: 4 },
     { label: "40%: net income", expr: "-10*(1-0.4)", expect: -6 },
     { label: "40%: cash", expr: "-6+10", expect: 4 }

@@ -175,94 +175,147 @@ IBP.q({
   alsoAsked: [
     "When would you use EV/EBITDA versus P/E versus EV/Revenue?",
     "Why not equity value over EBITDA?",
-    "Why do bankers use EV/EBITDA more than P/E?"
+    "Which is the best multiple: EV/EBITDA, EV/EBIT or P/E?"
   ],
-  testing: "Whether you know the matching rule (top and bottom must belong to the same people), can show why mixing breaks, and know when each multiple is the right tool.",
+  testing: "Whether you can tell which value goes with which profit by asking if interest has been taken off yet, show what breaks when they are mixed, and say when each multiple is useful.",
   prereq: ["ev-vs-equity", "ev-bridge", "acct-ebitda", "fnd-ladder"],
   learn: [
-    { type: "p", html: "A <b>multiple</b> divides a value by a profit or sales figure. It answers: how many dollars is the market paying for each dollar of this profit? That lets you compare a small company with a big one. Northfield's enterprise value is 310 and its EBITDA is 30, so it trades at 310 ÷ 30 = <span class=\"num\">10.33x</span> EBITDA.", lines: ["nf.mk.ev", "nf.mk.ebitda", "nf.mk.evebitda"], hi: ["nf.mk.evebitda"] },
-    { type: "p", html: "To pair a value with a profit line, ask who each profit line belongs to. <b>Revenue</b> is sales, before anyone is paid. <b>EBITDA</b> answers: how much cash-like profit do the operations throw off before lenders, the tax office and accounting write-offs take their share? <b>EBIT</b> is the same after depreciation (the yearly cost of wearing out equipment). All three are <b>before interest</b>, so they belong to everyone who funds the business. <b>Net income</b> is what is left after interest and tax: it belongs to shareholders only. <b>EPS</b> (earnings per share) is net income split per share.", lines: ["nf.is.rev", "nf.is.ebitda", "nf.is.da", "nf.is.ebit", "nf.is.int", "nf.is.tax", "nf.is.ni"], hi: ["nf.is.int"] },
-    { type: "why", title: "Why must the top and bottom match?", html: "A multiple compares a claim with the profit that claim gets. Enterprise value is everyone's claim, lenders included, and EBITDA is the profit everyone shares, so EV/EBITDA is a fair price-per-dollar. Net income is the profit left for shareholders, and equity value is the shareholders' claim, so price over earnings (P/E) matches too. Mix them and the ratio moves just because of how the company borrowed, not because the business changed." },
-    { type: "example", title: "Northfield's multiples (C$ millions)", lines: [
+    { type: "p", html: "One house is for sale at C$600,000 and another at C$900,000. Which is the better deal? You can't say, because you don't know what you'd be getting. Now someone tells you the first is 1,000 square feet and the second is 2,250. Divide price by size: the first costs <span class=\"num\">C$600</span> a square foot, the second <span class=\"num\">C$400</span>. The house with the bigger price tag is the cheaper one for what it gives you." },
+    { type: "p", html: "A <b>multiple</b> does the same thing for companies. You divide a value by something the company produces, such as sales or profit, in place of square feet. It answers: <i>how many dollars are buyers paying for each dollar of this?</i> Now you can compare a small company with a big one.<br><br>The catch is that a company has two values and several profits. Put the wrong two together and the answer means nothing. This page is about picking the right pair." },
+
+    { type: "p", html: "<b>Step 1. The two values.</b> Northfield again, in C$ millions.<br><br><b>Equity value</b> is the price of all the shares: C$15 a share in the market × 20 million shares = <span class=\"num\">300</span>. It belongs to the shareholders only.<br><br><b>Enterprise value</b> (EV) is the price of the whole business, for everyone who put money into it, lenders included. Northfield owes 50 and has 40 in the bank, so 300 + 50 − 40 = <span class=\"num\">310</span>. The debt is added because whoever buys the business takes it on. The cash comes off because the buyer gets it.", lines: ["nf.mk.price", "nf.mk.shares", "nf.mk.debt", "nf.mk.cash"] },
+    { type: "p", html: "<b>Step 2. The several profits.</b> Start with what customers paid Northfield in 2025 and walk down. At each stop, notice who has been paid so far." },
+    { type: "example", title: "Northfield 2025: who has been paid so far? (C$ millions)", lines: [
+      { label: "<b>Revenue</b>: sales to customers. Nobody has been paid yet", math: "", result: "100" },
+      { label: "Less the costs of running the place: making the products 30, selling and admin 25, research 15", math: "30 + 25 + 15", result: "−70" },
+      { label: "<b>EBITDA</b>: what's left after suppliers and staff", math: "100 − 70", result: "30" },
+      { label: "Less depreciation and amortization: this year's share of the cost of machines and licences bought earlier", math: "", result: "−5" },
+      { label: "<b>EBIT</b>: operating profit", math: "30 − 5", result: "25" },
+      { label: "Less interest: the lenders get paid", math: "50 of debt × 8%", result: "−4" },
+      { label: "Less tax", math: "(25 − 4) × 25%", result: "−5.25" },
+      { label: "<b>Net income</b>: what's left for the shareholders", math: "25 − 4 − 5.25", result: "15.75" }
+    ], note: "The names are only a list of what hasn't been taken off yet. EBIT is earnings <i>before</i> interest and taxes. EBITDA is earnings <i>before</i> interest, taxes, depreciation and amortization." },
+    { type: "p", html: "<b>Step 3. Ask one question about the profit you picked: has interest been taken off yet?</b><br><br><b>No?</b> Then the lenders are still waiting to be paid out of it. It has to feed lenders and shareholders both. Pair it with the value that belongs to both: <b>enterprise value</b>.<br><br><b>Yes?</b> Then the lenders have had theirs, and what's left is for shareholders only. Pair it with the shareholders' value: <b>equity value</b>." },
+    { type: "table", caption: "The question, asked four times", head: ["Number", "Interest taken off?", "Who shares it", "Goes with"], rows: [
+      ["Revenue", "No", "Everyone", "EV"],
+      ["EBITDA", "No", "Everyone", "EV"],
+      ["EBIT", "No", "Everyone", "EV"],
+      ["Net income", "Yes", "Shareholders", "Equity value"]
+    ], note: "Equity value ÷ net income has its own name: the <b>P/E</b>, or price-to-earnings multiple. \"Price\" is the share price, which is why nobody says \"equity value over net income\"." },
+    { type: "p", html: "<b>Another way to see it.</b> Whatever cost you leave out of the bottom, the people it's paid to must be in the top. EBITDA leaves interest out, so the lenders' debt has to be in the value above it. Enterprise value has it, because we added the debt. Net income has already paid the lenders, so their debt stays out of the top too." },
+    { type: "example", title: "Northfield's multiples", lines: [
       { label: "EV / EBITDA", math: "310 ÷ 30", result: "10.33x" },
+      { label: "EV / EBIT", math: "310 ÷ 25", result: "12.40x" },
       { label: "EV / Revenue", math: "310 ÷ 100", result: "3.10x" },
-      { label: "P / E (whole company)", math: "300 ÷ 15.75", result: "19.05x" },
-      { label: "EPS", math: "15.75 ÷ 20M shares", result: "C$0.7875 (≈ C$0.79)" },
-      { label: "P / E (per share)", math: "C$15 ÷ C$0.7875", result: "19.05x" }
-    ], note: "P/E is the same whether you use the whole company (equity value ÷ net income) or one share (price ÷ EPS). Use the unrounded EPS of C$0.7875 in the division; C$0.79 is just how you would say it." },
-    { type: "example", title: "The rule breaking: two identical businesses, one with debt", lines: [
-      { label: "Both: EBITDA 10, business worth 100", math: "A: no debt. B: borrowed 50 at 8% and paid it to its owners", result: "" },
-      { label: "Equity value", math: "A: 100. B: 100 − 50 debt", result: "100 / 50" },
-      { label: "Net income (25% tax)", math: "A: 10 × 0.75. B: (10 − 4 interest) × 0.75", result: "7.50 / 4.50" },
-      { label: "EV / EBITDA", math: "A: 100 ÷ 10. B: 100 ÷ 10", result: "10.0x / 10.0x" },
-      { label: "P / E", math: "A: 100 ÷ 7.5. B: 50 ÷ 4.5", result: "13.33x / 11.11x" },
-      { label: "EV / Net income (mismatch)", math: "A: 100 ÷ 7.5. B: 100 ÷ 4.5", result: "13.33x / 22.22x" },
-      { label: "Equity value / EBITDA (mismatch)", math: "A: 100 ÷ 10. B: 50 ÷ 10", result: "10.0x / 5.0x" }
-    ], note: "No depreciation, to keep it simple. EV/EBITDA says, correctly, that the businesses are the same. The mismatched ratios make B look about two-thirds more expensive (22.22x against 13.33x), or half price (5.0x against 10.0x), purely because it borrowed. P/E differs too, but that is legitimate: B's shareholders carry more risk because lenders are paid first, and P/E reflects that. It is exactly why EV/EBITDA is the better tool for comparing the operations." },
-    { type: "table", caption: "Which pairings work", head: ["Multiple", "Top belongs to", "Bottom belongs to", "OK?"], rows: [
-      ["EV / EBITDA", "Everyone", "Everyone", "Yes"],
-      ["EV / Revenue", "Everyone", "Everyone", "Yes"],
-      ["P / E", "Shareholders", "Shareholders", "Yes"],
-      ["EV / Net income", "Everyone", "Shareholders", "No"],
-      ["Equity / EBITDA", "Shareholders", "Everyone", "No"]
+      { label: "P/E, using the whole company", math: "300 ÷ 15.75", result: "19.05x" },
+      { label: "Profit for one share, called <b>EPS</b> (earnings per share)", math: "15.75 ÷ 20M shares", result: "C$0.7875" },
+      { label: "P/E, using one share: the same answer", math: "C$15 ÷ C$0.7875", result: "19.05x" }
+    ], note: "Read \"10.33x\" as \"10.33 times\": buyers pay C$10.33 for each dollar of EBITDA." },
+
+    { type: "why", title: "Why can't you mix them? Watch what happens", html: "Take two coffee roasters, A and B. Same machines, same customers. Each sells 40 of coffee a year and spends 30 on beans, staff and rent, so each makes 40 − 30 = 10 of EBITDA. To keep it simple, nothing wears out, so there's no depreciation. Suppose buyers would pay 100 for a business like this. (We're making that number up. It has to be the same for both, because the business is the same.)<br><br>There is one difference. A never borrowed. B borrowed 50 at 8% and handed the cash to its owners. Neither has any cash left.", noStrip: "its own made-up companies" },
+    { type: "table", caption: "Two identical roasters, one with a loan", head: ["", "A: no debt", "B: owes 50"], rows: [
+      ["EBITDA (40 − 30)", "10", "10"],
+      ["Interest (8% of the debt)", "0", "−4"],
+      ["Tax (25% of what's left)", "−2.5", "−1.5"],
+      ["<b>Net income</b>", "<b>7.5</b>", "<b>4.5</b>"],
+      ["Enterprise value", "100", "100"],
+      ["Less debt", "0", "−50"],
+      ["<b>Equity value</b>", "<b>100</b>", "<b>50</b>"]
     ] },
-    { type: "steps", title: "When to use which", steps: [
-      { title: "EV / EBITDA: the default", html: "For profitable companies. It ignores how each company is financed and how it depreciates its equipment, so it compares the operations themselves. It also fits mergers and acquisitions, because a buyer takes on the debt and so is really buying enterprise value." },
-      { title: "EV / EBIT: when equipment wears out fast", html: "For capital-heavy businesses (manufacturers, trucking). Depreciation there stands in for real spending to replace equipment, so leaving it out would flatter the business." },
-      { title: "P / E: when debt is part of the business", html: "For banks and insurers, where borrowing and lending <i>is</i> the operation, so interest can't be separated out. Also a quick market shorthand when companies carry similar debt." },
-      { title: "EV / Revenue: when there is no profit yet", html: "For early or fast-growing companies with negative or tiny EBITDA, where a profit multiple means nothing. It's the weakest of the four, because it ignores whether sales turn into profit." }
-    ] },
-    { type: "quiz", q: "Which pairing is wrong?", options: ["EV / EBITDA", "P / E", "EV / Net income"], a: 2, why: "Net income is after interest, so it belongs to shareholders only. Dividing everyone's value by the shareholders' profit mixes two groups." }
+    { type: "table", caption: "Now divide, the right way and the wrong way", head: ["Multiple", "A", "B", "What it tells you"], rows: [
+      ["EV / EBITDA", "10.0x", "10.0x", "Same business. Correct"],
+      ["EV / Net income", "13.3x", "22.2x", "B looks far dearer. False"],
+      ["Equity value / EBITDA", "10.0x", "5.0x", "B looks half price. False"],
+      ["P/E", "13.3x", "11.1x", "A fair pair, but the loan shows"]
+    ], note: "The two mixed-up multiples moved only because B has a loan. Nothing about its coffee changed." },
+    { type: "p", html: "Look at the last row. P/E is a proper pair, and it still isn't the same for A and B. B's shareholders stand behind a lender, so they carry more risk and pay less for each dollar of profit. That's real. But it means a P/E mixes two things: how good the business is, and how it's funded. EV/EBITDA leaves the funding out. That's why bankers reach for it when they compare companies." },
+
+    { type: "p", html: "<b>So which multiple is best?</b> None of them. Bankers look at several, because each one leaves something out. A buyer of a whole company usually starts with EV/EBITDA, since they take on the debt as well." },
+    { type: "table", caption: "What each one is good for", head: ["Multiple", "Use it when", "What it hides"], rows: [
+      ["EV / EBITDA", "You want to ignore debt and equipment costs. The usual starting point", "Machines wear out and have to be replaced"],
+      ["EV / EBIT", "Equipment matters a lot, as in trucking", "New machines may cost more than the depreciation"],
+      ["P/E", "You need a quick look, or it's a bank or insurer", "Debt, tax and depreciation are all mixed in"],
+      ["EV / Revenue", "There's no profit yet", "Whether the sales make any money"]
+    ], note: "EBIT takes off depreciation, which is this year's share of past spending on equipment. So EV/EBIT counts at least part of that cost." },
+    { type: "why", title: "Why are banks and insurers different?", html: "For most companies, interest is the cost of funding the business. For a bank, interest <i>is</i> the business: it pays savers for their money and charges borrowers more for it. A profit \"before interest\" would leave out the very thing it sells. So you use net income, and net income goes with equity value." },
+    { type: "p", html: "<b>What if the profit is negative?</b> A company losing money has no useful P/E. Bankers write <b>NM</b>, for \"not meaningful\", and look at another multiple." },
+    { type: "p", html: "<b>What the answer does and doesn't prove.</b> Suppose companies like Northfield trade at 12x EBITDA, and Northfield is at 10.33x. Is it a bargain? Maybe. Treat a multiple like one witness in a trial: worth hearing, not enough for a verdict. Companies trade at different multiples for good reasons, and the most common one is how fast they're expected to grow.", lines: ["nf.mk.evebitda"] },
+
+    { type: "quiz", q: ["Here's a number this page hasn't paired yet: <b>free cash flow</b>.", "It starts from net income and ends with the cash left after running the company and buying its equipment.", "Which value goes with it?"], options: ["Enterprise value, because it's a cash number, like EBITDA", "Equity value, because the interest has already been paid", "Either value, because cash belongs to everyone"], a: 1, why: "Ask the one question: has interest been taken off? It starts from net income, so yes. The lenders have been paid, so it pairs with equity value. (Being \"about cash\" doesn't matter. EBITDA goes with enterprise value because it comes before interest.)" },
+    { type: "quiz", q: ["A company has revenue of 200. EBIT is 10% of revenue. Depreciation and amortization are 5% of revenue.", "It pays 8 of interest a year, at 8%. It earns 1 of interest a year on its cash, at 4%.", "Its equity value is 225.", "What is its EV/EBITDA?"], options: ["7.5x", "10.0x", "15.0x"], a: 1, why: "Work back from the interest. Debt: 8 ÷ 8% = 100. Cash: 1 ÷ 4% = 25. EV: 225 + 100 − 25 = 300. EBIT is 20, and adding back 10 of depreciation and amortization gives EBITDA of 30. So 300 ÷ 30 = 10.0x. (7.5x puts equity value over EBITDA, a mixed-up pair. 15.0x divides by EBIT and forgets to add the 10 back.)", noStrip: "its own made-up company" }
   ],
   skeleton: [
-    "Rule: the value on top and the profit on the bottom must belong to the same people.",
-    "Before interest (revenue, EBITDA, EBIT) belongs to everyone: pair with enterprise value.",
-    "After interest (net income, EPS) belongs to shareholders: pair with equity value, so P/E.",
-    "Mixing breaks: two identical businesses, one with debt, get different EV/net income.",
-    "Use: EV/EBITDA default; P/E for banks or similar debt; EV/Revenue when not yet profitable."
+    "A multiple is like price per square foot: value divided by sales or profit.",
+    "One question: has interest been taken off yet?",
+    "No (revenue, EBITDA, EBIT): shared by everyone, so enterprise value. Yes (net income): shareholders only, so equity value, which is P/E.",
+    "Mix them and two identical businesses look different just because one has a loan.",
+    "No single best: EV/EBITDA to compare, EV/EBIT if equipment matters, P/E for banks, EV/Revenue with no profit."
   ],
   say: [
-    "The rule is that the top and bottom of a multiple have to belong to the same people. Revenue, EBITDA and EBIT come before lenders are paid interest, so they belong to everyone who funds the business, and they pair with enterprise value. Net income and earnings per share are what's left after interest, so they belong to shareholders only, and they pair with equity value. That's why it's P/E.",
-    "If you mix them you get nonsense: two identical businesses, one with debt, would show very different EV-to-net-income multiples purely because of financing.",
-    "In practice, EV/EBITDA is the default because it compares the operations no matter how they're funded. P/E works when debt levels are similar, and for banks. And EV/Revenue is for companies that aren't profitable yet."
+    "I ask one question about the number on the bottom: has interest been taken off yet?",
+    "With revenue, EBITDA and EBIT, it hasn't. Lenders and shareholders both still have to be paid out of it, so it goes with enterprise value, which belongs to both. With net income, the lenders have already been paid. What's left is for shareholders only, so it goes with equity value, and that's the P/E.",
+    "If you mix them, you get nonsense. Two identical businesses, one with a loan and one without, have the same EV to EBITDA, but very different EV to net income, purely because of the loan.",
+    "In practice I'd look at more than one. EV to EBITDA is the usual start, EV to EBIT if equipment is a big cost, P/E for banks and insurers, and EV to revenue if there's no profit yet."
   ],
   followUps: [
-    { ask: "Two otherwise identical companies: A trades at 15x earnings, B at 10x. Which is cheaper?", say: "B. You're paying 10 dollars for each dollar of its earnings instead of 15. Before I'd act on that, I'd check they really have similar debt and growth, because P/E is affected by both." },
-    { ask: "Anything to watch comparing a Canadian company's EV/EBITDA with US peers?", say: "Leases. Canadian public companies report under IFRS, where lease costs sit below EBITDA, as depreciation and interest. Under US GAAP, operating-lease rent still sits above EBITDA, so the Canadian company's EBITDA looks higher for the same leases. I'd put them on the same basis before comparing: either take the lease cost back out of the Canadian company's EBITDA and leave lease liabilities out of EV, or treat leases as debt for every company in the set." }
+    { ask: "Two otherwise identical companies: one trades at 15x earnings, the other at 10x. Which is cheaper?", say: "The one at 10x: you pay 10 dollars for each dollar of its earnings instead of 15. But it's only a hint. Before I'd act on it, I'd check they really have similar debt and growth, because both affect the P/E." },
+    { ask: "EBITDA, EBIT or P/E: which multiple is best?", say: "There isn't one best. EBITDA ignores both debt and equipment spending, so it's good for comparing companies that differ on those. EBIT takes off depreciation, so it's better where equipment is a big part of the business. P/E is quick, but debt, tax and depreciation are all mixed into it. It matters most for banks and insurers." },
+    { ask: "Anything to watch comparing a Canadian company's EV/EBITDA with US peers?", say: "Leases. Canadian public companies report under IFRS, where lease costs sit below EBITDA, as depreciation and interest. Under US GAAP, operating-lease rent is taken off before EBITDA, so the Canadian company's EBITDA looks higher for the same leases. The same rule fixes it: if the bottom leaves out the lease cost, the lease liabilities have to be in enterprise value. I'd put every company on the same basis before comparing." }
   ],
   traps: [
-    "Using P/E for a company with losses: negative earnings make the multiple meaningless.",
     "Pairing enterprise value with net income or EPS, or equity value with EBITDA.",
-    "Saying EV/Revenue is \"the same as\" EV/EBITDA: it ignores profitability, so it's a last resort for unprofitable companies."
+    "Quoting a P/E for a company with a loss. A negative multiple is not meaningful, so write NM.",
+    "Calling a company cheap because its multiple is lower. It may be growing more slowly, or be riskier."
   ],
   terms: [
-    { term: "Multiple", def: "A value divided by a profit or sales figure. It answers: how many dollars is the market paying per dollar of this profit? Lets you compare companies of different sizes." },
+    { term: "Multiple", def: "A value divided by a profit or sales figure. It answers: how many dollars are buyers paying for each dollar of it? Like price per square foot for a house, it lets you compare companies of different sizes." },
     { term: "EBITDA", def: "Answers: how much profit do the operations make before interest, tax, and depreciation and amortization (the yearly charges that spread the cost of past purchases)? A rough measure of the cash the operations produce, used to compare companies however they are financed." },
     { term: "EBIT", def: "Operating profit after depreciation and amortization but before interest and tax. Still belongs to all funders." },
     { term: "Net income", def: "Profit left for shareholders after every cost, interest and tax." },
     { term: "EPS (earnings per share)", def: "Net income divided by shares. Answers: how much profit does one share earn?" },
-    { term: "P/E", def: "Share price divided by EPS (or equity value divided by net income). How many dollars investors pay per dollar of shareholders' profit." }
+    { term: "P/E", def: "Share price divided by EPS (or equity value divided by net income). How many dollars investors pay per dollar of shareholders' profit." },
+    { term: "NM (not meaningful)", def: "What bankers write in place of a multiple when the profit is negative, because the division gives a number that tells you nothing." }
   ],
   checks: [
+    { label: "First house per square foot", expr: "600000/1000", expect: 600 },
+    { label: "Second house per square foot", expr: "900000/2250", expect: 400 },
+    { label: "Northfield equity value", expr: "15*20", expect: 300 },
+    { label: "Northfield enterprise value", expr: "300+50-40", expect: 310 },
+    { label: "Northfield operating costs", expr: "30+25+15", expect: 70 },
+    { label: "Northfield EBITDA", expr: "100-70", expect: 30 },
+    { label: "Northfield EBIT", expr: "30-5", expect: 25 },
+    { label: "Northfield interest", expr: "50*0.08", expect: 4 },
+    { label: "Northfield tax", expr: "(25-4)*0.25", expect: 5.25 },
+    { label: "Northfield net income", expr: "25-4-5.25", expect: 15.75 },
     { label: "Northfield EV/EBITDA", expr: "310/30", expect: 10.33 },
-    { label: "Northfield EV/Revenue", expr: "310/100", expect: 3.10 },
+    { label: "Northfield EV/EBIT", expr: "310/25", expect: 12.4 },
+    { label: "Northfield EV/Revenue", expr: "310/100", expect: 3.1 },
     { label: "Northfield P/E", expr: "300/15.75", expect: 19.05 },
-    { label: "Northfield EPS (rounded)", expr: "15.75/20", expect: 0.79, tol: 0.01 },
-    { label: "Northfield EPS exact", expr: "15.75/20", expect: 0.7875 },
+    { label: "Northfield EPS", expr: "15.75/20", expect: 0.7875, tol: 0.00001 },
     { label: "Northfield P/E per share", expr: "15/0.7875", expect: 19.05 },
-    { label: "B equity value", expr: "100-50", expect: 50 },
+    { label: "Roasters' EBITDA", expr: "40-30", expect: 10 },
     { label: "B interest", expr: "50*0.08", expect: 4 },
-    { label: "A net income", expr: "10*0.75", expect: 7.5 },
-    { label: "B net income", expr: "(10-4)*0.75", expect: 4.5 },
-    { label: "EV/EBITDA both", expr: "100/10", expect: 10 },
-    { label: "A P/E", expr: "100/7.5", expect: 13.33 },
-    { label: "B P/E", expr: "50/4.5", expect: 11.11 },
-    { label: "A EV/Net income", expr: "100/7.5", expect: 13.33 },
-    { label: "B EV/Net income", expr: "100/4.5", expect: 22.22 },
-    { label: "B Equity value/EBITDA", expr: "50/10", expect: 5 },
-    { label: "A Equity value/EBITDA", expr: "100/10", expect: 10 },
-    { label: "B EV/NI vs A: about two-thirds more", expr: "(100/4.5)/(100/7.5)-1", expect: 0.667, tol: 0.01 },
-    { label: "B equity/EBITDA vs A: half", expr: "(50/10)/(100/10)", expect: 0.5 }
+    { label: "A tax", expr: "10*0.25", expect: 2.5 },
+    { label: "B tax", expr: "(10-4)*0.25", expect: 1.5 },
+    { label: "A net income", expr: "10-2.5", expect: 7.5 },
+    { label: "B net income", expr: "10-4-1.5", expect: 4.5 },
+    { label: "B equity value", expr: "100-50", expect: 50 },
+    { label: "EV/EBITDA, both", expr: "100/10", expect: 10 },
+    { label: "A EV/Net income", expr: "100/7.5", expect: 13.3, tol: 0.05 },
+    { label: "B EV/Net income", expr: "100/4.5", expect: 22.2, tol: 0.05 },
+    { label: "A equity value/EBITDA", expr: "100/10", expect: 10 },
+    { label: "B equity value/EBITDA", expr: "50/10", expect: 5 },
+    { label: "A P/E", expr: "100/7.5", expect: 13.3, tol: 0.05 },
+    { label: "B P/E", expr: "50/4.5", expect: 11.1, tol: 0.05 },
+    { label: "Quiz debt", expr: "8/0.08", expect: 100 },
+    { label: "Quiz cash", expr: "1/0.04", expect: 25 },
+    { label: "Quiz enterprise value", expr: "225+100-25", expect: 300 },
+    { label: "Quiz EBIT", expr: "200*0.10", expect: 20 },
+    { label: "Quiz depreciation and amortization", expr: "200*0.05", expect: 10 },
+    { label: "Quiz EBITDA", expr: "20+10", expect: 30 },
+    { label: "Quiz EV/EBITDA", expr: "300/30", expect: 10 },
+    { label: "Quiz wrong: equity value over EBITDA", expr: "225/30", expect: 7.5 },
+    { label: "Quiz wrong: EV over EBIT", expr: "300/20", expect: 15 }
   ]
 });
 
@@ -275,80 +328,127 @@ IBP.q({
   alsoAsked: [
     "Walk me through the treasury stock method.",
     "Why use diluted shares rather than basic shares?",
-    "What share count do you divide equity value by?"
+    "What share count do you use for equity value?"
   ],
-  testing: "Whether you know why the basic count understates, can run the treasury stock method with numbers, and can explain why it assumes a buyback.",
+  testing: "Whether you know which shares don't exist yet but could, can follow the cash when an option is used, and can say why the company is assumed to buy shares back.",
   prereq: ["ev-vs-equity"],
   learn: [
-    { type: "p", html: "<b>Basic shares</b> are the shares that exist today: Northfield has 20 million. But the company may have promised people the right to <b>new</b> shares. The most common is an <b>option</b>: the right to buy one new share from the company at a fixed price, the <b>strike</b> (or exercise) price. Employees get them as pay. A <b>warrant</b> is the same right, usually sold to investors.", lines: ["nf.mk.shares"], hi: ["nf.mk.shares"] },
-    { type: "p", html: "An option is <b>in the money</b> when the share price is above the strike: the holder can buy at C$10 a share worth C$15, so they will. It is <b>out of the money</b> when the strike is above the price: nobody pays C$20 for a share worth C$15, so it is ignored. <b>Diluted shares</b> answers: how many shares would there be if everyone who would sensibly exercise did so?", lines: ["nf.mk.price", "nf.mk.strike"], hi: ["nf.mk.price", "nf.mk.strike"] },
-    { type: "why", title: "Why does the basic count understate?", html: "Because in-the-money options are a real claim on the company. When they are exercised, existing shareholders own a smaller slice. A buyer of 100% of the company must also deal with the option holders, who will exercise or be paid out. So the value per share has to be spread over the diluted count, or you overstate what each share is worth." },
-    { type: "steps", title: "The treasury stock method, Northfield's options", steps: [
-      { title: "1. Keep only in-the-money options", html: "Northfield has 1M options at a C$10 strike; the share price is C$15. In the money, so they count.", lines: ["nf.mk.price", "nf.mk.opts", "nf.mk.strike"], hi: ["nf.mk.price", "nf.mk.strike"] },
-      { title: "2. Assume they are exercised", html: "1M new shares are issued to the option holders.", lines: ["nf.mk.opts"], hi: ["nf.mk.opts"] },
-      { title: "3. The company collects the strike", html: "1M × C$10 = <span class=\"num\">C$10M</span> of cash comes in.", lines: ["nf.mk.opts", "nf.mk.strike"], hi: ["nf.mk.strike"] },
-      { title: "4. Assume that cash buys back shares at today's price", html: "C$10M ÷ C$15 = <span class=\"num\">0.667M</span> shares bought back. Use the current price, not the strike: that is what shares cost in the market.", lines: ["nf.mk.price"], hi: ["nf.mk.price"] },
-      { title: "5. Net new shares", html: "1 − 0.667 = <span class=\"num\">0.333M</span>. Diluted shares = 20 + 0.333 = <span class=\"num\">20.33M</span>.", lines: ["nf.mk.shares", "nf.mk.opts", "nf.mk.dil"], hi: ["nf.mk.dil"] }
-    ] },
-    { type: "why", title: "Why assume the company buys back shares?", html: "It is not a forecast; it is a way to count only the <b>net</b> dilution. Option holders pay C$10M into the company, and that cash belongs to all shareholders. Turning the cash into shares at the market price nets it out: 0.667M of the new shares are paid for at full price, so they cost existing owners nothing. Only 0.333M are a true giveaway. Check: the holders get shares worth C$15 for C$10, a gift of 1M × C$5 = C$5M, which is exactly 0.333M shares × C$15.", lines: ["nf.mk.price", "nf.mk.opts", "nf.mk.strike"], hi: ["nf.mk.price", "nf.mk.strike"] },
-    { type: "example", title: "Treasury stock method in numbers (millions)", lines: [
-      { label: "Proceeds from exercise", math: "1.0 × C$10", result: "C$10.0M" },
-      { label: "Shares bought back", math: "10 ÷ 15", result: "0.667" },
-      { label: "Net new shares", math: "1.0 − 0.667", result: "0.333" },
-      { label: "Shortcut", math: "1.0 × (1 − 10 ÷ 15)", result: "0.333" },
-      { label: "Diluted shares", math: "20 + 0.333", result: "20.33" },
-      { label: "Diluted equity value", math: "20.333 × C$15", result: "C$305M" }
-    ], note: "Elsewhere this course uses the round C$300M (basic shares) for Northfield. On a diluted basis it is C$305M, and enterprise value C$305M + 50 − 40 = C$315M.", refs: ["nf.mk.price", "nf.mk.shares", "nf.mk.debt", "nf.mk.cash", "nf.mk.opts", "nf.mk.strike"], hi: ["nf.mk.opts", "nf.mk.strike"] },
-    { type: "p", html: "<b>Warrants</b> go through exactly the same steps. That matters for small Canadian companies, which often raise money by selling <b>units</b>: one share plus a warrant (or half of one). Each in-the-money tranche is run separately at its own strike. <b>Convertible</b> debt (a loan the lender can swap for shares) brings in no cash when it converts, so it uses a different method, on its own page." },
-    { type: "quiz", q: "2M options with a C$12 strike, share price C$16. How many net new shares?", options: ["2.0M", "0.5M", "1.5M"], a: 1, why: "Proceeds 2 × 12 = C$24M; buyback 24 ÷ 16 = 1.5M; net new 2 − 1.5 = 0.5M." }
+    { type: "p", html: "Equity value is share price × number of shares. The price is easy: you look it up. The number of shares is harder, because a company often has shares that <b>don't exist yet but could</b>.<br><br>The shares that exist today are the <b>basic shares</b>. Northfield has 20 million. Add the ones that could turn up and you have the <b>diluted shares</b>.", lines: ["nf.mk.price", "nf.mk.shares"], hi: ["nf.mk.shares"] },
+    { type: "why", title: "Why care about shares that don't exist?", html: "Because they make yours worth less. Say you buy 2 million of Northfield's 20 million shares and think you own 10% of it. If new shares turn up later, the company is cut into more pieces, and your 2 million are now less than 10%. So you want to count those shares before you decide what one share is worth.", lines: ["nf.mk.shares"] },
+
+    { type: "p", html: "<b>Step 1. Where would new shares come from?</b> A few years ago Northfield's shares sold for C$10. It wanted to hire good people and keep them, without paying all of it in cash. So part of their pay was a promise: <i>any time in the next several years, you can buy a brand-new share from us for C$10, whatever the price is by then.</i><br><br>That promise is an <b>option</b>. The fixed C$10 is the <b>strike price</b>, also called the exercise price. It's usually set at the share price on the day the option is handed out. In total, Northfield's people hold options on 1 million shares.", lines: ["nf.mk.opts", "nf.mk.strike"] },
+    { type: "why", title: "Why would a company pay people this way?", html: "It costs no cash today. And the option is only worth something if the share price rises above C$10, so the people holding it want what the owners want." },
+
+    { type: "p", html: "<b>Step 2. Would they use them?</b> The share price is now C$15. An employee can pay C$10 and get a share worth C$15. That's C$5 ahead on every share, so yes. Using an option is called <b>exercising</b> it. An option that's worth using, because the share price is above the strike, is <b>in the money</b>.", lines: ["nf.mk.price", "nf.mk.strike"] },
+    { type: "p", html: "<b>Step 3. Follow the cash.</b> The C$10 comes from the employee. (Many sell a few of the new shares the same day to cover it.) It goes to <b>Northfield</b>, not to another shareholder, because Northfield is the one creating the share.<br><br>If all 1 million options are exercised, two things happen: 1 million new shares exist, and 1 million × C$10 = <span class=\"num\">C$10 million</span> lands in Northfield's bank account.", lines: ["nf.mk.opts", "nf.mk.strike"] },
+    { type: "why", title: "Why isn't the answer simply 21 million shares?", html: "Because the new shares weren't free. Northfield is C$10 million richer, and that cash belongs to all its owners. Count the 1 million new shares and forget the C$10 million, and you make things look worse for the owners than they are.<br><br>We need one number that covers both. So pretend Northfield takes the cash and immediately uses it to buy some of its own shares from people in the market. That's a <b>share buyback</b>, and shares the company buys back stop counting. The new shares push the count up, and the buyback pulls it part of the way down.", lines: ["nf.mk.shares", "nf.mk.opts"] },
+
+    { type: "example", title: "Step 4. The sum (shares in millions)", lines: [
+      { label: "New shares, if every option is exercised", math: "", result: "1.0" },
+      { label: "Cash the employees pay Northfield", math: "1.0 × C$10 strike", result: "C$10M" },
+      { label: "Shares that cash buys back at today's price", math: "C$10M ÷ C$15", result: "0.667" },
+      { label: "Extra shares left over", math: "1.0 − 0.667", result: "0.333" },
+      { label: "Diluted shares: the 20 that exist, plus the extra", math: "20 + 0.333", result: "20.33" }
+    ], note: "Two different prices are used. The employees pay the C$10 strike, because that's their deal. Northfield pays C$15, because that's what a seller in the market wants." },
+    { type: "p", html: "This is the <b>treasury stock method</b>. \"Treasury stock\" is the American name for shares a company has bought back from the market." },
+    { type: "why", title: "Why assume a buyback? Would Northfield really do that?", html: "Probably not. It might buy a machine, or leave the cash in the bank. Nobody is predicting anything. It's a convention: if everyone makes the same assumption for every company, the share counts can be compared.<br><br>A buyback is the handy assumption because it turns cash into shares, and shares are what we're counting." },
+    { type: "p", html: "<b>Another way to see it: how much is a gift?</b> The employees pay C$10 for something worth C$15. Two-thirds of each share is paid for, and one-third is a gift. Two-thirds of the new shares come back in the buyback, and one-third stay. In dollars, the gift is 1 million × C$5 = C$5 million, and C$5 million ÷ C$15 is the same <span class=\"num\">0.333 million</span> shares.<br><br>That gives you a way to check yourself in your head. If the strike is half the share price, about half the new shares come back.", lines: ["nf.mk.price", "nf.mk.opts", "nf.mk.strike"] },
+
+    { type: "p", html: "<b>Step 5. What if the share price is different?</b> The options stay the same: 1 million, at a C$10 strike. Only the market price changes.", lines: ["nf.mk.opts", "nf.mk.strike"] },
+    { type: "table", caption: "Northfield's 1M options at four share prices", head: ["Share price", "Bought back", "Extra shares", "Diluted"], rows: [
+      ["C$8", "Nobody exercises", "0", "20M"],
+      ["C$10", "10 ÷ 10 = 1M", "0", "20M"],
+      ["C$15", "10 ÷ 15 = 0.667M", "0.333M", "20.33M"],
+      ["C$30", "10 ÷ 30 = 0.333M", "0.667M", "20.67M"]
+    ], note: "The higher the share price, the bigger the gift, and the more extra shares." },
+    { type: "why", title: "Why does nobody exercise at C$8?", html: "Would you pay Northfield C$10 for a share you can buy in the market for C$8? No. These options are <b>out of the money</b>, and you leave them out of the count. They don't disappear, though. If the price climbs back above C$10, they count again.<br><br>So always check the strike against the price first. If you run the sum anyway, C$10 million ÷ C$8 buys back 1.25 million shares, more than the 1 million created. The count would go down, which makes no sense.", lines: ["nf.mk.opts", "nf.mk.strike"] },
+    { type: "p", html: "The table also shows why you shouldn't just copy the diluted share count printed in a company's annual report. That one was worked out at an older price. If the price has moved, so has the count. Take the list of options from the report and redo the sum at today's price." },
+
+    { type: "example", title: "Step 6. What it does to Northfield's value", lines: [
+      { label: "Basic equity value: only shares that exist", math: "20M × C$15", result: "C$300M" },
+      { label: "<b>Diluted equity value</b>: options counted", math: "20.333M × C$15", result: "C$305M" },
+      { label: "Your 2 million shares, which looked like 10%", math: "2 ÷ 20.333", result: "9.84%" }
+    ], note: "The extra C$5M is the gift to the option holders. Enterprise value starts from equity value, so it goes up by the same C$5M. Other pages use the round C$300M to keep the sums simple." },
+    { type: "p", html: "<b>Does the pretend buyback cheat?</b> Check it without one. Take the C$305 million and add the C$10 million of cash the employees paid in: C$315 million. Now spread that over all 21 million shares, with nothing bought back: 315 ÷ 21 = <span class=\"num\">C$15</span> a share. That's the price we started with, so the buyback is only a shortcut.", noStrip: "restates its figures" },
+
+    { type: "table", caption: "Other shares that could turn up", head: ["What", "Who holds it", "How to count it"], rows: [
+      ["Options", "Employees", "Treasury stock method"],
+      ["Warrants: the same right as an option", "Investors, mostly", "Treasury stock method"],
+      ["Restricted share units (RSUs): shares promised to staff who stay long enough", "Employees", "Add them all. Nobody pays a strike, so there's no cash to buy anything back"],
+      ["Convertible debt: a loan the lender can swap for shares", "Lenders", "Its own method, on its own page"]
+    ], note: "Options and warrants come in batches with different strikes. Test and count each batch by itself." },
+    { type: "quiz", q: ["A company has 50 million shares, and the share price is C$16.", "Employees hold 2 million options at a C$12 strike and 1 million at a C$20 strike.", "How many diluted shares are there?"], options: ["50.25 million", "50.5 million", "52 million", "53 million"], a: 1, why: "Test each batch first. The C$20 options are out of the money, so ignore them. The other batch brings in 2 × 12 = C$24 million, which buys back 24 ÷ 16 = 1.5 million shares. That leaves 0.5 million extra, so 50.5 million. (52 forgets the buyback. 53 adds every option there is. 50.25 runs the sum on the C$20 batch too, which wrongly takes 0.25 million off.)", noStrip: "its own made-up company" }
   ],
   skeleton: [
-    "Basic shares understate: in-the-money options and warrants will be exercised.",
-    "Treasury stock method: assume exercise, the company collects the strike, buys back shares at today's price.",
-    "Only the net new shares count; out-of-the-money options are ignored.",
-    "Northfield: 1M at C$10, price C$15: C$10M buys back 0.667M, net 0.333M, 20.33M diluted.",
-    "Convertibles are handled separately."
+    "Basic shares exist today. Diluted shares add the ones that could turn up, because they shrink everyone's slice.",
+    "Only count options with a strike below the share price. Nobody uses the others.",
+    "Assume they're exercised: new shares appear, and the company receives the strike price in cash.",
+    "Assume that cash buys back shares at today's price. Add only what's left over.",
+    "Northfield: 1M at C$10, price C$15. C$10M buys back 0.667M, so add 0.333M: 20.33M."
   ],
   say: [
-    "Basic shares understate the count, because options and warrants let people buy new shares below today's price, and if they're in the money they will. So I take basic shares and add the net new shares from each in-the-money instrument using the treasury stock method.",
-    "You assume they're exercised, the company collects the exercise price, and it uses that cash to buy back shares at the current price. Only the difference is real dilution.",
-    "Say there are 1 million options at C$10 and the stock is at C$15. Exercise brings in C$10 million, which buys back about 667,000 shares, so the net is about 333,000 new shares. On 20 million basic shares, that's 20.33 million diluted. Out-of-the-money options are ignored, and convertibles are handled separately."
+    "I start with basic shares, the ones that exist today, and add the ones that could turn up, because they'd shrink everyone's slice. For options and warrants I use the treasury stock method.",
+    "First I check the strike against the share price. If the strike is higher, nobody would exercise, so I ignore them. If it's lower, I assume they all exercise and pay the company the strike. Then I assume the company uses that cash to buy back shares at today's price, and I add only the difference.",
+    "Say there are 20 million shares at 15 dollars, and 1 million options at 10. Exercising brings in 10 million dollars, which buys back about 667,000 shares. So I add about 333,000, and get 20.33 million diluted shares.",
+    "The company may never do that buyback. It's just a standard way to count the cash that came in."
   ],
   followUps: [
-    { ask: "Why assume the company buys back shares?", say: "It's just a way to count net dilution. The option holders pay cash into the company, and that cash belongs to all shareholders. Converting it into shares at the market price nets it out, so you only count the shares that are really given away below value." },
-    { ask: "What about out-of-the-money options?", say: "Leave them out of the valuation count; nobody pays more than the market price for a share. But I'd still show them in a fully diluted ownership table, because if the share price rises they come into play." },
-    { ask: "Do warrants work the same way?", say: "Yes, same method, tranche by tranche at each strike. That matters a lot for smaller Canadian companies that raise money in units of a share plus a warrant, and that issue warrants to their dealers as part of the fee." }
+    { ask: "Why assume the company buys back shares?", say: "Because the option holders pay cash into the company, and that cash belongs to all the shareholders. If I only added the new shares, I'd ignore it. Assuming a buyback turns the cash into shares, so I count only the part that was really given away. It's a convention, not a forecast." },
+    { ask: "What about out-of-the-money options?", say: "I leave them out. Nobody pays the company 20 dollars for a share that costs 15 in the market. I'd keep an eye on them, though, because if the share price rises above the strike, they start to count." },
+    { ask: "Do warrants work the same way?", say: "Yes, same method, one batch at a time at each strike. The main difference is who holds them: investors, not employees. They matter a lot for smaller Canadian companies, which often raise money by selling a share and a warrant together as a unit, and may give their dealer warrants as part of the fee." }
   ],
   traps: [
-    "Counting out-of-the-money options.",
-    "Buying back at the strike price instead of the current price: 10 ÷ 10 would give zero dilution.",
-    "Using the treasury stock method for convertible debt, which uses the if-converted method."
+    "Forgetting to compare the strike with the share price first. Out-of-the-money options add nothing.",
+    "Buying back at the strike in place of today's price. 10 ÷ 10 would bring back every new share and show no dilution at all.",
+    "Averaging the strikes of different batches. One million at C$10 and one million at C$20 average C$15, which shows no dilution at a C$15 price. Counted separately, the first batch adds 0.333 million."
   ],
   terms: [
     { term: "Basic shares", def: "The shares that exist today." },
-    { term: "Diluted shares", def: "Basic shares plus the net new shares that in-the-money options, warrants and convertibles would create. The count to divide equity value by." },
+    { term: "Diluted shares", def: "Basic shares plus the extra shares that options, warrants and similar promises would create at today's price. The count to use for equity value." },
     { term: "Option", def: "The right to buy one new share from the company at a fixed price. Usually given to employees as pay." },
-    { term: "Strike price", def: "The fixed price an option or warrant holder pays per share. Also called the exercise price." },
-    { term: "In the money", def: "When the share price is above the strike, so exercising is worth it. Out of the money is the opposite." },
+    { term: "Strike price", def: "The fixed price an option or warrant holder pays the company for each share. Also called the exercise price." },
+    { term: "Exercise", def: "To use an option or warrant: pay the strike price and receive the share." },
+    { term: "In the money", def: "When the share price is above the strike, so the option is worth using. Out of the money is the opposite." },
     { term: "Warrant", def: "The right to buy a new share from the company at a fixed price before a set date. Like an option, but usually sold to investors (often in a package with a share, called a unit) or given to dealers as part of their fee." },
-    { term: "Treasury stock method", def: "Counts net dilution: assume in-the-money options are exercised and the cash received buys back shares at today's price; only the difference is added." }
+    { term: "Restricted share unit (RSU)", def: "A promise to give an employee a share once a condition is met, usually staying for a set time. There's no strike price to pay." },
+    { term: "Treasury stock method", def: "Counts the extra shares from options and warrants: assume the ones worth using are exercised, and the cash received buys back shares at today's price. Only the difference is added." }
   ],
   checks: [
-    { label: "Proceeds", expr: "1*10", expect: 10 },
+    { label: "A 2 million stake on basic shares", expr: "2/20*100", expect: 10 },
+    { label: "Gain per option", expr: "15-10", expect: 5 },
+    { label: "Count without a buyback", expr: "20+1", expect: 21 },
+    { label: "Cash from exercise", expr: "1*10", expect: 10 },
     { label: "Shares bought back", expr: "10/15", expect: 0.667 },
-    { label: "Net new shares", expr: "1-10/15", expect: 0.333 },
-    { label: "Shortcut", expr: "1*(1-10/15)", expect: 0.333 },
+    { label: "Extra shares", expr: "1-10/15", expect: 0.333 },
     { label: "Diluted shares", expr: "20+1-10/15", expect: 20.33 },
-    { label: "Diluted shares (3 dp)", expr: "20+1-10/15", expect: 20.333 },
-    { label: "Value given to option holders", expr: "1*(15-10)", expect: 5 },
-    { label: "Same value as net shares at C$15", expr: "(1-10/15)*15", expect: 5 },
+    { label: "Diluted shares (3 decimals)", expr: "20+1-10/15", expect: 20.333 },
+    { label: "Part of each share paid for", expr: "10/15", expect: 0.667 },
+    { label: "Gift in dollars", expr: "1*5", expect: 5 },
+    { label: "Gift in shares", expr: "5/15", expect: 0.333 },
+    { label: "At C$10: bought back", expr: "10/10", expect: 1 },
+    { label: "At C$10: extra shares", expr: "1-10/10", expect: 0 },
+    { label: "At C$30: bought back", expr: "10/30", expect: 0.333 },
+    { label: "At C$30: extra shares", expr: "1-10/30", expect: 0.667 },
+    { label: "At C$30: diluted", expr: "20+1-10/30", expect: 20.67 },
+    { label: "At C$8: the nonsense buyback", expr: "10/8", expect: 1.25 },
+    { label: "Basic equity value", expr: "20*15", expect: 300 },
     { label: "Diluted equity value", expr: "(20+1-10/15)*15", expect: 305 },
-    { label: "Diluted enterprise value", expr: "(20+1-10/15)*15+50-40", expect: 315 },
-    { label: "Spoken: shares bought back (thousands)", expr: "10/15*1000", expect: 667, tol: 0.5 },
-    { label: "Spoken: net new (thousands)", expr: "(1-10/15)*1000", expect: 333, tol: 0.5 },
-    { label: "Quiz proceeds", expr: "2*12", expect: 24 },
-    { label: "Quiz buyback", expr: "24/16", expect: 1.5 },
-    { label: "Quiz net new", expr: "2-24/16", expect: 0.5 }
+    { label: "Extra equity value", expr: "305-300", expect: 5 },
+    { label: "The 2 million stake on diluted shares", expr: "2/(20+1-10/15)*100", expect: 9.84 },
+    { label: "No buyback: value with the cash paid in", expr: "305+10", expect: 315 },
+    { label: "No buyback: price per share", expr: "315/21", expect: 15 },
+    { label: "Spoken: bought back", expr: "10/15*1000000", expect: 667000, tol: 500 },
+    { label: "Spoken: extra", expr: "(1-10/15)*1000000", expect: 333000, tol: 500 },
+    { label: "Quiz cash", expr: "2*12", expect: 24 },
+    { label: "Quiz bought back", expr: "24/16", expect: 1.5 },
+    { label: "Quiz extra", expr: "2-1.5", expect: 0.5 },
+    { label: "Quiz diluted", expr: "50+0.5", expect: 50.5 },
+    { label: "Quiz wrong: no buyback", expr: "50+2", expect: 52 },
+    { label: "Quiz wrong: every option", expr: "50+2+1", expect: 53 },
+    { label: "Quiz wrong: C$20 batch run through the sum", expr: "1-20/16", expect: -0.25 },
+    { label: "Quiz wrong: resulting count", expr: "50+0.5+(1-20/16)", expect: 50.25 },
+    { label: "Trap: average strike", expr: "(10+20)/2", expect: 15 },
+    { label: "Trap: averaged batches show no dilution", expr: "2-2*15/15", expect: 0 }
   ]
 });
 // FILE-COMPLETE
