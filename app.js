@@ -136,7 +136,8 @@
       mock: { u: 0, cur: null, history: [] },
       tools: {},       // tool state by place: "q:<question id>:<block number>" or "tool:<tool id>"
       toolPreset: {},  // which preset is picked for each tool on the Tools screen
-      scroll: {},      // scroll position by screen hash
+      scroll: {},      // scroll position by screen hash (every screen but the lessons)
+      stop: {},        // where reading stopped, by lesson hash: a part number, see lessonParts()
       termsQ: "",      // the Terms search box
     };
   }
@@ -154,6 +155,7 @@
     if (!obj(out.tools)) out.tools = {};
     if (!obj(out.toolPreset)) out.toolPreset = {};
     if (!obj(out.scroll)) out.scroll = {};
+    if (!obj(out.stop)) out.stop = {};
     if (typeof out.route !== "string") out.route = "";
     if (typeof out.place !== "string") out.place = "";
     return out;
@@ -386,9 +388,13 @@
     // before anything is measured, so the page's real scroll position is read, not the locked one.
     closeStatements(true);
     const y = window.scrollY;
+    if (!sameScreen) rememberScroll(); // the last flick may not have been saved yet
     cleanups.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
     cleanups = [];
     current = hash;
+    // Set on every screen: on iPhone a tapped link starts a history entry with the browser's own scroll
+    // restore switched back on, and that restore sent the lesson to the top when the panel closed.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     S.route = hash;
     if (PLACES[r.name]) S.place = hash;
     persist(true);
@@ -407,28 +413,53 @@
     onLesson = r.name === "q"; // the focus timer runs on question pages only (section 12b)
     syncTimer();
 
-    // Put the page back where it was: same screen redrawn keeps its place; otherwise use the saved spot.
-    const target = keepScroll && sameScreen ? y : S.scroll[hash] || 0;
-    restoreScroll(target);
+    // Same screen redrawn keeps its place. A lesson starts at the top, with a line above the part where
+    // reading stopped last time. Every other screen goes back to its saved spot.
+    const lesson = r.name === "q";
+    if (lesson) {
+      // Before 2026-12-29 the spot was saved in pixels (S.scroll): turn that into a part once.
+      if (!sameScreen) stopAt = S.stop[hash] || partAt(S.scroll[hash] || 0);
+      const part = stopAt && !gateShut() && lessonParts()[stopAt];
+      if (part) part.before(h("p.stopmark", null, "You stopped here last time"));
+    }
+    restoreScroll(keepScroll && sameScreen ? y : lesson ? 0 : S.scroll[hash] || 0);
+  }
+  // The parts of the lesson on screen, in order: each teaching block, then each section after them.
+  let stopAt = 0; // the part marked on this visit; it stays put while S.stop follows the reader
+  const lessonParts = () => [...document.querySelectorAll("#view .learn > :not(.fnd-middle, .fnd-folded, .stopmark), #view .fnd-middle > :not(.stopmark), #view .learn ~ :not(.stopmark)")];
+  const gateShut = () => !!document.querySelector("#view .gate");
+  // The part being read when the page is scrolled to y: the one a quarter of the way down the screen.
+  // Hidden (folded) parts have no size, so they are passed over. 0 means still at the start.
+  function partAt(y) {
+    if (gateShut()) return 0;
+    const eye = window.innerHeight * 0.25 + y - window.scrollY;
+    return Math.max(0, lessonParts().findIndex((el) => el.getBoundingClientRect().bottom > eye));
   }
   // Tools and long pages can grow after the first paint, so the scroll is restored again a moment later.
   function restoreScroll(y) {
-    window.scrollTo(0, y);
+    const at = current;
+    const put = () => { if (current === at && lockY == null && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); };
+    put();
     if (!y) return;
-    requestAnimationFrame(() => window.scrollTo(0, y));
-    setTimeout(() => { if (Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y); }, 120);
+    requestAnimationFrame(put);
+    setTimeout(put, 120);
   }
   // Redraw the current screen without moving (after a merge from the backup, or a filter change).
   function refresh() {
     route(true);
   }
 
-  // Remember the scroll position of each screen, a few times a second at most.
+  // Remember the scroll position of each screen (on a lesson, the part being read), a few times a second
+  // at most. The first part is not saved, so opening a lesson, or a glance at its top, keeps the old mark.
   let scrollTimer = null;
   function rememberScroll() {
     // While the statements panel is open the page is pinned in place (scrollY reads 0): not a position.
     if (!current || lockY != null) return;
-    S.scroll[current] = Math.round(window.scrollY);
+    if (current.startsWith("#/q/")) {
+      const i = partAt(window.scrollY);
+      if (!i) return;
+      S.stop[current] = i;
+    } else S.scroll[current] = Math.round(window.scrollY);
     persist(true);
   }
   window.addEventListener("scroll", () => {
@@ -559,14 +590,16 @@
       const list = questions.filter((q) => q.tier === tier && (pick === "all" || q.topic === pick));
       if (!list.length) continue;
       const c = counts(list);
-      const sec = h("section.tier", null, [h("h2.tier-title", null, [tierTag(tier), h("span.muted", null, " " + c.got + "/" + c.total)])]);
+      const sec = h("section.tier", null, [h("h2.tier-title" + (pick !== "all" || tier === 0 ? ".stick" : ""), null, [tierTag(tier), h("span.muted", null, " " + c.got + "/" + c.total)])]);
       // Foundations is its own section at the top, with one line on what it is for. It has a single
       // topic (fnd), so the topic subheading would only repeat the section name and is left out.
       if (tier === 0) sec.appendChild(h("p.tier-desc", null, "The ideas the interview questions take for granted, built from scratch. Ideas, not interview questions: start here if the accounting feels like memorizing."));
       for (const t of topics) {
         const inTopic = list.filter((q) => q.topic === t.id);
         if (!inTopic.length) continue;
-        if (pick === "all" && tier !== 0) sec.appendChild(h("h3.topic-title", null, t.title));
+        // The heading stays at the top while its lessons scroll under it (.stick), so it names the tier too.
+        const box = h("div");
+        if (pick === "all" && tier !== 0) box.appendChild(h("h3.topic-title.stick", null, [t.title, h("span.muted", null, " · " + tierName(tier))]));
         const ul = h("ul.qlist");
         for (const q of inTopic) {
           const r = ratingOf(q.id);
@@ -577,7 +610,8 @@
             rich("span.qrow-ask", nameOf(q)), h("span.qrow-state." + (r || "none"), null, r ? RATINGS[r] : ""),
           ])));
         }
-        sec.appendChild(ul);
+        box.appendChild(ul);
+        sec.appendChild(box);
       }
       view.appendChild(sec);
     }
@@ -738,6 +772,9 @@
       e.quiz = {};
       e.steps = {};
       for (const k of Object.keys(e.open)) if (/^(try|hint)\d+$|^skip$/.test(k)) delete e.open[k];
+      delete S.stop[current];
+      delete S.scroll[current];
+      stopAt = 0;
       touch(q.id);
       persist();
       window.scrollTo(0, 0);
@@ -1837,12 +1874,13 @@
     closeBtn.addEventListener("click", () => closeStatements());
     dim.addEventListener("click", () => closeStatements());
 
+    // The history entry first, while the page is still at its real position: browsers save it with the entry.
+    if (!(history.state && history.state.ibpPanel)) history.pushState({ ibpPanel: 1 }, "", location.href);
     lockScroll();
     setInert(true);
     document.body.appendChild(root);
     SP = { root, sheet, dim, opener: opener || null };
     draw(true); // in the document, so the view has its size and the tinted lines can be scrolled to
-    if (!(history.state && history.state.ibpPanel)) history.pushState({ ibpPanel: 1 }, "", location.href);
     document.addEventListener("keydown", onPanelKey);
     // Read the layout once in the closed position, then open, so the slide-up transition runs.
     root.getBoundingClientRect();
@@ -1862,10 +1900,15 @@
     const sp = SP;
     SP = null;
     document.removeEventListener("keydown", onPanelKey);
-    if (!fromPop && history.state && history.state.ibpPanel) stepBack();
+    const back = !fromPop && !!(history.state && history.state.ibpPanel);
+    if (back) stepBack();
     setInert(false);
+    const y = lockY, at = current;
     unlockScroll();
     if (!instant) {
+      // A browser that restores scroll by itself does it around the step back: hold the page through that.
+      restoreScroll(y);
+      if (back) window.addEventListener("popstate", () => { if (current === at) restoreScroll(y); }, { once: true });
       const o = sp.opener;
       const target = o && o.isConnected && o.getClientRects().length ? o : bar && bar.querySelector("button");
       if (target) target.focus({ preventScroll: true });
@@ -2502,7 +2545,7 @@
       changed = true;
     }
     if (fresh) {
-      for (const k of ["route", "place", "learn", "drill", "toolPreset", "scroll", "termsQ"]) local[k] = remote[k];
+      for (const k of ["route", "place", "learn", "drill", "toolPreset", "scroll", "stop", "termsQ"]) local[k] = remote[k];
       changed = true;
     }
     return changed;

@@ -11,13 +11,15 @@ All companies and numbers in the examples are fictional.
 
 ## What it does
 
-- **Home**: progress by tier (got it / shaky / missed / untouched), a big Continue button back to exactly
-  where you stopped, the next question to learn, and how many cards are waiting in Drill.
+- **Home**: progress by tier (got it / shaky / missed / untouched), a big Continue button back to
+  what you were doing, the next question to learn, and how many cards are waiting in Drill.
 - **Learn**: Foundations first (see below), then the questions by tier (Tier 1 must-know, Tier 2
   likely, Tier 3 stretch) and topic. Each
   page: the question, what they are testing, links to questions to do first, the lesson, then
   "Now say it": the skeleton of the answer, the full answer on a tap, follow-ups, traps, and
-  Got it / Shaky / Missed.
+  Got it / Shaky / Missed. The topics are all in sight at the top, and the heading of the section on screen
+  stays at the top of the list. A lesson always starts at the top; "You stopped here last time" (yellow)
+  marks the part where reading stopped. The way back stays at the top left on every page that has one.
 - **Drill**: flashcards. Question, an optional 30-second thinking bar, the skeleton, the full answer,
   then rate. Missed come first, then Shaky, then questions not tried yet (Foundations, Tier 1, 2, 3),
   then Got it (oldest first); within each group Foundations cards come first. Filter by tier and topic
@@ -71,7 +73,7 @@ says which copies are showing and has **Check now**.
   step-through, quiz answers, Foundations predictions and sorting, where you were on each page, the drill
   position and a mock in progress are
   written to the phone's storage the moment they change (one entry, `ibp.state`). Close the app at any
-  point and it reopens on the same screen in the same state.
+  point and it reopens on the same screen in the same state (a lesson: at its top, with the mark).
 - **Optional backup to GitHub.** In Settings, enter the repository (`owner/name`), the branch and a
   token. The app saves everything as `progress.json` on that branch a few seconds after each change;
   each save is a commit, so GitHub keeps the history. With no signal, the change waits on the phone and

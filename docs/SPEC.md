@@ -37,7 +37,7 @@ written and laid out (`try` facts, asks and numbered answers; `q` as a list), an
 Hard requirements:
 - **Continuous progress saving.** Every rating, every reveal, the position inside a question page and
   the last screen are written to localStorage at the moment they change. Closing the app mid-lesson and
-  reopening returns to the same place.
+  reopening returns to the same lesson, at its top, with "You stopped here last time" above the part being read.
 - **Works offline** after the first load (the user is on a train). No CDN or external font. A service
   worker caches all files, but uses NETWORK-FIRST for the app's own files so that new content pushed to
   the repository shows up on the next open; it falls back to cache when offline. Show the build version
