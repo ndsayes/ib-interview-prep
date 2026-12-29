@@ -2646,7 +2646,13 @@
     try {
       // The raw form, because GitHub's normal form stops at 1 MB. 304 means nothing changed.
       const r = await fetch(API + "/repos/" + repo + "/contents/lessons.json", { cache: "no-store", headers: Object.assign(headers(gh.token), { Accept: "application/vnd.github.raw+json" }, have && have.tag ? { "If-None-Match": have.tag } : null) });
-      if (r.status === 403 || r.status === 404) throw new Error("This app's GitHub token can't open " + repo + " yet. On GitHub, edit the token and add that repository to it, then tap Check now.");
+      if (r.status === 403 || r.status === 404) {
+        // Two different fixes on GitHub, so say which: can the token see the repository at all?
+        const seen = await fetch(API + "/repos/" + repo, { cache: "no-store", headers: headers(gh.token) });
+        throw new Error(seen.ok
+          ? "The token can see " + repo + " but can't read its files. On GitHub, open the token, tap Edit, and under Permissions set Contents to Read and write. Save it, then tap Check now."
+          : "The token can't see " + repo + ". On GitHub, open the token, tap Edit, and under Repository access select that repository as well. Save it, then tap Check now.");
+      }
       if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token below.");
       if (r.status !== 304) {
         if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ").");
