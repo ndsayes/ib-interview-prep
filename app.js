@@ -298,6 +298,16 @@
     toast.timer = setTimeout(() => (t.hidden = true), 3200);
   }
 
+  // A toast that stays until it is used. Progress is already saved, so the reload lands on the same screen.
+  function offerReload(text) {
+    const t = document.getElementById("toast");
+    if (!t) return;
+    clearTimeout(toast.timer);
+    t.textContent = "";
+    t.append(text + " ", h("button.linkbtn", { type: "button", onclick: () => location.reload() }, "Reload"));
+    t.hidden = false;
+  }
+
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) {
@@ -467,6 +477,8 @@
       view.appendChild(h("section.card", null, [h("h2", null, "No questions yet"), h("p", null, "The question files have not loaded. If this is the first open, check the connection and reopen the app.")]));
       return;
     }
+
+    if (!priv.count) view.appendChild(h("p.notice", null, ["These are the older lessons. ", h("a", { href: "#/settings" }, "Get yours in Settings")]));
 
     // Continue: straight back to where the last session stopped.
     const place = describePlace(S.place);
@@ -2287,6 +2299,7 @@
       }, "Appearance"),
     ]));
 
+    view.appendChild(lessonsCard());
     view.appendChild(backupCard());
 
     // Export: the whole progress object as text, to copy somewhere safe.
@@ -2590,9 +2603,88 @@
     if (document.visibilityState === "hidden") {
       rememberScroll();
       if (gh && isDirty()) backupNow();
-    } else if (gh) backupNow(true); // back in front: pick up what another device saved meanwhile
+    } else if (gh) { backupNow(true); pullLessons(); } // back in front: pick up what changed meanwhile
   });
   window.addEventListener("pagehide", rememberScroll);
+
+  // ---------------------------------------------------------------------------------------------------
+  // 12a. Private lessons. content/ holds the public copy of every lesson. The copies the owner studies
+  //      from are in a private repository, named after the backup repository plus "-lessons", as
+  //      lessons.json (a list of questions in the content format, made by build.js there). They are
+  //      downloaded with the backup token, kept on this device for offline use, and take the place of the
+  //      public lesson with the same id when the app opens. Without them the public copies show.
+  // ---------------------------------------------------------------------------------------------------
+  const LESSONS_CACHE = "ibpdata";    // not "ibp-...": sw.js clears old caches that start that way
+  const LESSONS_KEY = "ibp.lessons";  // { tag, at }: the version downloaded last, and when
+  const priv = { count: 0, busy: false, error: "" };
+
+  // Swap in the downloaded lessons. Anything that is not a whole lesson is ignored, so a bad file can
+  // never leave the app without its questions.
+  function usePrivate(list) {
+    const mine = {};
+    for (const q of Array.isArray(list) ? list : []) {
+      if (q && typeof q.id === "string" && q.ask && Array.isArray(q.learn) && topicById[q.topic]) mine[q.id] = q;
+    }
+    questions = questions.filter((q) => !mine[q.id]).concat(Object.values(mine));
+    Object.assign(qById, mine);
+    priv.count = Object.keys(mine).length;
+    return priv.count;
+  }
+  IBP._private = usePrivate; // for the checks
+  async function openSavedLessons() {
+    try {
+      const r = await (await caches.open(LESSONS_CACHE)).match("lessons.json");
+      if (r) usePrivate(await r.json());
+    } catch (e) { /* no saved copy, or storage blocked: the public lessons show */ }
+  }
+  async function pullLessons() {
+    if (!gh || priv.busy) return;
+    priv.busy = true;
+    showLessons();
+    const repo = gh.repo + "-lessons";
+    const have = priv.count ? load(LESSONS_KEY, null) : null;
+    try {
+      // The raw form, because GitHub's normal form stops at 1 MB. 304 means nothing changed.
+      const r = await fetch(API + "/repos/" + repo + "/contents/lessons.json", { cache: "no-store", headers: Object.assign(headers(gh.token), { Accept: "application/vnd.github.raw+json" }, have && have.tag ? { "If-None-Match": have.tag } : null) });
+      if (r.status === 403 || r.status === 404) throw new Error("This app's GitHub token can't open " + repo + " yet. On GitHub, edit the token and add that repository to it, then tap Check now.");
+      if (r.status === 401) throw new Error("GitHub did not accept the token (it may have expired). Use Replace token below.");
+      if (r.status !== 304) {
+        if (!r.ok) throw new Error("GitHub answered with an error (" + r.status + ").");
+        const text = await r.text();
+        const list = JSON.parse(text);
+        if (!Array.isArray(list) || !list.length) throw new Error("The lessons file in " + repo + " is empty.");
+        await (await caches.open(LESSONS_CACHE)).put("lessons.json", new Response(text));
+        store(LESSONS_KEY, { tag: r.headers.get("ETag") || "", at: Date.now() });
+        offerReload("Your lessons are ready.");
+      }
+      priv.error = "";
+    } catch (e) {
+      priv.error = e instanceof TypeError ? "No connection to GitHub." : e instanceof SyntaxError ? "The lessons file could not be read." : e.message;
+    }
+    priv.busy = false;
+    showLessons();
+  }
+  function lessonsText() {
+    if (priv.busy) return "Checking…";
+    const have = load(LESSONS_KEY, null);
+    const now = priv.count ? priv.count + " lessons come from your private folder" + (have && have.at ? ", updated " + when(have.at).replace(/\.$/, "") : "") + "."
+      : have ? "Your private lessons are downloaded. Reload the app to see them."
+      : "You are seeing the older, public lessons.";
+    return now + (priv.error ? " " + priv.error : !gh ? " Connect under Backup to GitHub to get yours." : "");
+  }
+  function showLessons() {
+    const el = document.getElementById("lessons-status");
+    if (!el) return;
+    el.textContent = lessonsText();
+    el.classList.toggle("warn", !!priv.error);
+  }
+  function lessonsCard() {
+    return h("section.card", null, [
+      h("h2", null, "Lessons"),
+      h("p.status" + (priv.error ? ".warn" : ""), { id: "lessons-status", "aria-live": "polite" }, lessonsText()),
+      gh ? h("button.btn.soft", { type: "button", onclick: () => { pullLessons(); } }, "Check now") : null,
+    ]);
+  }
 
   // Run before turning backup on (and when the token is replaced). Checks that the names are well formed,
   // that the token can see the repository, and that the branch exists, creating it if not. A public
@@ -2658,6 +2750,7 @@
                 bk.error = "";
                 refresh();
                 backupNow();
+                pullLessons();
               }, (e) => (msg.textContent = e.message));
             } }, "Save token"));
           } }, "Replace token"),
@@ -2708,7 +2801,7 @@
           store(GH_KEY, gh);
           setDirty(true);
           return backupNow(); // reads any copy already on the branch first, so a new phone gets its progress back
-        }).then(() => { refresh(); }, (e) => { msg.textContent = e.message; btn.disabled = false; });
+        }).then(() => { refresh(); pullLessons(); }, (e) => { msg.textContent = e.message; btn.disabled = false; });
       } }, "Connect"),
       msg
     );
@@ -2835,7 +2928,8 @@
   // ===================================================================================================
   // 13. Start-up: wait until every content and tool file has run, then open the last screen.
   // ===================================================================================================
-  function boot() {
+  async function boot() {
+    await openSavedLessons();
     questions.sort((a, b) => (a.order || 0) - (b.order || 0));
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
     window.addEventListener("hashchange", () => route(false));
@@ -2858,17 +2952,12 @@
         document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
       }).catch(() => {});
       navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (!hadController) return;
-        const t = document.getElementById("toast");
-        if (!t) return;
-        t.textContent = "";
-        t.append("A new version is ready. ", h("button.linkbtn", { type: "button", onclick: () => location.reload() }, "Reload"));
-        t.hidden = false;
+        if (hadController) offerReload("A new version is ready.");
       });
     }
 
     // With backup on: send anything that was waiting, and pick up changes made on another device.
-    if (gh) setTimeout(() => backupNow(true), 1500);
+    if (gh) setTimeout(() => { backupNow(true); pullLessons(); }, 1500);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else setTimeout(boot, 0);

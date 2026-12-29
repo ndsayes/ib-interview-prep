@@ -58,6 +58,13 @@ rated before any Tier 1 question. The build spec is `docs/FOUNDATIONS.md`.
 
 Predictions, problem reveals and sorting progress are saved and backed up like everything else.
 
+## Private lessons
+
+The lessons in this repository are the public copies. With backup on, the app also downloads `lessons.json` from a
+private repository called `<backup repository>-lessons` and shows those lessons instead. The backup token needs
+access to that repository too (on GitHub, edit the token and add it under Repository access). Settings, Lessons
+says which copies are showing and has **Check now**.
+
 ## How progress is saved
 
 - **On the phone, at every step.** Every rating, every answer you open, the step you are on in a

@@ -47,6 +47,11 @@ Hard requirements:
 - Plain static files, vanilla JavaScript, no framework, no build step. Hosted by GitHub Pages from the
   `main` branch root at `/ib-interview-prep/` (all paths relative).
 
+**Private lessons.** The interview lessons in `content/` are the public copies. The owner studies from a private
+repository named after the backup repository plus `-lessons`: the app downloads its `lessons.json` with the backup
+token, keeps it for offline use, and shows those lessons in place of the public ones with the same id (`app.js`,
+section 12a). Edit lessons there, by that repository's own README; text from it never comes back into this one.
+
 ## 2. File layout
 
 ```
